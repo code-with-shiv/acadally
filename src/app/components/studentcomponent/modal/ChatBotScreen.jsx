@@ -1,0 +1,2528 @@
+import React, { useState, useRef, useEffect } from "react";
+import Image from "next/image";
+import { RxCross2 } from "react-icons/rx";
+import { IoChevronForward } from "react-icons/io5";
+import { FaChevronLeft } from "react-icons/fa";
+import { marked } from "marked";
+import { MathJax, MathJaxContext } from "better-react-mathjax";
+import {
+  submitChatFeedback,
+  getStudentCounter,
+  getImageUri,
+  getChatHistory,
+  deleteChatById,
+  renameChatById,
+  getChatHistoryPdf,
+} from "../studentapi/studentapis";
+// Import all your images
+import Ally from "../../../../../public/images/studentimg/ally.svg";
+import Sliders from "../../../../../public/images/studentimg/sliders.svg";
+import Chatbotnewchat from "../../../../../public/images/studentimg/chatbotnewchat.svg";
+import Chatbotchatedit from "../../../../../public/images/studentimg/chatbotchatedit.svg";
+import Chatbotshare from "../../../../../public/images/studentimg/chatbotshare.svg";
+import Chatbotdelete from "../../../../../public/images/studentimg/chatbotdelete.svg";
+import ChatbotStar from "../../../../../public/images/studentimg/chatbot-star.svg";
+import Mascot1 from "../../../../../public/images/studentimg/mascot1.svg";
+import Mascot2 from "../../../../../public/images/studentimg/mascot2.svg";
+import Mascot3 from "../../../../../public/images/studentimg/mascot3.svg";
+import Solvedoubts from "../../../../../public/images/studentimg/solvedoubts-Icon.svg";
+import Exploreknowledge from "../../../../../public/images/studentimg/exploreknowledge-Icon.svg";
+import Chatbotcuriosity from "../../../../../public/images/studentimg/chatbotcuriosity.svg";
+import ChatbotCopy from "../../../../../public/images/studentimg/chatbotcopy.svg";
+import ChatbotEdit from "../../../../../public/images/studentimg/chatbotedit.svg";
+import ChatbotOrangeCopy from "../../../../../public/images/studentimg/chatbotorangecopy.svg";
+import ChatbotThumbUp from "../../../../../public/images/studentimg/chatbotthumbup.svg";
+import ChatbotThumbUpactive from "../../../../../public/images/studentimg/chatbotthumbupactive.svg";
+import ChatbotThumbDown from "../../../../../public/images/studentimg/chatbotthumbdown.svg";
+import ChatbotThumbDownactive from "../../../../../public/images/studentimg/chatbotthumbdownactive.svg";
+import ChatbotAttachment from "../../../../../public/images/studentimg/chatbotattachment.svg";
+import ChatbotImages from "../../../../../public/images/studentimg/chatbotImage.svg";
+const ChatBotScreen = ({
+  // Visibility control - only prop that controls showing/hiding the component
+  isOpen = false,
+  onToggle,
+
+  // Customization props - no functions or state
+  className = "",
+  style = {},
+  headerTitle = "Ally",
+  headerIcon = Ally,
+  greetingTitle = "Hi there!",
+  greetingText = "I'm here to help you learn, practice, or just explore.",
+  subscribeButtonText = "Subscribe for More",
+  disclaimerText = "Ally can make mistakes. Check important information.",
+
+  // Customizable content
+  curiosityQuestions = [
+    "How can i make a robot?",
+    "How do airplanes stay in the sky?",
+    "What causes earthquakes?",
+    "How does Wi-fi work?",
+    "What is photosynthesis?",
+  ],
+}) => {
+  console.log("ChatBotScreen props:ChatBotScreen props:ChatBotScreen props:");
+  const OnboardingApiUrl = process.env.NEXT_PUBLIC_LEAP_API_URL;
+
+  const [chatId, setChatId] = useState(null);
+  const [currentChatMode, setCurrentChatMode] = useState("direct");
+  const [messageCounters, setMessageCounters] = useState([]);
+  const [studentCounter, setStudentCounter] = useState({
+    currentUsage: 0,
+    maxUsage: 0,
+  });
+  const [chatIdToDelete, setChatIdToDelete] = useState(null);
+
+  const [showDeletePopup, setShowDeletePopup] = useState(false);
+  const [showSharePopup, setShowSharePopup] = useState(false);
+  const [shareInput, setShareInput] = useState("");
+
+  const [imageUrl, setImageUrl] = useState("");
+  const [messageImages, setMessageImages] = useState([]);
+
+  const [selectedImage, setSelectedImage] = useState(null);
+  const [imageError, setImageError] = useState("");
+  const [isImageLoading, setIsImageLoading] = useState(false);
+  const fileInputRef = useRef(null);
+  const [isLoader, setIsLoader] = useState(false);
+
+  const [showFeedbackScreen, setShowFeedbackScreen] = useState(false);
+  const [feedbackMessageIndex, setFeedbackMessageIndex] = useState(null);
+  const [messageFeedback, setMessageFeedback] = useState({}); // Track feedback state per message
+  const [isEditingChatName, setIsEditingChatName] = useState(null);
+  const [editChatName, setEditChatName] = useState("");
+
+  const [ExploreKnowledge, SetExploreKnowledge] = useState(false);
+  const [isFromSolveDoubts, setIsFromSolveDoubts] = useState(false);
+
+  const [chatMessage, setChatMessage] = useState([]);
+  const [chatMessageInput, setChatMessageInput] = useState("");
+  const [showAttachmentMenu, setShowAttachmentMenu] = useState(false);
+  const [showFeedbackModal, setShowFeedbackModal] = useState(false);
+  const [selectedFeedbackOptions, setSelectedFeedbackOptions] = useState([]);
+  const [additionalFeedback, setAdditionalFeedback] = useState("");
+
+  const [aiMessages, setAiMessages] = useState([]);
+  const [aiStreaming, setAiStreaming] = useState(false);
+  const [aiStreamContent, setAiStreamContent] = useState("");
+  const [editingMessageIndex, setEditingMessageIndex] = useState(null);
+  const [editedMessageText, setEditedMessageText] = useState("");
+  const [messageOptions, setMessageOptions] = useState([]);
+
+  const [isSubmittingFeedback, setIsSubmittingFeedback] = useState(false);
+
+  const [chatHistory, setChatHistory] = useState([]);
+  const [isLoadingChatHistory, setIsLoadingChatHistory] = useState(false);
+
+  const [chatInputError, setChatInputError] = useState("");
+  const MAX_CHARACTERS = 1700;
+
+  const [aiSettingsOpen, setAiSettingsOpen] = useState(false);
+
+  const eventSourceRef = useRef(null);
+
+  const chatMessagesRef = useRef(null);
+
+  const [loadingMessageIndex, setLoadingMessageIndex] = useState(0);
+  const [loadingMessages] = useState([
+    "Thinking",
+    "Analyzing",
+    "Searching for data",
+    "Generating response",
+    "Formulating answer",
+    "Retrieving information",
+    "Compiling thoughts",
+  ]);
+
+  // Replace the existing useEffect with this expanded version:
+  useEffect(() => {
+    if (isOpen) {
+      // Fetch student counter
+      fetchStudentCounter();
+
+      // Clear all chat-related states when component opens
+      setChatMessage([]);
+      setAiMessages([]);
+      setAiStreamContent("");
+      setAiStreaming(false);
+      setChatMessageInput("");
+      setShowAttachmentMenu(false);
+      setShowFeedbackModal(false);
+      setSelectedFeedbackOptions([]);
+      setAdditionalFeedback("");
+      setMessageImages([]);
+      setMessageFeedback({}); // Clear feedback state
+      setCurrentChatMode("direct");
+      setMessageCounters([]);
+      SetExploreKnowledge(false);
+      setChatId(null);
+      clearImageAfterSending();
+      setMessageOptions([]);
+
+      // Reset other states
+      setImageError("");
+      setSelectedImage(null);
+      setImageUrl("");
+      setShowFeedbackScreen(false);
+      setFeedbackMessageIndex(null);
+      setEditingMessageIndex(null);
+      setEditedMessageText("");
+      setAiSettingsOpen(false);
+      setChatInputError("");
+
+      // Clear file input if it exists
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
+
+      console.log("ChatBotScreen opened - all states cleared");
+    }
+  }, [isOpen]);
+
+  const loadAllChats = async () => {
+    // setIsLoadingChatHistory(true);
+    try {
+      const response = await getChatHistory();
+      console.log("All chat history:", response);
+
+      if (response?.status?.toLowerCase() === "success" && response.data) {
+        setChatHistory(response.data);
+      } else {
+        console.warn("No chat history found or API returned error");
+        setChatHistory([]);
+      }
+    } catch (error) {
+      console.error("Failed to load all chats:", error);
+      setChatHistory([]);
+    } finally {
+      // setIsLoadingChatHistory(false);
+    }
+  };
+
+  const handleEditChatClick = (chat) => {
+    setIsEditingChatName(chat.chat_id);
+    setEditChatName(chat.chat_name || "");
+  };
+
+  const handleSaveRename = async (chatId) => {
+    if (editChatName.trim()) {
+      await handleRenameChat(chatId, editChatName.trim());
+      setIsEditingChatName(null);
+      setEditChatName("");
+    }
+  };
+
+  const handleCancelRename = () => {
+    setIsEditingChatName(null);
+    setEditChatName("");
+  };
+
+  // Function to handle PDF download
+  const handleDownloadChatPdf = async (chatId) => {
+    try {
+      const response = await getChatHistoryPdf(chatId);
+
+      if (response?.status?.toLowerCase() === "success" && response.data) {
+        const pdfUrl = response.data; // The URL from the API response
+        console.log("PDF URL:", pdfUrl);
+
+        setShareInput(pdfUrl);
+      }
+    } catch (error) {
+      console.error("Failed to download PDF:", error);
+      // Optional: Show error message to user
+    }
+  };
+
+  const loadSpecificChat = async (selectedChatId) => {
+    try {
+      setIsLoader(true); // Show loading indicator
+      const response = await getChatHistory(selectedChatId);
+      console.log("Specific chat history:", response);
+
+      if (
+        response?.status?.toLowerCase() === "success" &&
+        response.data &&
+        response.data.length > 0
+      ) {
+        const chatData = response.data[0];
+
+        if (chatData && chatData.responses && chatData.responses.length > 0) {
+          // Set the current chat ID
+          setChatId(selectedChatId);
+
+          // Clear current chat state first
+          setChatMessage([]);
+          setAiMessages([]);
+          setMessageCounters([]);
+          setMessageImages([]);
+          setMessageFeedback({});
+          setAiStreamContent("");
+          setMessageOptions([]);
+          setEditingMessageIndex(null);
+          setEditedMessageText("");
+
+          // Extract data from responses
+          const userMessages = [];
+          const aiResponses = [];
+          const counters = [];
+          const images = [];
+          const feedback = {};
+
+          chatData.responses.forEach((response, index) => {
+            // Extract user question - handle the new object format (not array)
+            let userQuestion = "";
+            let userImage = null;
+
+            console.log("Processing response:", response);
+            console.log("user_ques structure:", response.user_ques);
+
+            // NEW FORMAT: user_ques is a single object (not array)
+            if (
+              response.user_ques &&
+              typeof response.user_ques === "object" &&
+              !Array.isArray(response.user_ques)
+            ) {
+              if (
+                response.user_ques.content &&
+                Array.isArray(response.user_ques.content)
+              ) {
+                // Extract text content
+                const textContent = response.user_ques.content.find(
+                  (item) => item.type === "text"
+                );
+                if (textContent) {
+                  console.log("Extracted user text content:", textContent.text);
+                  userQuestion = textContent.text.trim();
+                }
+
+                // Extract image content
+                const imageContent = response.user_ques.content.find(
+                  (item) => item.type === "image_url"
+                );
+                if (imageContent && imageContent.image_url) {
+                  console.log("Found image:", imageContent.image_url);
+                  userImage = imageContent.image_url;
+                }
+              }
+            }
+            // FALLBACK: Handle old array format if it exists
+            else if (
+              Array.isArray(response.user_ques) &&
+              response.user_ques.length > 0
+            ) {
+              const userContent = response.user_ques[0];
+              if (userContent.content && Array.isArray(userContent.content)) {
+                // Extract text content
+                const textContent = userContent.content.find(
+                  (item) => item.type === "text"
+                );
+                if (textContent) {
+                  userQuestion = textContent.text.trim();
+                }
+
+                // Extract image content
+                const imageContent = userContent.content.find(
+                  (item) => item.type === "image_url"
+                );
+                if (imageContent && imageContent.image_url) {
+                  userImage = imageContent.image_url;
+                }
+              }
+            }
+            // FALLBACK: Handle old string format
+            else if (typeof response.user_ques === "string") {
+              userQuestion = response.user_ques.trim();
+            }
+
+            console.log("Final extracted question:", userQuestion);
+            console.log("Final extracted image:", userImage);
+
+            // Add user question
+            userMessages.push(userQuestion);
+
+            // Add AI response
+            aiResponses.push(response.bot_response);
+
+            // Add counter
+            counters.push(
+              response.counter !== undefined ? response.counter : null
+            );
+
+            // Add image (either from new format or null)
+            images.push(userImage);
+
+            // Set feedback state
+            if (response.liked !== undefined && response.liked !== -1) {
+              feedback[index] = response.liked;
+            }
+
+            // Parse message options if they exist in AI responses
+            const options = parseOptionsFromMessage(response.bot_response);
+            if (options.length > 0) {
+              setMessageOptions((prev) => {
+                const updated = [...prev];
+                updated[index] = options;
+                return updated;
+              });
+            }
+          });
+
+          // Update all states with the loaded data
+          setChatMessage(userMessages);
+          setAiMessages(aiResponses);
+          setMessageCounters(counters);
+          setMessageImages(images);
+          setMessageFeedback(feedback);
+
+          // Check if the FIRST response came from solve_doubt mode
+          if (chatData.responses[0].chat_mode == "solve_doubt") {
+            setIsFromSolveDoubts(true);
+          } else {
+            setIsFromSolveDoubts(false);
+          }
+
+          // Set chat mode based on the LAST response (most recent)
+          const lastResponseIndex = chatData.responses.length - 1;
+          if (chatData.responses[lastResponseIndex].chat_mode) {
+            setCurrentChatMode(chatData.responses[lastResponseIndex].chat_mode);
+          }
+
+          // Make sure we're in the explore knowledge screen
+          SetExploreKnowledge(true);
+
+          // Close the settings dropdown
+          setAiSettingsOpen(false);
+
+          console.log("Successfully loaded chat:", {
+            chatId: selectedChatId,
+            messageCount: userMessages.length,
+            chatMode: chatData.responses[0].chat_mode,
+            feedback: feedback,
+            counters: counters,
+            imagesFound: images.filter((img) => img !== null).length,
+            userMessages: userMessages,
+            aiResponses: aiResponses.map((msg) => msg.substring(0, 50) + "..."),
+          });
+
+          // Scroll to bottom after a short delay to ensure DOM is updated
+          setTimeout(() => {
+            requestAnimationFrame(() => {
+              setTimeout(() => scrollToBottom(), 100);
+            });
+          }, 300);
+        } else {
+          console.warn("No responses found in chat data");
+        }
+      } else {
+        console.warn("No chat data found or invalid response format");
+      }
+    } catch (error) {
+      console.error("Failed to load specific chat:", error);
+    } finally {
+      setIsLoader(false);
+    }
+  };
+
+  const handleImageChange = async (e) => {
+    const file = e.target.files[0];
+
+    console.log("Selected file:", file);
+
+    if (file) {
+      if (file.size > 5 * 1024 * 1024) {
+        // 5MB
+        setImageError("Image size should be less than 5MB");
+        setSelectedImage(null);
+      } else {
+        setIsImageLoading(true);
+        setImageError("");
+        const reader = new FileReader();
+        reader.onloadend = async () => {
+          try {
+            console.log("Image loaded:", reader.result);
+            setSelectedImage(reader.result);
+
+            // Call the API to get image URI
+            const response = await getImageUri(reader.result);
+            console.log("Image URI response:", response);
+
+            // Store the image URL from the response
+            if (
+              response?.status?.toLowerCase() === "success" &&
+              response.data.imageUrl
+            ) {
+              setImageUrl(response.data.imageUrl);
+              console.log("Image URL saved:", response.data.imageUrl);
+            }
+
+            setIsImageLoading(false);
+          } catch (error) {
+            console.error("Error uploading image:", error);
+            setImageError("Error uploading image. Please try again.");
+            setIsImageLoading(false);
+          }
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+  };
+
+  useEffect(() => {
+    if (
+      isOpen &&
+      studentCounter.currentUsage === 0 &&
+      studentCounter.maxUsage === 0
+    ) {
+      fetchStudentCounter();
+    }
+  }, [isOpen]);
+
+  const fetchStudentCounter = async () => {
+    try {
+      const counterData = await getStudentCounter();
+      console.log("Student counter data:", counterData);
+      if (
+        counterData?.status?.toLowerCase() === "success" &&
+        counterData.data
+      ) {
+        setStudentCounter({
+          currentUsage: counterData.data.current_usage,
+          maxUsage: counterData.data.max_usage,
+        });
+      }
+      // Handle the response data here
+      // check value  ......
+    } catch (error) {
+      console.error("Error fetching student counter:", error);
+    }
+  };
+
+  // Delete confirmation handlers
+  const handleDeleteClick = (chatId) => {
+    setChatIdToDelete(chatId);
+    setShowDeletePopup(true);
+  };
+
+  const handleRenameChat = async (chatId, newName) => {
+    try {
+      const response = await renameChatById(chatId, newName);
+      console.log("Chat renamed successfully:", response);
+
+      // Update the chat history list with the new name
+      setChatHistory((prev) =>
+        prev.map((chat) =>
+          chat.chat_id === chatId ? { ...chat, chat_name: newName } : chat
+        )
+      );
+
+      // Optional: Show success message
+      // showSuccessMessage("Chat renamed successfully");
+    } catch (error) {
+      console.error("Failed to rename chat:", error);
+      // Optional: Show error message
+      // showErrorMessage("Failed to rename chat. Please try again.");
+    }
+  };
+  // In your delete handler
+  const handleDeleteConfirm = async () => {
+    try {
+      const response = await deleteChatById(chatIdToDelete);
+      console.log("Chat deleted successfully:", response);
+
+      // Check if the deleted chat is the currently open chat
+      const isCurrentChatDeleted = chatId === chatIdToDelete;
+
+      // Remove from chat history list
+      setChatHistory((prev) =>
+        prev.filter((chat) => chat.chat_id !== chatIdToDelete)
+      );
+
+      // If the currently open chat was deleted, reset to first screen
+      if (isCurrentChatDeleted) {
+        console.log(
+          "Currently open chat was deleted, resetting to first screen"
+        );
+
+        // Clear all chat-related states
+        setChatMessage([]);
+        setAiMessages([]);
+        setAiStreamContent("");
+        setAiStreaming(false);
+        setChatMessageInput("");
+        setMessageCounters([]);
+        setMessageImages([]);
+        setMessageFeedback({});
+        setMessageOptions([]);
+
+        // Clear image states
+        setSelectedImage(null);
+        setImageUrl("");
+        setImageError("");
+
+        // Clear feedback states
+        setShowFeedbackScreen(false);
+        setFeedbackMessageIndex(null);
+        setSelectedFeedbackOptions([]);
+        setAdditionalFeedback("");
+
+        // Clear editing states
+        setEditingMessageIndex(null);
+        setEditedMessageText("");
+
+        // Reset chat ID to null
+        setChatId(null);
+
+        // Reset to direct chat mode (default)
+        setCurrentChatMode("direct");
+
+        // Reset to show the first screen (go back to mascot screen)
+        SetExploreKnowledge(false);
+
+        // Clear file input
+        if (fileInputRef.current) {
+          fileInputRef.current.value = "";
+        }
+
+        // Clear attachment menu
+        setShowAttachmentMenu(false);
+      }
+
+      // Close popup and reset delete state
+      setShowDeletePopup(false);
+      setChatIdToDelete(null);
+
+      // Close settings dropdown
+      setAiSettingsOpen(false);
+
+      // Optional: Show success message
+      console.log("Chat deleted and UI updated successfully");
+    } catch (error) {
+      console.error("Failed to delete chat:", error);
+      // Optional: Show error message
+      // showErrorMessage("Failed to delete chat. Please try again.");
+    }
+  };
+
+  const handleDeleteCancel = () => {
+    setShowDeletePopup(false);
+    setChatIdToDelete(null);
+  };
+
+  // Share handlers
+  const handleShareClick = async (chatId) => {
+    try {
+      // Call the PDF download function with the specific chat ID
+      await handleDownloadChatPdf(chatId);
+
+      // Then show the share popup
+      setShowSharePopup(true);
+    } catch (error) {
+      console.error("Error in handleShareClick:", error);
+    }
+  };
+  const handleShareClose = () => {
+    setShowSharePopup(false);
+  };
+  const handleCopyShare = async () => {
+    try {
+      await navigator.clipboard.writeText(shareInput);
+      // alert("Link copied to clipboard!");
+    } catch (err) {
+      console.error("Failed to copy: ", err);
+      // Fallback for older browsers
+      const textArea = document.createElement("textarea");
+      textArea.value = shareInput;
+      document.body.appendChild(textArea);
+      textArea.select();
+      document.execCommand("copy");
+      document.body.removeChild(textArea);
+      // alert("Link copied to clipboard!");
+    }
+  };
+
+  const handleChatFeedback = async (
+    liked,
+    messageIndex,
+    feedback = "",
+    chatId = null
+  ) => {
+    try {
+      // Update the UI immediately to show the state
+      if (liked === -1) {
+        // Reset to neutral state when removing feedback
+        setMessageFeedback((prev) => ({
+          ...prev,
+          [messageIndex]: null,
+        }));
+      } else {
+        // Set the feedback state (1 for like, 0 for dislike)
+        setMessageFeedback((prev) => ({
+          ...prev,
+          [messageIndex]: liked,
+        }));
+      }
+
+      const counterNum = messageCounters[messageIndex];
+
+      // Check if counter is null/undefined
+      if (counterNum === null || counterNum === undefined) {
+        console.warn("Counter is null for message index:", messageIndex);
+        // You can either skip the API call or handle it differently
+        // For now, let's still try to submit with null counter
+      }
+
+      const result = await submitChatFeedback(
+        liked,
+        feedback,
+        counterNum,
+        chatId
+      );
+      console.log("Feedback submitted successfully:", result);
+      return result;
+    } catch (error) {
+      console.log("Error submitting feedback:", error);
+      // Reset feedback state on error - revert to previous state
+      if (liked === -1) {
+        setMessageFeedback((prev) => ({
+          ...prev,
+          [messageIndex]: prev[messageIndex],
+        }));
+      } else {
+        // Reset to neutral on error
+        setMessageFeedback((prev) => ({
+          ...prev,
+          [messageIndex]: null,
+        }));
+      }
+    }
+  };
+
+  // Add useEffect to cycle through loading messages
+  useEffect(() => {
+    let interval;
+    if (aiStreaming) {
+      interval = setInterval(() => {
+        setLoadingMessageIndex((prev) => (prev + 1) % loadingMessages.length);
+      }, 1500); // Change message every 1.5 seconds
+    } else {
+      setLoadingMessageIndex(0); // Reset when streaming stops
+    }
+
+    return () => {
+      if (interval) {
+        clearInterval(interval);
+      }
+    };
+  }, [aiStreaming, loadingMessages.length]);
+
+  const scrollToBottom = () => {
+    if (chatMessagesRef.current) {
+      // Use requestAnimationFrame to ensure DOM is updated
+      requestAnimationFrame(() => {
+        chatMessagesRef.current.scrollTop =
+          chatMessagesRef.current.scrollHeight;
+      });
+    }
+  };
+
+  // Update useEffect with longer delay
+  useEffect(() => {
+    // Increased timeout to ensure content is rendered
+    const scrollTimer = setTimeout(() => {
+      scrollToBottom();
+    }, 100);
+
+    return () => clearTimeout(scrollTimer);
+  }, [chatMessage, aiMessages]);
+
+  // Also scroll during streaming with better timing
+  useEffect(() => {
+    if (aiStreaming && aiStreamContent) {
+      // Use requestAnimationFrame for smooth scrolling during streaming
+      requestAnimationFrame(() => {
+        scrollToBottom();
+      });
+    }
+  }, [aiStreamContent]);
+
+  // Add function to parse options from AI response
+  const parseOptionsFromMessage = (message) => {
+    const options = [];
+    // Look for patterns like "- **A.**", "- **B.**", etc.
+    const optionRegex =
+      /- \*\*([A-Z])\.\*\* (.+?)(?=\n- \*\*[A-Z]\.\*\*|\n---|$)/gs;
+    let match;
+
+    while ((match = optionRegex.exec(message)) !== null) {
+      options.push({
+        letter: match[1],
+        text: match[2].trim(),
+        rawText: match[2].trim(), // Keep original text with LaTeX
+      });
+    }
+
+    return options;
+  };
+
+  function OptionButton({ option, onClick }) {
+    const buttonRef = useRef(null);
+
+    useEffect(() => {
+      // Process MathJax for this specific button
+      const timer = setTimeout(() => {
+        if (buttonRef.current && window.MathJax) {
+          try {
+            window.MathJax.typesetPromise([buttonRef.current]).catch((err) => {
+              console.warn("MathJax typesetting failed for option:", err);
+            });
+          } catch (error) {
+            console.warn("MathJax error in option:", error);
+          }
+        }
+      }, 100);
+
+      return () => clearTimeout(timer);
+    }, [option.text]);
+
+    // Convert markdown to HTML for the option text
+    const optionHtml = marked.parse(`${option.letter}. ${option.text}`);
+
+    return (
+      <button
+        ref={buttonRef}
+        className="chatbot-option-button"
+        onClick={onClick}
+        dangerouslySetInnerHTML={{ __html: optionHtml }}
+      />
+    );
+  }
+
+  const handleEditMessage = async (messageIndex) => {
+    try {
+      const editedMessage = editedMessageText.trim();
+      if (!editedMessage) return;
+
+      console.log("Editing message at index:", messageIndex);
+      console.log(
+        "Current counter at that index:",
+        messageCounters[messageIndex]
+      );
+
+      // Update the user message in the array
+      setChatMessage((prev) => {
+        const updated = [...prev];
+        updated[messageIndex] = editedMessage;
+        // Clear all messages after the edited message
+        return updated.slice(0, messageIndex + 1);
+      });
+
+      // Clear all AI messages after the edited message index
+      setAiMessages((prev) => {
+        const updated = [...prev];
+        return updated.slice(0, messageIndex);
+      });
+
+      // Keep counters up to the current message
+      setMessageCounters((prev) => {
+        return prev.slice(0, messageIndex + 1);
+      });
+
+      // Keep images up to the current message
+      setMessageImages((prev) => {
+        return prev.slice(0, messageIndex + 1);
+      });
+
+      // Clear feedback for current message and all messages below it
+      setMessageFeedback((prev) => {
+        const updated = { ...prev };
+
+        // Remove feedback for all messages from current index onwards
+        Object.keys(updated).forEach((key) => {
+          const feedbackIndex = parseInt(key);
+          if (feedbackIndex >= messageIndex) {
+            delete updated[feedbackIndex];
+          }
+        });
+
+        return updated;
+      });
+
+      // Clear message options for current message and below
+      setMessageOptions((prev) => {
+        return prev.slice(0, messageIndex);
+      });
+
+      // Get the counter for this message - it might be null
+      const counterNum = messageCounters[messageIndex];
+
+      if (counterNum === null || counterNum === undefined) {
+        console.warn("Counter is null for edited message index:", messageIndex);
+      }
+
+      // Determine the chat mode for editing
+      let editChatMode = currentChatMode;
+
+      // If editing the first message (index 0) and current mode is solve_doubt, preserve it
+      if (messageIndex === 0 && isFromSolveDoubts) {
+        editChatMode = "solve_doubt";
+        setCurrentChatMode("solve_doubt");
+      }
+
+      // Call API to re-generate response with edited message
+      await fetchAiStreamForEdit(
+        editedMessage,
+        chatId,
+        editChatMode,
+        true,
+        counterNum,
+        messageIndex
+      );
+
+      // Reset editing state
+      setEditingMessageIndex(null);
+      setEditedMessageText("");
+    } catch (error) {
+      console.error("Error editing message:", error);
+    }
+  };
+
+  const fetchAiStreamForEdit = (
+    question,
+    incomingChatId = null,
+    chatMode = "direct",
+    edited = true,
+    counterNum = null,
+    messageIndex = null
+  ) => {
+    setAiStreaming(true);
+    setAiStreamContent("");
+
+    if (eventSourceRef.current) {
+      eventSourceRef.current.close();
+    }
+
+    let url = `${OnboardingApiUrl}allyapi/get_stream_data?question=${encodeURIComponent(
+      question
+    )}&chat_mode=${chatMode}&edited=${edited}`;
+
+    if (incomingChatId) {
+      url += `&chat_id=${encodeURIComponent(incomingChatId)}`;
+    }
+
+    // Only add counter_num if it's not null
+    if (counterNum !== null && counterNum !== undefined) {
+      url += `&counter_num=${counterNum}`;
+    } else {
+      console.warn(
+        "Editing message with null counter, skipping counter_num parameter"
+      );
+    }
+
+    const es = new window.EventSource(url);
+    eventSourceRef.current = es;
+
+    es.addEventListener("done", (event) => {
+      try {
+        const dataObj = JSON.parse(event.data);
+        if (dataObj.chat_id) {
+          setChatId(dataObj.chat_id);
+        }
+        if (dataObj.event_status == "inTransit" && dataObj.message) {
+          setAiStreamContent((prev) => prev + dataObj.message);
+        }
+        if (dataObj.event_status == "StreamCompleted") {
+          const oldCounter = dataObj.msg_counter;
+          const newCounter = dataObj.new_counter;
+
+          setStudentCounter((prev) => ({
+            ...prev,
+            currentUsage: newCounter,
+          }));
+
+          setMessageCounters((prev) => {
+            const updated = [...prev];
+            updated[messageIndex] = oldCounter ?? null; // Instead of oldCounter || null
+            return updated;
+          });
+          es.close();
+          setAiStreaming(false);
+
+          // Replace the AI response at the specific index
+          setAiStreamContent((latestContent) => {
+            setAiMessages((prev) => {
+              const updated = [...prev];
+              updated[messageIndex] = latestContent;
+              return updated;
+            });
+            return "";
+          });
+        }
+      } catch (err) {
+        setAiStreamContent((prev) => prev + event.data);
+      }
+    });
+
+    es.onerror = (error) => {
+      console.error("Edit SSE Error:", error);
+      es.close();
+      setAiStreaming(false);
+      setAiStreamContent("");
+
+      // Handle error in edit - keep the counter as null
+      setMessageCounters((prev) => {
+        const updated = [...prev];
+        updated[messageIndex] = null;
+        return updated;
+      });
+    };
+
+    es.onopen = () => {};
+  };
+
+  console.log("AI aiMessagesaiMessages:", aiMessages);
+
+  const toggleAiSettings = (e) => {
+    if (e) {
+      e.stopPropagation();
+    }
+    setAiSettingsOpen((v) => !v);
+  };
+  // Close AI settings dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (aiSettingsOpen && !event.target.closest(".ai-settings-container")) {
+        setAiSettingsOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [aiSettingsOpen]);
+
+  const handleNewChat = () => {
+    // Clear all chat-related states to start fresh
+    setChatMessage([]);
+    setAiMessages([]);
+    setAiStreamContent("");
+    setAiStreaming(false);
+    setChatMessageInput("");
+    setMessageCounters([]);
+    setMessageImages([]);
+    setMessageFeedback({});
+    setMessageOptions([]);
+
+    // Clear image states
+    setSelectedImage(null);
+    setImageUrl("");
+    setImageError("");
+
+    // Clear feedback states
+    setShowFeedbackScreen(false);
+    setFeedbackMessageIndex(null);
+    setSelectedFeedbackOptions([]);
+    setAdditionalFeedback("");
+
+    // Clear editing states
+    setEditingMessageIndex(null);
+    setEditedMessageText("");
+
+    // Reset chat ID to null for a completely new conversation
+    setChatId(null);
+
+    // Reset to direct chat mode (default)
+    setCurrentChatMode("direct");
+
+    // Reset to show the first screen (this is the key change)
+    SetExploreKnowledge(false);
+
+    // Close the settings dropdown
+    setAiSettingsOpen(false);
+
+    // Clear file input
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+
+    // Clear attachment menu
+    setShowAttachmentMenu(false);
+
+    console.log("New chat started - back to first screen");
+  };
+
+  const currentQuestionIdxRef = useRef(chatMessage.length);
+  const fetchAiStream = (
+    question,
+    incomingChatId = null,
+    chatMode = "direct"
+  ) => {
+    setAiStreaming(true);
+    setAiStreamContent("");
+    currentQuestionIdxRef.current = chatMessage.length; // This should match after the state updates
+    console.log("Current question index:", currentQuestionIdxRef.current);
+    console.log("Message counters length before:", messageCounters.length);
+
+    if (eventSourceRef.current) {
+      eventSourceRef.current.close();
+    }
+
+    let url = `${OnboardingApiUrl}allyapi/get_stream_data?question=${encodeURIComponent(
+      question
+    )}&chat_mode=${chatMode}`;
+
+    if (incomingChatId) {
+      url += `&chat_id=${encodeURIComponent(incomingChatId)}`;
+    }
+
+    // Add image URL to the request if available
+    if (imageUrl) {
+      url += `&image_url=${encodeURIComponent(imageUrl)}`;
+    }
+    const es = new window.EventSource(url);
+    eventSourceRef.current = es;
+
+    es.addEventListener("done", (event) => {
+      try {
+        const dataObj = JSON.parse(event.data);
+        if (dataObj.chat_id) {
+          setChatId(dataObj.chat_id);
+        }
+        if (dataObj.event_status == "inTransit" && dataObj.message) {
+          setAiStreamContent((prev) => {
+            const newContent = prev + dataObj.message;
+            requestAnimationFrame(() => {
+              setTimeout(() => scrollToBottom(), 150);
+            });
+            return newContent;
+          });
+        }
+        if (dataObj.event_status == "StreamCompleted") {
+          const oldCounter = dataObj.msg_counter;
+          const newCounter = dataObj.new_counter;
+
+          setStudentCounter((prev) => ({
+            ...prev,
+            currentUsage: newCounter,
+          }));
+
+          setMessageCounters((prev) => {
+            const updated = [...prev];
+            // Use the ref value which should be correct
+            const targetIndex = currentQuestionIdxRef.current;
+            console.log(
+              "Updating counter at index:",
+              targetIndex,
+              "with value:",
+              oldCounter
+            );
+            updated[targetIndex] = oldCounter ?? null;
+            return updated;
+          });
+
+          es.close();
+          setAiStreaming(false);
+          setAiStreamContent((latestContent) => {
+            const options = parseOptionsFromMessage(latestContent);
+
+            setAiMessages((prev) => {
+              const updated = [...prev];
+              updated[currentQuestionIdxRef.current] = latestContent;
+              return updated;
+            });
+
+            if (options.length > 0) {
+              setMessageOptions((prev) => {
+                const updated = [...prev];
+                updated[currentQuestionIdxRef.current] = options;
+                return updated;
+              });
+            }
+
+            requestAnimationFrame(() => {
+              setTimeout(() => scrollToBottom(), 150);
+            });
+            return "";
+          });
+
+          // Clear image after sending
+          clearImageAfterSending();
+        }
+      } catch (err) {
+        setAiStreamContent((prev) => prev + event.data);
+      }
+    });
+
+    es.onerror = (error) => {
+      console.error("SSE Error:", error);
+      es.close();
+      setAiStreaming(false);
+
+      // Handle error case - update counter at correct index
+      setMessageCounters((prev) => {
+        const updated = [...prev];
+        updated[currentQuestionIdxRef.current] = null;
+        return updated;
+      });
+      setAiMessages((prev) => {
+        const updated = [...prev];
+        updated[currentQuestionIdxRef.current] = ""; // Empty response for error
+        return updated;
+      });
+      setAiStreamContent("");
+
+      console.log("Error occurred while fetching AI response");
+    };
+
+    es.onopen = () => {};
+  };
+
+  useEffect(() => {
+    console.log("Array lengths:", {
+      chatMessage: chatMessage.length,
+      messageCounters: messageCounters.length,
+      messageImages: messageImages.length,
+      aiMessages: aiMessages.length,
+    });
+    console.log("MessageCounters:", messageCounters);
+  }, [chatMessage, messageCounters, messageImages, aiMessages]);
+
+  // Add function to handle option selection
+  const handleOptionSelect = (option, messageIndex) => {
+    const selectedText = `${option.letter}. ${option.text}`;
+    setChatMessage((prev) => [...prev, selectedText]);
+    fetchAiStream(selectedText, chatId, currentChatMode);
+  };
+
+  const clearImageAfterSending = () => {
+    setSelectedImage(null);
+    setImageUrl("");
+    setImageError("");
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  };
+
+  const handleFeedbackOptionSelect = (optionKey) => {
+    setSelectedFeedbackOptions((prev) => {
+      // If option is already selected, remove it (toggle off)
+      if (prev.includes(optionKey)) {
+        return prev.filter((key) => key !== optionKey);
+      } else {
+        // If option is not selected, add it (toggle on)
+        return [...prev, optionKey];
+      }
+    });
+  };
+  const handleDislikeClick = (messageIndex) => {
+    // If already disliked, send -1 to remove the dislike
+    if (messageFeedback[messageIndex] === 0) {
+      handleChatFeedback(-1, messageIndex, "feedback_removed", chatId);
+      return;
+    }
+
+    // If not disliked or previously liked, go to feedback screen
+    setFeedbackMessageIndex(messageIndex);
+    setShowFeedbackScreen(true);
+    setSelectedFeedbackOptions([]);
+    setAdditionalFeedback("");
+  };
+
+  const handleLikeClick = (messageIndex) => {
+    // If already liked, send -1 to remove the like
+    if (messageFeedback[messageIndex] === 1) {
+      handleChatFeedback(-1, messageIndex, "feedback_removed", chatId);
+      return;
+    }
+
+    // If not liked or previously disliked, set like
+    handleChatFeedback(1, messageIndex, "", chatId);
+  };
+
+  const handleSubmitFeedback = async () => {
+    setIsSubmittingFeedback(true);
+    try {
+      // Map keys to actual feedback text for API
+      const feedbackTextMap = {
+        "didnt-understand": "Didn't understand the explanation",
+        "dont-like-style": "Don't like the style",
+        "answer-incorrect": "Answer is incorrect",
+        "language-confusing": "Language is confusing",
+        "not-related": "Not related to my question",
+      };
+
+      // Convert selected keys to actual text
+      const feedbackTexts = selectedFeedbackOptions.map(
+        (key) => feedbackTextMap[key]
+      );
+      const feedbackText =
+        feedbackTexts.join(", ") +
+        (additionalFeedback ? ` - ${additionalFeedback}` : "");
+
+      // Call the feedback API with dislike (0) and feedback text
+      await handleChatFeedback(0, feedbackMessageIndex, feedbackText, chatId);
+
+      console.log("Feedback submitted successfully");
+    } catch (error) {
+      console.error("Error submitting feedback:", error);
+    } finally {
+      setIsSubmittingFeedback(false);
+      // Close feedback screen and reset states
+      setShowFeedbackScreen(false);
+
+      // Scroll to the specific message after submission
+      setTimeout(() => {
+        const messageElements = document.querySelectorAll(
+          ".chatbot-message.ai-message"
+        );
+        const targetMessage = messageElements[feedbackMessageIndex];
+
+        if (targetMessage && chatMessagesRef.current) {
+          // Scroll the target message into view
+          targetMessage.scrollIntoView({
+            behavior: "smooth",
+            block: "end",
+          });
+        } else {
+          // Fallback: scroll to bottom if message not found
+          scrollToBottom();
+        }
+      }, 100);
+
+      // Reset states after scrolling
+      setTimeout(() => {
+        setFeedbackMessageIndex(null);
+        setSelectedFeedbackOptions([]);
+        setAdditionalFeedback("");
+      }, 500);
+    }
+  };
+
+  const mathJaxConfig = {
+    tex: {
+      inlineMath: [
+        ["$", "$"],
+        ["\\(", "\\)"],
+      ],
+      displayMath: [
+        ["$$", "$$"],
+        ["\\[", "\\]"],
+      ],
+      processEscapes: true,
+      processEnvironments: true,
+    },
+    options: {
+      skipHtmlTags: ["script", "noscript", "style", "textarea", "pre"],
+    },
+  };
+
+  function MarkdownWithMath({ content }) {
+    const containerRef = useRef(null);
+
+    useEffect(() => {
+      // Small delay to ensure DOM is ready before MathJax processes
+      const timer = setTimeout(() => {
+        if (containerRef.current && window.MathJax) {
+          try {
+            window.MathJax.typesetPromise([containerRef.current]).catch(
+              (err) => {
+                console.warn("MathJax typesetting failed:", err);
+              }
+            );
+          } catch (error) {
+            console.warn("MathJax error:", error);
+          }
+        }
+      }, 100);
+
+      return () => clearTimeout(timer);
+    }, [content]);
+
+    const html = marked.parse(content);
+
+    return (
+      <MathJaxContext config={mathJaxConfig}>
+        <div
+          ref={containerRef}
+          className="message-content"
+          dangerouslySetInnerHTML={{ __html: html }}
+        />
+      </MathJaxContext>
+    );
+  }
+
+  const cleanTextForCopy = (text) => {
+    return text
+      .replace(/[#*_`]/g, "") // Remove markdown formatting
+      .replace(/\$\$([^$]*?)\$\$/g, "$1") // Remove display math delimiters $$...$$
+      .replace(/\$([^$]*?)\$/g, "$1") // Remove inline math delimiters $...$
+      .replace(/\\?\[([^\]]*?)\\\]/g, "$1") // Remove \[...\] delimiters
+      .replace(/\\?\(([^\)]*?)\\\)/g, "$1") // Remove \(...\) delimiters
+      .replace(/\$/g, "") // Remove any remaining $ symbols
+      .replace(/\\\(/g, "") // Remove any remaining \(
+      .replace(/\\\)/g, "") // Remove any remaining \)
+      .replace(/\\\[/g, "") // Remove any remaining \[
+      .replace(/\\\]/g, "") // Remove any remaining \]
+      .trim(); // Remove extra whitespace
+  };
+  // Close attachment menu when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (
+        showAttachmentMenu &&
+        !event.target.closest(".attachment-container")
+      ) {
+        setShowAttachmentMenu(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [showAttachmentMenu]);
+
+  const handleCuriosityClick = (question) => {
+    if (aiStreaming) return;
+    setChatMessage((prev) => [...prev, question]);
+    setMessageCounters((prev) => [...prev, null]);
+    setMessageImages((prev) => [...prev, null]);
+    fetchAiStream(question, chatId, currentChatMode);
+  };
+
+  if (!isOpen) return null;
+
+  return (
+    <>
+      <div className="popup-overlay" onClick={onToggle}>
+        <div
+          className={`ai-chat-card ${className}`}
+          style={style}
+          onClick={(e) => e.stopPropagation()}
+        >
+          {/* Header */}
+          <div className="ai-panel-header">
+            <div className="ai-header-content">
+              <Image
+                src={headerIcon}
+                alt="Header Icon"
+                width={30}
+                height={30}
+              />
+              <span>{headerTitle}</span>
+            </div>
+            <div className="ai-header-btns">
+              <div className="ai-settings-container">
+                <button
+                  className="ai-settings"
+                  disabled={aiStreaming}
+                  onClick={() => {
+                    if (aiStreaming) return;
+                    toggleAiSettings();
+                    loadAllChats();
+                  }}
+                  aria-label="Open AI settings"
+                >
+                  <Image
+                    src={Sliders}
+                    alt="Settings Icon"
+                    width={20}
+                    height={20}
+                  />
+                </button>
+
+                {aiSettingsOpen && (
+                  <div className="ai-settings-dropdown">
+                    <div>
+                      <button
+                        className="ai-newchat-option"
+                        disabled={aiStreaming}
+                        onClick={() => {
+                          if (aiStreaming) return;
+                          handleNewChat();
+                        }}
+                      >
+                        <Image
+                          src={Chatbotnewchat}
+                          alt="New Chat Icon"
+                          width={20}
+                          height={20}
+                        />
+                        New Chat
+                      </button>
+                    </div>
+                    <div className="ai-settings-section">
+                      <h3>Chats</h3>
+                      {chatHistory.length > 0 && (
+                        <div className="chat-history-list">
+                          {chatHistory.map((chat, index) => (
+                            <button
+                              key={chat.chat_id}
+                              className="ai-settings-option chat-history-item"
+                              disabled={aiStreaming}
+                            >
+                              {isEditingChatName === chat.chat_id ? (
+                                <div
+                                  className="chat-rename-container"
+                                  style={{
+                                    display: "flex",
+                                    alignItems: "center",
+                                    gap: "8px",
+                                    width: "100%",
+                                  }}
+                                >
+                                  <input
+                                    type="text"
+                                    value={editChatName}
+                                    onChange={(e) =>
+                                      setEditChatName(e.target.value)
+                                    }
+                                    className="chat-rename-input"
+                                    disabled={aiStreaming}
+                                    style={{
+                                      flex: 1,
+                                      padding: "4px 8px",
+                                      border: "1px solid #ddd",
+                                      borderRadius: "4px",
+                                      fontSize: "12px",
+                                      outline: "none",
+                                    }}
+                                    autoFocus
+                                    onKeyDown={(e) => {
+                                      if (aiStreaming) return;
+                                      if (e.key === "Enter") {
+                                        handleSaveRename(chat.chat_id);
+                                      } else if (e.key === "Escape") {
+                                        handleCancelRename();
+                                      }
+                                    }}
+                                  />
+                                  <button
+                                    onClick={() => {
+                                      if (aiStreaming) return;
+                                      handleSaveRename(chat.chat_id);
+                                    }}
+                                    disabled={aiStreaming}
+                                    style={{
+                                      padding: "4px",
+                                      background: "#4CAF50",
+                                      color: "white",
+                                      border: "none",
+                                      borderRadius: "3px",
+                                      fontSize: "10px",
+                                      cursor: "pointer",
+                                    }}
+                                  >
+                                    ✓
+                                  </button>
+                                  <button
+                                    onClick={() => {
+                                      if (aiStreaming) return;
+                                      handleCancelRename();
+                                    }}
+                                    disabled={aiStreaming}
+                                    style={{
+                                      padding: "4px",
+                                      background: "#f44336",
+                                      color: "white",
+                                      border: "none",
+                                      borderRadius: "3px",
+                                      fontSize: "10px",
+                                      cursor: "pointer",
+                                    }}
+                                  >
+                                    ✕
+                                  </button>
+                                </div>
+                              ) : (
+                                <>
+                                  <span
+                                    className="chat-name"
+                                    onClick={() => {
+                                      if (aiStreaming) return;
+                                      loadSpecificChat(chat.chat_id);
+                                    }}
+                                  >
+                                    {chat.chat_name || `Chat ${index + 1}`}
+                                  </span>
+
+                                  <div className="ai-chatedit">
+                                    <button
+                                      onClick={() => {
+                                        if (aiStreaming) return;
+                                        handleEditChatClick(chat);
+                                      }}
+                                      disabled={aiStreaming}
+                                    >
+                                      <Image
+                                        src={Chatbotchatedit}
+                                        alt="Chatbot Edit"
+                                        width={15}
+                                        height={15}
+                                      />
+                                    </button>
+
+                                    <button
+                                      onClick={() => {
+                                        if (aiStreaming) return;
+                                        handleShareClick(chat.chat_id);
+                                      }}
+                                      disabled={aiStreaming}
+                                    >
+                                      <Image
+                                        src={Chatbotshare}
+                                        alt="Chatbot Share"
+                                        width={15}
+                                        height={15}
+                                      />
+                                    </button>
+
+                                    <button
+                                      onClick={() => {
+                                        if (aiStreaming) return;
+                                        handleDeleteClick(chat.chat_id);
+                                      }}
+                                      disabled={aiStreaming}
+                                    >
+                                      <Image
+                                        src={Chatbotdelete}
+                                        alt="Chatbot Delete"
+                                        width={15}
+                                        height={15}
+                                      />
+                                    </button>
+                                  </div>
+                                </>
+                              )}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <button
+                className="ai-close"
+                onClick={onToggle}
+                aria-label="Close AI panel"
+              >
+                <RxCross2 />
+              </button>
+            </div>
+          </div>
+
+          {/* Middle Section */}
+          <div className="ai-panel-middle">
+            <div className="ai-queries-section">
+              <div className="ai-queries-content">
+                <div className="ai-star-icon">
+                  <Image
+                    src={ChatbotStar}
+                    alt="Star Icon"
+                    width={20}
+                    height={20}
+                  />
+                </div>
+                <span className="ai-queries-text">
+                  {studentCounter.currentUsage}/{studentCounter.maxUsage}{" "}
+                  queries left today
+                </span>
+              </div>
+              <button className="ai-subscribe-btn">
+                {subscribeButtonText}
+              </button>
+            </div>
+          </div>
+
+          {/* Body Section */}
+          <div className="ai-panel-body">
+            {/* First Screen - Welcome */}
+            {!ExploreKnowledge && !showFeedbackScreen && (
+              <div className="chatbot-first-screen">
+                <div className="ai-greeting">
+                  <h2>{greetingTitle}</h2>
+                  <p>{greetingText}</p>
+                </div>
+
+                <div className="ai-mascot-section">
+                  <div className="ai-mascot-images">
+                    <div className="ai-mascot-item mascot-1">
+                      <Image
+                        src={Mascot1}
+                        alt="Mascot 1"
+                        width={90}
+                        height={80}
+                      />
+                    </div>
+                    <div className="ai-mascot-item mascot-2">
+                      <Image
+                        src={Mascot2}
+                        alt="Mascot 2"
+                        width={150}
+                        height={130}
+                      />
+                    </div>
+                    <div className="ai-mascot-item mascot-3">
+                      <Image
+                        src={Mascot3}
+                        alt="Mascot 3"
+                        width={90}
+                        height={80}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ai-actions">
+                  <button
+                    className="ai-action-btn solve-doubts"
+                    onClick={() => {
+                      SetExploreKnowledge(true);
+                      setCurrentChatMode("solve_doubt");
+                      setIsFromSolveDoubts(true);
+                    }}
+                  >
+                    <div className="action-content">
+                      <div className="action-icon-box">
+                        <span className="action-icon">
+                          <Image
+                            src={Solvedoubts}
+                            alt="Solve Doubts Icon"
+                            width={30}
+                            height={30}
+                          />
+                        </span>
+                      </div>
+                      <span className="action-text">
+                        Solve <br /> Doubts
+                      </span>
+                    </div>
+                    <IoChevronForward className="action-arrow" />
+                  </button>
+
+                  <button
+                    className="ai-action-btn explore-knowledge"
+                    onClick={() => {
+                      SetExploreKnowledge(true);
+                      setCurrentChatMode("direct");
+                      setIsFromSolveDoubts(false);
+                    }}
+                  >
+                    <div className="action-content">
+                      <div className="action-icon-box">
+                        <span className="action-icon">
+                          <Image
+                            src={Exploreknowledge}
+                            alt="Explore Knowledge Icon"
+                            width={30}
+                            height={30}
+                          />
+                        </span>
+                      </div>
+                      <span className="action-text">
+                        Explore <br /> Knowledge
+                      </span>
+                    </div>
+                    <IoChevronForward className="action-arrow" />
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* Second Screen - Chat Interface */}
+            {ExploreKnowledge && !showFeedbackScreen && (
+              <div className="chatbot-second-screen">
+                <div className="chatbot-chat-messages" ref={chatMessagesRef}>
+                  {/* Curiosity Questions */}
+                  {chatMessage.length === 0 && currentChatMode === "direct" && (
+                    <>
+                      <h3 className="chatbot-curiosity-title">
+                        Curiosity Sparks here!
+                      </h3>
+                      <Image
+                        src={Chatbotcuriosity}
+                        alt="Curiosity"
+                        className="chatbot-curiosity-image"
+                        width={300}
+                        height={250}
+                      />
+                      <div className="chatbot-curiosity-buttons">
+                        {curiosityQuestions.map((question, index) => (
+                          <button
+                            key={index}
+                            className="chatbot-curiosity-button"
+                            disabled={aiStreaming}
+                            onClick={() => handleCuriosityClick(question)}
+                          >
+                            {question}
+                          </button>
+                        ))}
+                      </div>
+                    </>
+                  )}
+
+                  {/* Chat Messages */}
+                  {chatMessage.map((msg, idx) => (
+                    <React.Fragment key={idx}>
+                      {/* User Message */}
+                      <div className="chatbot-message user-message">
+                        <div className="message-content">
+                          {messageImages[idx] && (
+                            <div className="message-image">
+                              <Image
+                                src={messageImages[idx]}
+                                alt="User uploaded image"
+                                width={200}
+                                height={150}
+                                style={{
+                                  maxWidth: "100%",
+                                  height: "auto",
+                                  borderRadius: "8px",
+                                  marginBottom: "10px",
+                                }}
+                              />
+                            </div>
+                          )}
+                          {editingMessageIndex === idx ? (
+                            <div className="edit-message-container">
+                              <input
+                                type="text"
+                                value={editedMessageText}
+                                onChange={(e) =>
+                                  setEditedMessageText(e.target.value)
+                                }
+                                className="edit-message-input"
+                                disabled={aiStreaming}
+                                autoFocus
+                                onKeyDown={(e) => {
+                                  if (aiStreaming) return;
+                                  if (e.key === "Enter") {
+                                    handleEditMessage(idx);
+                                  } else if (e.key === "Escape") {
+                                    setEditingMessageIndex(null);
+                                    setEditedMessageText("");
+                                  }
+                                }}
+                              />
+                              <div className="edit-message-buttons">
+                                <button
+                                  className="edit-save-btn"
+                                  disabled={aiStreaming}
+                                  onClick={() => {
+                                    if (aiStreaming) return;
+                                    handleEditMessage(idx);
+                                  }}
+                                >
+                                  Save
+                                </button>
+                                <button
+                                  className="edit-cancel-btn"
+                                  disabled={aiStreaming}
+                                  onClick={() => {
+                                    if (aiStreaming) return;
+                                    setEditingMessageIndex(null);
+                                    setEditedMessageText("");
+                                  }}
+                                >
+                                  Cancel
+                                </button>
+                              </div>
+                            </div>
+                          ) : (
+                            <MarkdownWithMath content={msg} />
+                          )}
+                        </div>
+                        <div className="message-actions">
+                          <button
+                            className="message-action-btn"
+                            disabled={aiStreaming}
+                            onClick={() => {
+                              if (aiStreaming) return;
+                              navigator.clipboard
+                                .writeText(msg)
+                                .then(() => {
+                                  console.log("Message copied to clipboard");
+                                })
+                                .catch((err) => {
+                                  console.error("Failed to copy: ", err);
+                                });
+                            }}
+                          >
+                            <Image
+                              src={ChatbotCopy}
+                              alt="Copy Message Icon"
+                              width={15}
+                              height={15}
+                            />
+                          </button>
+
+                          {!messageImages[idx] && (
+                            <button
+                              className="message-action-btn"
+                              disabled={aiStreaming}
+                              onClick={() => {
+                                if (aiStreaming) return;
+                                setEditingMessageIndex(idx);
+                                setEditedMessageText(msg);
+                              }}
+                            >
+                              <Image
+                                src={ChatbotEdit}
+                                alt="Edit Message Icon"
+                                width={15}
+                                height={15}
+                              />
+                            </button>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* AI Message */}
+                      {aiMessages[idx] && (
+                        <>
+                          <div className="chatbot-message ai-message">
+                            <MarkdownWithMath content={aiMessages[idx]} />
+                            <div className="message-actions">
+                              <button
+                                className="message-action-btn"
+                                disabled={aiStreaming}
+                                onClick={() => {
+                                  if (aiStreaming) return;
+                                  const textContent = cleanTextForCopy(
+                                    aiMessages[idx]
+                                  );
+                                  navigator.clipboard
+                                    .writeText(textContent)
+                                    .then(() => {
+                                      console.log(
+                                        "AI message copied to clipboard"
+                                      );
+                                    })
+                                    .catch((err) => {
+                                      console.error(
+                                        "Failed to copy AI message: ",
+                                        err
+                                      );
+                                    });
+                                }}
+                              >
+                                <Image
+                                  src={ChatbotOrangeCopy}
+                                  alt="Copy Message Icon"
+                                  width={15}
+                                  height={15}
+                                />
+                              </button>
+
+                              <button
+                                className="message-action-btn"
+                                disabled={aiStreaming}
+                                onClick={() => {
+                                  if (aiStreaming) return;
+                                  handleLikeClick(idx);
+                                }}
+                              >
+                                <Image
+                                  src={
+                                    messageFeedback[idx] === 1
+                                      ? ChatbotThumbUpactive
+                                      : ChatbotThumbUp
+                                  }
+                                  alt="Thumbs Up Icon"
+                                  width={15}
+                                  height={15}
+                                />
+                              </button>
+
+                              <button
+                                className="message-action-btn"
+                                disabled={aiStreaming}
+                                onClick={() => {
+                                  if (aiStreaming) return;
+                                  handleDislikeClick(idx);
+                                }}
+                              >
+                                <Image
+                                  src={
+                                    messageFeedback[idx] === 0
+                                      ? ChatbotThumbDownactive
+                                      : ChatbotThumbDown
+                                  }
+                                  alt="Thumbs Down Icon"
+                                  width={15}
+                                  height={15}
+                                />
+                              </button>
+                            </div>
+                          </div>
+
+                          {/* Action Buttons for guided/solve_doubt modes */}
+                          {(currentChatMode === "guided" ||
+                            currentChatMode === "solve_doubt") &&
+                            idx === aiMessages.length - 1 && (
+                              <>
+                                {currentChatMode === "guided" &&
+                                  messageOptions[idx] &&
+                                  messageOptions[idx].length > 0 && (
+                                    <div className="chatbot-button-row">
+                                      {messageOptions[idx].map(
+                                        (option, optionIdx) => (
+                                          <MathJaxContext
+                                            key={optionIdx}
+                                            config={mathJaxConfig}
+                                          >
+                                            <OptionButton
+                                              option={option}
+                                              onClick={() => {
+                                                if (aiStreaming) return;
+                                                handleOptionSelect(option, idx);
+                                              }}
+                                            />
+                                          </MathJaxContext>
+                                        )
+                                      )}
+                                    </div>
+                                  )}
+
+                                <div className="chatbot-button-container">
+                                  <div className="chatbot-button-row">
+                                    <button
+                                      className="chatbot-action-button"
+                                      disabled={aiStreaming}
+                                      onClick={() => {
+                                        if (aiStreaming) return;
+                                        const solutionPrompt =
+                                          currentChatMode === "solve_doubt"
+                                            ? "Give me the solution."
+                                            : "Need Hint.";
+
+                                        if (currentChatMode === "solve_doubt") {
+                                          setCurrentChatMode("direct");
+                                          setChatMessage((prev) => [
+                                            ...prev,
+                                            solutionPrompt,
+                                          ]);
+                                          setMessageCounters((prev) => [
+                                            ...prev,
+                                            null,
+                                          ]);
+                                          setMessageImages((prev) => [
+                                            ...prev,
+                                            null,
+                                          ]);
+                                          fetchAiStream(
+                                            solutionPrompt,
+                                            chatId,
+                                            "direct"
+                                          );
+                                        } else {
+                                          setChatMessage((prev) => [
+                                            ...prev,
+                                            solutionPrompt,
+                                          ]);
+                                          setMessageCounters((prev) => [
+                                            ...prev,
+                                            null,
+                                          ]);
+                                          setMessageImages((prev) => [
+                                            ...prev,
+                                            null,
+                                          ]);
+                                          fetchAiStream(
+                                            solutionPrompt,
+                                            chatId,
+                                            currentChatMode
+                                          );
+                                        }
+                                      }}
+                                    >
+                                      {currentChatMode === "solve_doubt"
+                                        ? "Give me the solution"
+                                        : "Need Hint."}
+                                    </button>
+
+                                    <button
+                                      className="chatbot-action-button"
+                                      disabled={aiStreaming}
+                                      onClick={() => {
+                                        if (aiStreaming) return;
+                                        const helpPrompt =
+                                          currentChatMode === "solve_doubt"
+                                            ? "Help me solve it."
+                                            : "I do not like it";
+
+                                        if (currentChatMode === "solve_doubt") {
+                                          setCurrentChatMode("guided");
+                                          setChatMessage((prev) => [
+                                            ...prev,
+                                            helpPrompt,
+                                          ]);
+                                          setMessageCounters((prev) => [
+                                            ...prev,
+                                            null,
+                                          ]);
+                                          setMessageImages((prev) => [
+                                            ...prev,
+                                            null,
+                                          ]);
+                                          fetchAiStream(
+                                            helpPrompt,
+                                            chatId,
+                                            "guided"
+                                          );
+                                        } else {
+                                          setChatMessage((prev) => [
+                                            ...prev,
+                                            helpPrompt,
+                                          ]);
+                                          setMessageCounters((prev) => [
+                                            ...prev,
+                                            null,
+                                          ]);
+                                          setMessageImages((prev) => [
+                                            ...prev,
+                                            null,
+                                          ]);
+                                          fetchAiStream(
+                                            helpPrompt,
+                                            chatId,
+                                            currentChatMode
+                                          );
+                                        }
+                                      }}
+                                    >
+                                      {currentChatMode === "solve_doubt"
+                                        ? "Help me solve it"
+                                        : "I do not like it"}
+                                    </button>
+                                  </div>
+                                </div>
+                              </>
+                            )}
+                        </>
+                      )}
+
+                      {/* Loading/Streaming States */}
+                      {aiStreaming &&
+                        idx === chatMessage.length - 1 &&
+                        !aiStreamContent &&
+                        !aiMessages[idx] && (
+                          <div className="chatbot-message ai-message">
+                            <div className="message-content">
+                              <div className="thinking-indicator">
+                                <span className="thinking-text">
+                                  {loadingMessages[loadingMessageIndex]}...
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+                        )}
+
+                      {aiStreaming &&
+                        idx === chatMessage.length - 1 &&
+                        aiStreamContent && (
+                          <div className="chatbot-message ai-message">
+                            <MarkdownWithMath content={aiStreamContent} />
+                          </div>
+                        )}
+
+                      {aiMessages[idx] === "" &&
+                        messageCounters[idx] === null && (
+                          <div className="chatbot-message ai-message error-message">
+                            <div className="message-content">
+                              <p
+                                style={{
+                                  color: "#ff6b6b",
+                                  fontStyle: "italic",
+                                }}
+                              >
+                                ⚠️ Failed to generate response. Please try
+                                asking your question again.
+                              </p>
+                            </div>
+                          </div>
+                        )}
+                    </React.Fragment>
+                  ))}
+                </div>
+
+                {/* Chat Input Section */}
+                <div className="chat-input-section">
+                  {imageError && (
+                    <div
+                      className="image-error"
+                      style={{ color: "red", marginBottom: "10px" }}
+                    >
+                      {imageError}
+                    </div>
+                  )}
+                  {chatInputError && (
+                    <div
+                      className="chat-input-error"
+                      style={{
+                        color: "red",
+                        marginBottom: "10px",
+                        fontSize: "14px",
+                      }}
+                    >
+                      {chatInputError}
+                    </div>
+                  )}
+
+                  {selectedImage && !isImageLoading && (
+                    <div className="chatbot-image-container">
+                      <Image
+                        src={selectedImage}
+                        alt="Selected"
+                        className="selected-image-preview"
+                        width={80}
+                        height={80}
+                      />
+                      <button
+                        className="chatbotremove-image-btn"
+                        disabled={aiStreaming}
+                        onClick={() => {
+                          if (aiStreaming) return;
+                          clearImageAfterSending();
+                        }}
+                      >
+                        <RxCross2 />
+                      </button>
+                    </div>
+                  )}
+
+                  <div className="chat-input-container">
+                    <div className="chat-input-wrapper">
+                      <input
+                        type="text"
+                        placeholder="Type Message..."
+                        className={`chat-input ${
+                          chatInputError ? "chat-input-error" : ""
+                        }`}
+                        value={chatMessageInput}
+                        disabled={aiStreaming}
+                        onChange={(e) => {
+                          if (aiStreaming) return;
+                          const value = e.target.value;
+                          setChatMessageInput(value);
+                          if (
+                            chatInputError &&
+                            value.length <= MAX_CHARACTERS
+                          ) {
+                            setChatInputError("");
+                          }
+                          if (value.length > MAX_CHARACTERS) {
+                            setChatInputError(
+                              `Message too long! Maximum ${MAX_CHARACTERS} characters allowed. Current: ${value.length}`
+                            );
+                          }
+                        }}
+                        onKeyDown={(e) => {
+                          if (aiStreaming) return;
+                          if (e.key === "Enter" && chatMessageInput.trim()) {
+                            if (chatMessageInput.length > MAX_CHARACTERS) {
+                              setChatInputError(
+                                `Cannot send message! Maximum ${MAX_CHARACTERS} characters allowed. Please shorten your message.`
+                              );
+                              return;
+                            }
+                            setChatInputError("");
+                            setChatMessage((prev) => [
+                              ...prev,
+                              chatMessageInput,
+                            ]);
+                            setMessageCounters((prev) => [...prev, null]);
+                            setMessageImages((prev) => [
+                              ...prev,
+                              selectedImage || null,
+                            ]);
+                            fetchAiStream(
+                              chatMessageInput,
+                              chatId,
+                              currentChatMode
+                            );
+                            setChatMessageInput("");
+                            clearImageAfterSending();
+                          }
+                        }}
+                      />
+
+                      <div
+                        className="character-counter"
+                        style={{
+                          position: "absolute",
+                          right: "10px",
+                          bottom: "5px",
+                          fontSize: "12px",
+                          color:
+                            chatMessageInput.length > MAX_CHARACTERS
+                              ? "#ff6b6b"
+                              : "#888",
+                          pointerEvents: "none",
+                        }}
+                      >
+                        {chatMessageInput.length}/{MAX_CHARACTERS}
+                      </div>
+                    </div>
+
+                    <div className="attachment-container">
+                      <button
+                        className="chat-send-btn"
+                        disabled={aiStreaming}
+                        onClick={() => {
+                          if (aiStreaming) return;
+                          setShowAttachmentMenu(!showAttachmentMenu);
+                        }}
+                      >
+                        <Image
+                          src={ChatbotAttachment}
+                          alt="Attachment Icon"
+                          width={20}
+                          height={20}
+                        />
+                      </button>
+                      {showAttachmentMenu && (
+                        <div className="attachment-menu">
+                          <button
+                            className="attachment-option"
+                            disabled={aiStreaming}
+                            onClick={() => {
+                              if (aiStreaming) return;
+                              fileInputRef.current?.click();
+                              setShowAttachmentMenu(false);
+                            }}
+                          >
+                            <Image
+                              src={ChatbotImages}
+                              alt="Add Image Icon"
+                              width={20}
+                              height={20}
+                            />
+                            <span className="attachment-option-text">
+                              Add Image
+                            </span>
+                          </button>
+                        </div>
+                      )}
+                      <input
+                        ref={fileInputRef}
+                        type="file"
+                        id="file-input"
+                        style={{ display: "none" }}
+                        onChange={handleImageChange}
+                        accept="image/jpg, image/jpeg, image/png"
+                        disabled={aiStreaming}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="chat-disclaimer">{disclaimerText}</div>
+                </div>
+              </div>
+            )}
+
+            {/* Third Screen - Feedback */}
+            {showFeedbackScreen && (
+              <div className="chatbot-third-screen">
+                <div className="chatbot-feedback-header">
+                  <button
+                    className="chatbot-feedback-back-btn"
+                    onClick={() => {
+                      setShowFeedbackScreen(false);
+                      setSelectedFeedbackOptions([]);
+                      setAdditionalFeedback("");
+
+                      setTimeout(() => {
+                        const messageElements = document.querySelectorAll(
+                          ".chatbot-message.ai-message"
+                        );
+                        const targetMessage =
+                          messageElements[feedbackMessageIndex];
+
+                        if (targetMessage && chatMessagesRef.current) {
+                          targetMessage.scrollIntoView({
+                            behavior: "smooth",
+                            block: "end",
+                          });
+                        } else {
+                          scrollToBottom();
+                        }
+                      }, 100);
+
+                      setTimeout(() => {
+                        setFeedbackMessageIndex(null);
+                      }, 500);
+                    }}
+                  >
+                    <FaChevronLeft style={{ color: "#ff8a00" }} />
+                  </button>
+                  <span className="chatbot-feedback-title">
+                    Share Your Feedback
+                  </span>
+                </div>
+
+                <div className="chatbot-feedback-content">
+                  <div className="chatbot-feedback-options">
+                    {[
+                      {
+                        key: "didnt-understand",
+                        emoji: "🤔",
+                        text: "Didn't understand the explanation",
+                      },
+                      {
+                        key: "dont-like-style",
+                        emoji: "😕",
+                        text: "Don't like the style",
+                      },
+                      {
+                        key: "answer-incorrect",
+                        emoji: "⚠️",
+                        text: "Answer is incorrect",
+                      },
+                      {
+                        key: "language-confusing",
+                        emoji: "🤷",
+                        text: "Language is confusing",
+                      },
+                      {
+                        key: "not-related",
+                        emoji: "❌",
+                        text: "Not related to my question",
+                      },
+                    ].map((option) => (
+                      <button
+                        key={option.key}
+                        className={`chatbot-feedback-option ${
+                          selectedFeedbackOptions.includes(option.key)
+                            ? "chatbot-selected"
+                            : ""
+                        }`}
+                        onClick={() => handleFeedbackOptionSelect(option.key)}
+                      >
+                        <span className="chatbot-feedback-emoji">
+                          {option.emoji}
+                        </span>
+                        <span className="chatbot-feedback-text">
+                          {option.text}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="chatbot-feedback-textarea-section">
+                    <textarea
+                      className="chatbot-feedback-textarea"
+                      placeholder="(Optional) Provide additional feedback to help us improve."
+                      value={additionalFeedback}
+                      onChange={(e) => setAdditionalFeedback(e.target.value)}
+                      rows="4"
+                    />
+                  </div>
+                </div>
+
+                <div className="chatbot-feedback-submit-section">
+                  <button
+                    className="chatbot-feedback-submit-btn"
+                    onClick={handleSubmitFeedback}
+                  >
+                    {isSubmittingFeedback ? (
+                      <span className="loading-dots">
+                        Submitting<span className="dots">...</span>
+                      </span>
+                    ) : (
+                      "Submit"
+                    )}
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Delete Confirmation Popup */}
+      {showDeletePopup && (
+        <div className="popup-overlay" onClick={handleDeleteCancel}>
+          <div className="quiz-popup-box" onClick={(e) => e.stopPropagation()}>
+            <h3>Confirm Delete</h3>
+            <p>Are you sure you want to delete this chat?</p>
+            <div className="quiz-popup-btn">
+              <button onClick={handleDeleteCancel} className="cancel-btn">
+                Cancel
+              </button>
+              <button onClick={handleDeleteConfirm} className="yes-btn">
+                Yes
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Share Popup */}
+      {showSharePopup && (
+        <div className="popup-overlay" onClick={handleShareClose}>
+          <div className="popup-box" onClick={(e) => e.stopPropagation()}>
+            <div className="popup-header">
+              <h2>Share Chat</h2>
+            </div>
+            <div className="popup-content" style={{ marginTop: "20px" }}>
+              <p
+                style={{
+                  fontSize: "14px",
+                  fontWeight: "500",
+                  color: "#5E5E5E",
+                  marginBottom: "15px",
+                }}
+              >
+                Share this chat with others using the link below:
+              </p>
+              <div
+                style={{ display: "flex", gap: "10px", alignItems: "center" }}
+              >
+                <input
+                  type="text"
+                  value={shareInput}
+                  readOnly
+                  style={{
+                    flex: 1,
+                    padding: "10px",
+                    border: "1px solid #ddd",
+                    borderRadius: "5px",
+                    fontSize: "14px",
+                    backgroundColor: "#F5F5F5",
+                    cursor: "default",
+                  }}
+                  placeholder="Enter share link"
+                />
+                <button
+                  onClick={handleCopyShare}
+                  style={{
+                    padding: "10px 15px",
+                    backgroundColor: "#535353",
+                    color: "white",
+                    border: "none",
+                    borderRadius: "5px",
+                    cursor: "pointer",
+                    fontSize: "14px",
+                    fontWeight: "500",
+                  }}
+                >
+                  Copy
+                </button>
+              </div>
+            </div>
+            <div className="popup-footer">
+              <button className="understood-btn" onClick={handleShareClose}>
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+};
+
+export default ChatBotScreen;
