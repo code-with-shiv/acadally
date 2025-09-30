@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import "../../../../../public/style/login.css";
