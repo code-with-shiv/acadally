@@ -30,7 +30,7 @@ import MasterPopup from "../../../../public/images/studentimg/MasterPopup.svg";
 import ErrorPopup from "../../components/studentcomponent/modal/ErrorPopup";
 import { reportIssueApi } from "../../components/studentcomponent/studentapi/reportIssueApi";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
-import coin from "../../../../public/images/studentimg/coin.svg";
+import coin from "../../../../public/images/studentimg/Coin.svg";
 const BoosterQuiz = ({
   homeId,
   startpaaValue,
