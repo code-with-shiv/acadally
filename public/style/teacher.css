@@ -205,6 +205,12 @@
   content: url('../../public/images/teacher/QuestionBankHover.svg');
 }
 
+.tch-navink.tch-active .hover-image8 {
+  content: url('../../public/images/teacher/resourceLibrauryHover.svg');
+}
+
+
+
 .hover-image1,
 .hover-image2,
 .hover-image3,

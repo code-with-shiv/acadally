@@ -134,7 +134,7 @@ export const updateEndedChapter = async (chapterId, courseId, sectionId,topic_id
 
 export const fetchUpcomingChapters = async (class_id, course_id) => {
   try {
-    const response = await axiosInstance.get('/teacherapis/upcoming_chapters/?class_id=' + class_id + '&course_id=' + course_id);
+    const response = await axiosInstance.get(`/teacherapis/upcoming_chapters/?class_id=${class_id}&course_id=${course_id}`);
     return response.data;
   } catch (error) {
     console.error('Error fetching upcoming chapters:', error);
@@ -144,7 +144,7 @@ export const fetchUpcomingChapters = async (class_id, course_id) => {
 
 export const fetchChapterList = async (class_id, course_id) => {
   try {
-    const response = await axiosInstance.get('/teacherapis/all_chapters/?class_id=' + class_id + '&course_id=' + course_id);
+    const response = await axiosInstance.get(`/teacherapis/all_chapters/?class_id=${class_id}&course_id=${course_id}`);
     return response.data;
   } catch (error) {
     console.error('Error fetching chapter list:', error);
@@ -154,7 +154,7 @@ export const fetchChapterList = async (class_id, course_id) => {
 
 export const fetchCompletedChapters = async (class_id, course_id) => {
   try {
-    const response = await axiosInstance.get('/teacherapis/completed_chapters/?class_id=' + class_id + '&course_id=' + course_id);
+    const response = await axiosInstance.get(`/teacherapis/completed_chapters/?class_id=${class_id}&course_id=${course_id}`);
     return response.data;
   } catch (error) {
     console.error('Error fetching chapter list:', error);
@@ -395,7 +395,7 @@ export const addTicket = async (payload) => {
 // get tickets list api {{url}}/onboarding/get_user_tickets/?userid=2
 export const getTicketsList = async (userid,start,limit ) => {
   try {
-    const response = await axiosInstance.get('/onboarding/get_user_tickets/?userid=' + userid + '&start=' + start + '&page_length=' + limit);
+    const response = await axiosInstance.get(`/onboarding/get_user_tickets/?userid=${userid}&start=${start}&page_length=${limit}`);
     return response;
   } catch (error) {
     console.error('Error fetching chapter list:', error);
@@ -406,7 +406,7 @@ export const getTicketsList = async (userid,start,limit ) => {
 // get ticket details api {{url}}/onboarding/get_ticket/TS-01269
 export const getTicketDetails = async (ticketid ) => {
   try {
-    const response = await axiosInstance.get('/onboarding/get_ticket/' + ticketid + '/');
+    const response = await axiosInstance.get(`/onboarding/get_ticket/${ticketid}/`);
     return response;
   } catch (error) {
     console.error('Error fetching chapter list:', error);
@@ -427,7 +427,7 @@ export const getTeacherPerformance = async (class_id, course_id) => {
 
 export const getTeacherClassPerformance = async (subject, grade) => {
   try {
-    const response = await axiosInstance.get('/teacherapis/reports/performance_overview_chart/?subject='+subject+'&grade='+grade);
+    const response = await axiosInstance.get(`/teacherapis/reports/performance_overview_chart/?subject=${subject}&grade=${grade}`);
     return response.data;
   } catch (error) {
     console.error('Error fetching teacher class performance:', error);
@@ -728,18 +728,15 @@ export const sendRevisionNudge = async (revision_test_id, section_id) => {
 // Fetch resource filters for dropdowns
 export const fetchResourceFilters = async (course_id = null, chapter_id = null, topic_id = null) => {
   try {
-    let url = '/teacherapis/resource/filters/';
+    
     const params = new URLSearchParams();
     
     if (course_id) params.append('course_id', course_id);
     if (chapter_id) params.append('chapter_id', chapter_id);
     if (topic_id) params.append('topic_id', topic_id);
     
-    if (params.toString()) {
-      url += '?' + params.toString();
-    }
-    
-    const response = await axiosInstance.get(url);
+    const queryString = params.toString();
+    const response = await axiosInstance.get(`/teacherapis/resource/filters/${queryString ? `?${queryString}` : ''}`);
     return response.data;
   } catch (error) {
     console.error('Error fetching resource filters:', error);
@@ -748,20 +745,19 @@ export const fetchResourceFilters = async (course_id = null, chapter_id = null, 
 };
 
 // Fetch topic videos
-export const fetchTopicVideos = async (course_id, chapter_id = null, topic_id = null) => {
+export const fetchTopicVideos = async (course_id, chapter_id = null, topic_id = null, page = 1, page_size = 12, search = null) => {
   try {
-    let url = '/teacherapis/resource/topic/videos/';
     const params = new URLSearchParams();
     
     if (course_id) params.append('course_id', course_id);
     if (chapter_id) params.append('chapter_id', chapter_id);
     if (topic_id) params.append('topic_id', topic_id);
+    if (page) params.append('page', page);
+    if (page_size) params.append('page_size', page_size);
+    if (search && search.trim()) params.append('search', search.trim());
     
-    if (params.toString()) {
-      url += '?' + params.toString();
-    }
-    
-    const response = await axiosInstance.get(url);
+    const queryString = params.toString();
+    const response = await axiosInstance.get(`/teacherapis/resource/topic/videos/${queryString ? `?${queryString}` : ''}`);
     return response.data;
   } catch (error) {
     console.error('Error fetching topic videos:', error);
@@ -770,23 +766,43 @@ export const fetchTopicVideos = async (course_id, chapter_id = null, topic_id = 
 };
 
 // Fetch snapnotes/learning units
-export const fetchSnapnotes = async (course_id, chapter_id = null, topic_id = null) => {
+export const fetchSnapnotes = async (course_id, chapter_id = null, topic_id = null, page = 1, page_size = 12, search = null) => {
   try {
-    let url = '/teacherapis/resource/lu/';
     const params = new URLSearchParams();
     
     if (course_id) params.append('course_id', course_id);
     if (chapter_id) params.append('chapter_id', chapter_id);
     if (topic_id) params.append('topic_id', topic_id);
+    if (page) params.append('page', page);
+    if (page_size) params.append('page_size', page_size);
+    if (search && search.trim()) params.append('search', search.trim());
     
-    if (params.toString()) {
-      url += '?' + params.toString();
-    }
-    
-    const response = await axiosInstance.get(url);
+    const queryString = params.toString();
+    const response = await axiosInstance.get(`/teacherapis/resource/lu/${queryString ? `?${queryString}` : ''}`);
     return response.data;
   } catch (error) {
     console.error('Error fetching snapnotes:', error);
+    throw error;
+  }
+};
+
+// Fetch tests/questions
+export const fetchTests = async (course_id, chapter_id = null, topic_id = null, page = 1, page_size = 12, search = null) => {
+  try {
+    const params = new URLSearchParams();
+    
+    if (course_id) params.append('course_id', course_id);
+    if (chapter_id) params.append('chapter_id', chapter_id);
+    if (topic_id) params.append('topic_id', topic_id);
+    if (page) params.append('page', page);
+    if (page_size) params.append('page_size', page_size);
+    if (search && search.trim()) params.append('search', search.trim());
+    
+    const queryString = params.toString();
+    const response = await axiosInstance.get(`/teacherapis/resource/tests/${queryString ? `?${queryString}` : ''}`);
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching tests:', error);
     throw error;
   }
 };

@@ -12,7 +12,9 @@ import CLT from '../../../../public/images/teacher/CLTIcon.svg';
 import Quiz from '../../../../public/images/teacher/Quiz.svg';
 import ResourceSnapnotes from '../../../../public/images/teacher/resourceSnapnotes.svg';
 import ResourceWaveform from '../../../../public/images/teacher/resourceWaveform.svg';
-import { fetchResourceFilters, fetchTopicVideos, fetchSnapnotes } from '../../api/teacherAPI';
+import SnapnotesModal from './modals/SnapnotesModal';
+import QuestionsModal from './modals/QuestionsModal';
+import { fetchResourceFilters, fetchTopicVideos, fetchSnapnotes, fetchTests } from '../../api/teacherAPI';
 
 
 
@@ -37,6 +39,12 @@ const ResourceLibrary = () => {
   const [isLoadingSnapnotes, setIsLoadingSnapnotes] = useState(false);
   const [apiConceptVideos, setApiConceptVideos] = useState([]);
   const [isLoadingConceptVideos, setIsLoadingConceptVideos] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [selectedSnapnote, setSelectedSnapnote] = useState(null);
+  const [apiTests, setApiTests] = useState([]);
+  const [isLoadingTests, setIsLoadingTests] = useState(false);
+  const [isQuestionsModalOpen, setIsQuestionsModalOpen] = useState(false);
+  const [selectedTest, setSelectedTest] = useState(null);
 
   // Function to format duration from seconds to MM:SS format
   const formatDuration = (seconds) => {
@@ -460,16 +468,56 @@ const ResourceLibrary = () => {
     fetchConceptVideosData();
   }, [selectedClass, selectedChapter, selectedTopic]);
 
+  // Fetch tests when filters change
+  useEffect(() => {
+    const fetchTestsData = async () => {
+      setIsLoadingTests(true);
+      try {
+        let course_id = null;
+        let chapter_id = null;
+        let topic_id = null;
+
+        if (selectedClass && selectedClass.value !== 'all') {
+          course_id = selectedClass.value;
+        }
+        if (selectedChapter && selectedChapter.value !== 'all') {
+          chapter_id = selectedChapter.value;
+        }
+        if (selectedTopic && selectedTopic.value !== 'all') {
+          topic_id = selectedTopic.value;
+        }
+        const response = await fetchTests(course_id, chapter_id, topic_id);
+        if (response?.data?.resources) {
+          setApiTests(response.data.resources);
+        } else if (response?.resources) {
+          setApiTests(response.resources);
+        } else {
+          setApiTests([]);
+        }
+      } catch (error) {
+        console.error('Error fetching tests:', error);
+        setApiTests([]);
+      } finally {
+        setIsLoadingTests(false);
+      }
+    };
+
+    fetchTestsData();
+  }, [selectedClass, selectedChapter, selectedTopic]);
+
   const handleGoBack = () => {
     if (router && typeof router.back === "function") router.back();
   };
 
   const handleClassChange = (selectedOption) => {
     setSelectedClass(selectedOption);
+    setSelectedChapter(null); // Reset chapter when class changes
+    setSelectedTopic(null); // Reset topic when class changes
   };
 
   const handleChapterChange = (selectedOption) => {
     setSelectedChapter(selectedOption);
+    setSelectedTopic(null); // Reset topic when chapter changes
   };
 
   const handleTopicChange = (selectedOption) => {
@@ -478,6 +526,26 @@ const ResourceLibrary = () => {
 
   const handleVideoClick = (video) => {
     setSelectedMedia(video);
+  };
+
+  const handleSnapnoteCardClick = (snapnote) => {
+    setSelectedSnapnote(snapnote);
+    setIsModalOpen(true);
+  };
+
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+    setSelectedSnapnote(null);
+  };
+
+  const handleTestCardClick = (test) => {
+    setSelectedTest(test);
+    setIsQuestionsModalOpen(true);
+  };
+
+  const handleCloseQuestionsModal = () => {
+    setIsQuestionsModalOpen(false);
+    setSelectedTest(null);
   };
 
   const filtered = resources.filter((r) => {
@@ -528,10 +596,21 @@ const ResourceLibrary = () => {
         router.push(`/teacher/resource_library/resource_snapnote`);
     };
 
+    const handleGoQuestion = () => {
+        setIsLoader(true);
+        // Pass filter data to the question page
+        const filterData = {
+          selectedClass,
+          selectedChapter,
+          selectedTopic,
+          courses
+        };
+        localStorage.setItem('resourceFilters', JSON.stringify(filterData));
+        router.push(`/teacher/resource_library/resource_question`);
+    };
+
   return (
     <div className="parent-page">
-
-
         <div className="resource-library-filters">
             <div className="left-filters">
               <div className="resource-filter">
@@ -557,6 +636,7 @@ const ResourceLibrary = () => {
                   styles={customStyles}
                   isSearchable={false}
                   components={{ DropdownIndicator: () => <FiChevronDown /> }}
+                  isDisabled={!selectedClass || selectedClass.value === 'all'}
                   />
               </div>
 
@@ -570,6 +650,7 @@ const ResourceLibrary = () => {
                   styles={customStyles}
                   isSearchable={false}
                   components={{ DropdownIndicator: () => <FiChevronDown /> }}
+                  isDisabled={!selectedChapter || selectedChapter.value === 'all'}
                   />
               </div>
             </div>
@@ -631,9 +712,7 @@ const ResourceLibrary = () => {
               </div>
             ) : (
               <div className="resources-library-grid">
-                  {console.log('Rendering videos:', apiTopicVideos)} {/* Debug log */}
                   {apiTopicVideos.slice(0, 3).map((video, index) => {
-                    console.log('Rendering video:', video); // Debug log for each video
                     const videoKey = `${video.course_id}-${video.chapter_id}-${video.topic_id}-${index}`;
                     return (
                       <div key={videoKey} className="resources-library-card" onClick={() => handleVideoClick(video)}>
@@ -686,29 +765,27 @@ const ResourceLibrary = () => {
                     {apiConceptVideos.slice(0, 3).map((video, index) => {
                         const videoKey = `concept-${video.course_id}-${video.chapter_id}-${video.topic_id}-${video.lu_id}-${index}`;
                         return (
-                            <div key={videoKey} className="resources-library-card" onClick={() => handleVideoClick({...video, url: video.video_url, topicName: video.name})}>
-
-                                <div className="resources-library-video-thumbnail">
-                                    <video
-                                        className="resources-library-video-thumbnail-element"
-                                        src={video.video_url}
-                                        muted
-                                        preload="metadata"
-                                        onLoadedMetadata={(e) => handleVideoLoadedMetadata(e.target, videoKey)}
-                                    />
-                                    <div className="resources-library-video-duration">
-                                        {formatDuration(videoDurations[videoKey])}
-                                    </div>
-                                    <div className="resources-library-play-overlay">
-                                        <div className="resources-library-play-button">▶</div>
-                                    </div>
+                          <div key={videoKey} className="resources-library-card" onClick={() => handleVideoClick({...video, url: video.video_url, topicName: video.name})}>
+                            <div className="resources-library-video-thumbnail">
+                                <video
+                                    className="resources-library-video-thumbnail-element"
+                                    src={video.video_url}
+                                    muted
+                                    preload="metadata"
+                                    onLoadedMetadata={(e) => handleVideoLoadedMetadata(e.target, videoKey)}
+                                />
+                                <div className="resources-library-video-duration">
+                                    {formatDuration(videoDurations[videoKey])}
                                 </div>
-
-                                <div className="resources-library-card-content" style={{marginTop: '10px'}}>
-                                    <h4>{video.name}</h4>
-                                    <p>{video.chapter_name}</p>
+                                <div className="resources-library-play-overlay">
+                                    <div className="resources-library-play-button">▶</div>
                                 </div>
                             </div>
+                            <div className="resources-library-card-content" style={{marginTop: '10px'}}>
+                                <h4>{video.name}</h4>
+                                <p>{video.chapter_name}</p>
+                            </div>
+                          </div>
                         );
                     })}
                 </div>
@@ -719,74 +796,52 @@ const ResourceLibrary = () => {
         {/* Questions Section */}
         <div className="resources-library-section">
             <div className="resources-library-header">
-                <h3>Questions (11)</h3>
-                <button className="view-all-btn">View All</button>
+                <h3>Questions ({apiTests.filter(test => test.questions && test.questions.length > 0).length})</h3>
+                <button className="view-all-btn" onClick={handleGoQuestion}>View All</button>
             </div>
             
-            <div className="resources-library-grid">
-                <div className="resources-library-card">
-                    <div className="resource-library-card-top">
-                        <div className="resource-library-icon">
-                            <Image src={CLT} alt="CLT" width={30} height={30} />
-                        </div>
-                        <div className="resources-library-card-content">
-                            <h4>Electric Current and its Effects</h4>
-                            <p>Milestone</p>
-                        </div>
-                    </div>
-                    
-                    <div className="resource-library-card-bottom">
-                        <div className="resources-library-card-questions">
-                            <p>Question : <span> 10 </span></p>
-                        </div>
-                        <div className="resources-library-arrow">
-                            <FaAngleRight />
-                        </div>
-                    </div>
+            {isLoadingTests ? (
+                <div style={{ padding: '20px', textAlign: 'center' }}>
+                    Loading questions...
                 </div>
-
-                <div className="resources-library-card">
-                    <div className="resource-library-card-top">
-                        <div className="resource-library-icon">
-                            <Image src={CRQ} alt="CRQ" width={30} height={30} />
-                        </div>
-                        <div className="resources-library-card-content">
-                            <h4>Electric Current and its Effects</h4>
-                            <p>Readiness</p>
-                        </div>
-                    </div>
-
-                    <div className="resource-library-card-bottom">
-                        <div className="resources-library-card-questions">
-                            <p>Question : <span> 10 </span></p>
-                        </div>
-                        <div className="resources-library-arrow">
-                            <FaAngleRight />
-                        </div>
-                    </div>
+            ) : apiTests.filter(test => test.questions && test.questions.length > 0).length === 0 ? (
+                <div style={{ padding: '20px', textAlign: 'center', color: '#666' }}>
+                    No questions available
                 </div>
-
-                <div className="resources-library-card">
-                    <div className="resource-library-card-top">
-                        <div className="resource-library-icon">
-                            <Image src={Quiz} alt="Quiz" width={30} height={30} />
+            ) : (
+                <div className="resources-library-grid">
+                    {apiTests
+                        .filter(test => test.questions && test.questions.length > 0)
+                        .slice(0, 3)
+                        .map((test, index) => (
+                        <div 
+                            key={`${test.course_id}-${test.chapter_id}-${test.topic_id || 'no-topic'}-${index}`} 
+                            className="resources-library-card"
+                            onClick={() => handleTestCardClick(test)}
+                            style={{ cursor: 'pointer' }}
+                        >
+                            <div className="resource-library-card-top">
+                                <div className="resource-library-icon">
+                                    <Image src={test.icon || CLT} alt={test.type} width={30} height={30} />
+                                </div>
+                                <div className="resources-library-card-content">
+                                    <h4>{test.chapter_name}</h4>
+                                    <p>{test.type}</p>
+                                </div>
+                            </div>
+                            
+                            <div className="resource-library-card-bottom">
+                                <div className="resources-library-card-questions">
+                                    <p>Questions : <span> {test.questions.length} </span></p>
+                                </div>
+                                <div className="resources-library-arrow">
+                                    <FaAngleRight />
+                                </div>
+                            </div>
                         </div>
-                        <div className="resources-library-card-content">
-                            <h4>Electric Current and its Effects</h4>
-                            <p>Quest</p>
-                        </div>
-                    </div>
-
-                    <div className="resource-library-card-bottom">
-                        <div className="resources-library-card-questions">
-                            <p>Question : <span> 10 </span></p>
-                        </div>
-                        <div className="resources-library-arrow">
-                            <FaAngleRight />
-                        </div>
-                    </div>
+                    ))}
                 </div>
-            </div>
+            )}
         </div>
 
 
@@ -795,7 +850,7 @@ const ResourceLibrary = () => {
         {/* Snapnotes Section */}
         <div className="resources-library-section">
             <div className="resources-library-header">
-                <h3>Snapnotes ({apiSnapnotes.length})</h3>
+                <h3>Snapnotes ({apiSnapnotes.filter(snapnote => snapnote.card_count > 0).length})</h3>
                 <button className="view-all-btn" onClick={handleGoSnapnotes}>View All</button>
             </div>
             
@@ -803,14 +858,22 @@ const ResourceLibrary = () => {
                 <div style={{ padding: '20px', textAlign: 'center' }}>
                     Loading snapnotes...
                 </div>
-            ) : apiSnapnotes.length === 0 ? (
+            ) : apiSnapnotes.filter(snapnote => snapnote.card_count > 0).length === 0 ? (
                 <div style={{ padding: '20px', textAlign: 'center', color: '#666' }}>
                     No snapnotes available
                 </div>
             ) : (
                 <div className="resources-library-grid">
-                    {apiSnapnotes.slice(0, 3).map((snapnote, index) => (
-                        <div key={`${snapnote.course_id}-${snapnote.chapter_id}-${snapnote.topic_id}-${index}`} className="resources-library-card">
+                    {apiSnapnotes
+                        .filter(snapnote => snapnote.card_count > 0) // Filter out snapnotes with 0 cards
+                        .slice(0, 3)
+                        .map((snapnote, index) => (
+                        <div 
+                            key={`${snapnote.course_id}-${snapnote.chapter_id}-${snapnote.topic_id}-${index}`} 
+                            className="resources-library-card"
+                            onClick={() => handleSnapnoteCardClick(snapnote)}
+                            style={{ cursor: 'pointer' }}
+                        >
                             <div className="resource-library-card-top">
                                 <div className="resource-library-icon">
                                     <Image src={ResourceSnapnotes} alt="ResourceSnapnotes" width={30} height={30} />
@@ -918,6 +981,31 @@ const ResourceLibrary = () => {
             </div>
         )}
         
+        {/* Snapnotes Modal */}
+        <SnapnotesModal
+            isOpen={isModalOpen}
+            onClose={handleCloseModal}
+            rFeedbackData={selectedSnapnote?.cards || []}
+            revId={null}
+            sectionId={null}
+            setIsLoader={null}
+            review_name={selectedSnapnote?.topic_name}
+            subject_name={selectedSnapnote?.chapter_name}
+            hideStartTest={true}
+            userData={null}
+            testText="review"
+            activeTab="teacher"
+        />
+        
+        {/* Questions Modal */}
+        <QuestionsModal
+            isOpen={isQuestionsModalOpen}
+            onClose={handleCloseQuestionsModal}
+            testData={selectedTest}
+            testType={selectedTest?.type}
+            topicName={selectedTest?.topic_name}
+            chapterName={selectedTest?.chapter_name}
+        />
         
         {isLoader && <Loader />}
     </div>

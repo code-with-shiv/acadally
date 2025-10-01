@@ -1,4 +1,3 @@
-
 "use client";
 import '../../../../public/style/teacher.css';
 import React, { useEffect, useState, useRef, useMemo } from 'react';
@@ -7,8 +6,6 @@ import { useRouter } from "next/navigation";
 import Select from "react-select";
 import { FiChevronDown, FiSearch } from "react-icons/fi";
 import { RxCross2 } from "react-icons/rx";
-import { CircularProgressbar, buildStyles } from 'react-circular-progressbar';
-import Issue from '../../../../public/images/teacher/Issue.svg';
 import Left from '../../../../public/images/teacher/left.svg';
 import { fetchResourceFilters, fetchTopicVideos } from '../../api/teacherAPI';
 
@@ -16,12 +13,7 @@ const ResourceTopicVideo = () => {
     const router = useRouter();
     const [selectedSection, setSelectedSection] = useState(null);
     const [sectionOptions, setSectionOptions] = useState([]);
-    const [isLoadingSections, setIsLoadingSections] = useState(false);
-    const [reportData, setReportData] = useState(null);
     const [selectedMedia, setSelectedMedia] = useState(null);
-    const [searchQuery, setSearchQuery] = useState("");
-    
-    // API integration state
     const [courses, setCourses] = useState([]);
     const [selectedClass, setSelectedClass] = useState(null);
     const [selectedChapter, setSelectedChapter] = useState(null);
@@ -32,6 +24,11 @@ const ResourceTopicVideo = () => {
     const [isLoadingVideos, setIsLoadingVideos] = useState(false);
     const [isLoadingFilters, setIsLoadingFilters] = useState(false);
     const [videoDurations, setVideoDurations] = useState({});
+    
+    // Pagination state
+    const [paginationData, setPaginationData] = useState(null);
+    const [currentPage, setCurrentPage] = useState(1);
+    const [pageSize] = useState(12);
 
     // Function to format duration from seconds to MM:SS format
     const formatDuration = (seconds) => {
@@ -286,31 +283,35 @@ const ResourceTopicVideo = () => {
                     topic_id = selectedTopic.value;
                 }
 
-                console.log('Fetching all videos with params:', { course_id, chapter_id, topic_id });
+                // console.log('Fetching videos with params:', { course_id, chapter_id, topic_id, page: currentPage, page_size: pageSize, search: globalSearchQuery });
 
-                const response = await fetchTopicVideos(course_id, chapter_id, topic_id);
+                const response = await fetchTopicVideos(course_id, chapter_id, topic_id, currentPage, pageSize, );
                 console.log('API Response:', response);
                 
                 if (response?.data?.resources) {
                     console.log('Videos found:', response.data.resources.length);
                     setApiTopicVideos(response.data.resources);
+                    setPaginationData(response.data.pagination);
                 } else if (response?.resources) {
                     console.log('Videos found (fallback):', response.resources.length);
                     setApiTopicVideos(response.resources);
+                    setPaginationData(response.pagination);
                 } else {
                     console.log('No videos found in response');
                     setApiTopicVideos([]);
+                    setPaginationData(null);
                 }
             } catch (error) {
                 console.error('Error fetching topic videos:', error);
                 setApiTopicVideos([]);
+                setPaginationData(null);
             } finally {
                 setIsLoadingVideos(false);
             }
         };
 
         fetchVideos();
-    }, [selectedClass, selectedChapter, selectedTopic]);
+    }, [selectedClass, selectedChapter, selectedTopic, currentPage, ]);
 
     const handleGoBack = () => {
         if (router && typeof router.back === "function") {
@@ -324,29 +325,49 @@ const ResourceTopicVideo = () => {
 
     const handleClassChange = (selectedOption) => {
         setSelectedClass(selectedOption);
+        setSelectedChapter(null); // Reset chapter when class changes
+        setSelectedTopic(null); // Reset topic when class changes
+        setCurrentPage(1); // Reset to first page when class changes
     };
 
     const handleChapterChange = (selectedOption) => {
         setSelectedChapter(selectedOption);
+        setSelectedTopic(null); // Reset topic when chapter changes
+        setCurrentPage(1); // Reset to first page when chapter changes
     };
 
     const handleTopicChange = (selectedOption) => {
         setSelectedTopic(selectedOption);
+        setCurrentPage(1); // Reset to first page when topic changes
     };
 
     const handleVideoClick = (video) => {
         setSelectedMedia(video);
     };
 
-    // Filter videos based on search query - now using API data
-    const filteredVideos = apiTopicVideos.filter((video) => {
-        const q = searchQuery.trim().toLowerCase();
-        if (!q) return true;
-        return (
-            video.topic_name?.toLowerCase().includes(q) ||
-            video.chapter_name?.toLowerCase().includes(q)
-        );
-    });
+    // Pagination handlers
+    const handlePageChange = (newPage) => {
+        if (newPage >= 1 && paginationData && newPage <= paginationData.total_pages) {
+            setCurrentPage(newPage);
+            // Scroll to top when page changes
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    };
+
+    const handlePreviousPage = () => {
+        if (paginationData && paginationData.has_previous) {
+            handlePageChange(currentPage - 1);
+        }
+    };
+
+    const handleNextPage = () => {
+        if (paginationData && paginationData.has_next) {
+            handlePageChange(currentPage + 1);
+        }
+    };
+
+    // Use API data directly since filtering and pagination is handled server-side
+    const filteredVideos = apiTopicVideos;
 
     return (
         <div className="child-page">
@@ -355,7 +376,7 @@ const ResourceTopicVideo = () => {
                     <span onClick={handleGoBack} style={{ cursor: 'pointer' }}>
                         <Image src={Left} alt="Back Icon" width={20} height={20} />
                     </span>
-                    <h2>Topic Videos ({filteredVideos.length})</h2>
+                    <h2>Topic Videos ({paginationData ? paginationData.total_count : filteredVideos.length})</h2>
                 </div>
             </div>
 
@@ -391,6 +412,7 @@ const ResourceTopicVideo = () => {
                             styles={customStyles}
                             isSearchable={false}
                             components={{ DropdownIndicator: () => <FiChevronDown /> }}
+                            isDisabled={!selectedClass || selectedClass.value === 'all'}
                         />
                     </div>
 
@@ -405,17 +427,18 @@ const ResourceTopicVideo = () => {
                             styles={customStyles}
                             isSearchable={false}
                             components={{ DropdownIndicator: () => <FiChevronDown /> }}
+                            isDisabled={!selectedChapter || selectedChapter.value === 'all'}
                         />
                     </div>
 
                     </div>
 
-                    {/* Search Container */}
+                    {/* Global Search Container */}
                     <div className="search-container">
                         <input
                             type="text"
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
+                            // value={searchQuery}
+                            // onChange={(e) => setSearchQuery(e.target.value)}
                             placeholder="Search topic videos..."
                             style={{
                                 width: "100%",
@@ -438,12 +461,7 @@ const ResourceTopicVideo = () => {
                             }}
                         />
                     </div>
-
-
-
                 </div>
-
-            
 
             {/* Topic Videos Grid */}
             <div className="resources-library-section">
@@ -488,7 +506,140 @@ const ResourceTopicVideo = () => {
                 )}
             </div>
 
-            {/* Video Modal */}
+            {/* Pagination */}
+            {paginationData && paginationData.total_pages > 1 && (
+                <div className="pagination-container" style={{
+                    display: 'flex',
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    gap: '10px',
+                    margin: '30px 0',
+                    padding: '20px'
+                }}>
+                    <button
+                        onClick={handlePreviousPage}
+                        disabled={!paginationData.has_previous}
+                        style={{
+                            padding: '8px 16px',
+                            borderRadius: '6px',
+                            border: '1px solid #6166AE',
+                            backgroundColor: paginationData.has_previous ? '#fff' : '#f5f5f5',
+                            color: paginationData.has_previous ? '#6166AE' : '#999',
+                            cursor: paginationData.has_previous ? 'pointer' : 'not-allowed',
+                            fontSize: '14px'
+                        }}
+                    >
+                        Previous
+                    </button>
+
+                    <div style={{ display: 'flex', gap: '5px' }}>
+                        {(() => {
+                            const totalPages = paginationData.total_pages;
+                            const current = paginationData.current_page;
+                            const pages = [];
+                            
+                            // Show first page
+                            if (current > 3) {
+                                pages.push(
+                                    <button
+                                        key={1}
+                                        onClick={() => handlePageChange(1)}
+                                        style={{
+                                            padding: '8px 12px',
+                                            borderRadius: '6px',
+                                            border: '1px solid #6166AE',
+                                            backgroundColor: '#fff',
+                                            color: '#6166AE',
+                                            cursor: 'pointer',
+                                            fontSize: '14px'
+                                        }}
+                                    >
+                                        1
+                                    </button>
+                                );
+                                if (current > 4) {
+                                    pages.push(<span key="ellipsis1" style={{ padding: '8px 4px' }}>...</span>);
+                                }
+                            }
+                            
+                            // Show pages around current
+                            for (let i = Math.max(1, current - 2); i <= Math.min(totalPages, current + 2); i++) {
+                                pages.push(
+                                    <button
+                                        key={i}
+                                        onClick={() => handlePageChange(i)}
+                                        style={{
+                                            padding: '8px 12px',
+                                            borderRadius: '6px',
+                                            border: '1px solid #6166AE',
+                                            backgroundColor: i === current ? '#6166AE' : '#fff',
+                                            color: i === current ? '#fff' : '#6166AE',
+                                            cursor: 'pointer',
+                                            fontSize: '14px',
+                                            fontWeight: i === current ? 'bold' : 'normal'
+                                        }}
+                                    >
+                                        {i}
+                                    </button>
+                                );
+                            }
+                            
+                            // Show last page
+                            if (current < totalPages - 2) {
+                                if (current < totalPages - 3) {
+                                    pages.push(<span key="ellipsis2" style={{ padding: '8px 4px' }}>...</span>);
+                                }
+                                pages.push(
+                                    <button
+                                        key={totalPages}
+                                        onClick={() => handlePageChange(totalPages)}
+                                        style={{
+                                            padding: '8px 12px',
+                                            borderRadius: '6px',
+                                            border: '1px solid #6166AE',
+                                            backgroundColor: '#fff',
+                                            color: '#6166AE',
+                                            cursor: 'pointer',
+                                            fontSize: '14px'
+                                        }}
+                                    >
+                                        {totalPages}
+                                    </button>
+                                );
+                            }
+                            
+                            return pages;
+                        })()}
+                    </div>
+
+                    <button
+                        onClick={handleNextPage}
+                        disabled={!paginationData.has_next}
+                        style={{
+                            padding: '8px 16px',
+                            borderRadius: '6px',
+                            border: '1px solid #6166AE',
+                            backgroundColor: paginationData.has_next ? '#fff' : '#f5f5f5',
+                            color: paginationData.has_next ? '#6166AE' : '#999',
+                            cursor: paginationData.has_next ? 'pointer' : 'not-allowed',
+                            fontSize: '14px'
+                        }}
+                    >
+                        Next
+                    </button>
+
+                    <div style={{
+                        marginLeft: '20px',
+                        fontSize: '14px',
+                        color: '#666'
+                    }}>
+                        Page {paginationData.current_page} of {paginationData.total_pages} 
+                        ({paginationData.total_count} total videos)
+                    </div>
+                </div>
+            )}
+
+            
             {selectedMedia && (
                 <div className="tch-modal-overlay">
                     <div

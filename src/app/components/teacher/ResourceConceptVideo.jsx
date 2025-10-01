@@ -30,6 +30,13 @@ const ResourceConceptVideo = () => {
     const [isLoadingVideos, setIsLoadingVideos] = useState(false);
     const [isLoadingFilters, setIsLoadingFilters] = useState(false);
     const [videoDurations, setVideoDurations] = useState({});
+    
+    // Pagination state
+    const [paginationData, setPaginationData] = useState(null);
+    const [currentPage, setCurrentPage] = useState(1);
+    const [pageSize] = useState(12); // Fixed page size
+    const [globalSearchQuery, setGlobalSearchQuery] = useState("");
+    const [searchTimeout, setSearchTimeout] = useState(null);
 
     // Function to format duration from seconds to MM:SS format
     const formatDuration = (seconds) => {
@@ -277,9 +284,9 @@ const ResourceConceptVideo = () => {
                     topic_id = selectedTopic.value;
                 }
 
-                console.log('Fetching all concept videos with params:', { course_id, chapter_id, topic_id });
+                console.log('Fetching concept videos with params:', { course_id, chapter_id, topic_id, page: currentPage, page_size: pageSize, search: globalSearchQuery });
 
-                const response = await fetchSnapnotes(course_id, chapter_id, topic_id);
+                const response = await fetchSnapnotes(course_id, chapter_id, topic_id, currentPage, pageSize, globalSearchQuery);
                 console.log('Concept Videos API Response:', response);
                 
                 if (response?.data?.resources) {
@@ -306,6 +313,7 @@ const ResourceConceptVideo = () => {
                     
                     console.log('Concept videos with URLs found:', allVideosWithUrls.length);
                     setApiConceptVideos(allVideosWithUrls);
+                    setPaginationData(response.data.pagination);
                 } else if (response?.resources) {
                     // Fallback for old structure - process the nested structure
                     const allVideosWithUrls = [];
@@ -329,20 +337,23 @@ const ResourceConceptVideo = () => {
                     
                     console.log('Concept videos with URLs found (fallback):', allVideosWithUrls.length);
                     setApiConceptVideos(allVideosWithUrls);
+                    setPaginationData(response.pagination);
                 } else {
                     console.log('No concept videos found in response');
                     setApiConceptVideos([]);
+                    setPaginationData(null);
                 }
             } catch (error) {
                 console.error('Error fetching concept videos:', error);
                 setApiConceptVideos([]);
+                setPaginationData(null);
             } finally {
                 setIsLoadingVideos(false);
             }
         };
 
         fetchConceptVideosData();
-    }, [selectedClass, selectedChapter, selectedTopic]);
+    }, [selectedClass, selectedChapter, selectedTopic, currentPage, globalSearchQuery]);
 
     const handleGoBack = () => {
         if (router && typeof router.back === "function") {
@@ -356,30 +367,72 @@ const ResourceConceptVideo = () => {
 
     const handleClassChange = (selectedOption) => {
         setSelectedClass(selectedOption);
+        setSelectedChapter(null); // Reset chapter when class changes
+        setSelectedTopic(null); // Reset topic when class changes
+        setCurrentPage(1); // Reset to first page when class changes
     };
 
     const handleChapterChange = (selectedOption) => {
         setSelectedChapter(selectedOption);
+        setSelectedTopic(null); // Reset topic when chapter changes
+        setCurrentPage(1); // Reset to first page when chapter changes
     };
 
     const handleTopicChange = (selectedOption) => {
         setSelectedTopic(selectedOption);
+        setCurrentPage(1); // Reset to first page when topic changes
     };
 
     const handleVideoClick = (video) => {
         setSelectedMedia(video);
     };
 
-    // Filter videos based on search query - now using API data with new structure
-    const filteredVideos = apiConceptVideos.filter((video) => {
-        const q = searchQuery.trim().toLowerCase();
-        if (!q) return true;
-        return (
-            video.name?.toLowerCase().includes(q) ||
-            video.chapter_name?.toLowerCase().includes(q) ||
-            video.topic_name?.toLowerCase().includes(q)
-        );
-    });
+    // Handle global search with debouncing
+    const handleGlobalSearch = (value) => {
+        setGlobalSearchQuery(value);
+        setCurrentPage(1); // Reset to first page when searching
+    };
+
+    // Debounce search input
+    useEffect(() => {
+        if (searchTimeout) {
+            clearTimeout(searchTimeout);
+        }
+        const timeout = setTimeout(() => {
+            if (searchQuery !== globalSearchQuery) {
+                handleGlobalSearch(searchQuery);
+            }
+        }, 500);
+        setSearchTimeout(timeout);
+
+        return () => {
+            if (timeout) clearTimeout(timeout);
+        };
+    }, [searchQuery]);
+
+    // Pagination handlers
+    const handlePageChange = (newPage) => {
+        if (newPage >= 1 && paginationData && newPage <= paginationData.total_pages) {
+            setCurrentPage(newPage);
+            // Scroll to top when page changes
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    };
+
+    const handlePreviousPage = () => {
+        if (paginationData && paginationData.has_previous) {
+            handlePageChange(currentPage - 1);
+        }
+    };
+
+    const handleNextPage = () => {
+        if (paginationData && paginationData.has_next) {
+            handlePageChange(currentPage + 1);
+        }
+    };
+
+    // Use API data directly since filtering and pagination is handled server-side
+    const filteredVideos = apiConceptVideos;
 
     return (
         <div className="child-page">
@@ -388,7 +441,7 @@ const ResourceConceptVideo = () => {
                     <span onClick={handleGoBack} style={{ cursor: 'pointer' }}>
                         <Image src={Left} alt="Back Icon" width={20} height={20} />
                     </span>
-                    <h2>Concept Videos ({filteredVideos.length})</h2>
+                    <h2>Concept Videos ({paginationData ? paginationData.total_count : filteredVideos.length})</h2>
                 </div>
             </div>
 
@@ -420,6 +473,7 @@ const ResourceConceptVideo = () => {
                             styles={customStyles}
                             isSearchable={false}
                             components={{ DropdownIndicator: () => <FiChevronDown /> }}
+                            isDisabled={!selectedClass || selectedClass.value === 'all'}
                         />
                     </div>
 
@@ -434,6 +488,7 @@ const ResourceConceptVideo = () => {
                             styles={customStyles}
                             isSearchable={false}
                             components={{ DropdownIndicator: () => <FiChevronDown /> }}
+                            isDisabled={!selectedChapter || selectedChapter.value === 'all'}
                         />
                     </div>
                 </div>
@@ -444,7 +499,7 @@ const ResourceConceptVideo = () => {
                         type="text"
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        placeholder="Search concept videos..."
+                        placeholder="Search across all concept videos..."
                         style={{
                             width: "100%",
                             padding: "10px 10px 10px 35px",
@@ -513,7 +568,139 @@ const ResourceConceptVideo = () => {
                 )}
             </div>
 
-            {/* Video Modal */}
+            {/* Pagination */}
+            {paginationData && paginationData.total_pages > 1 && (
+                <div className="pagination-container" style={{
+                    display: 'flex',
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    gap: '10px',
+                    margin: '30px 0',
+                    padding: '20px'
+                }}>
+                    <button
+                        onClick={handlePreviousPage}
+                        disabled={!paginationData.has_previous}
+                        style={{
+                            padding: '8px 16px',
+                            borderRadius: '6px',
+                            border: '1px solid #6166AE',
+                            backgroundColor: paginationData.has_previous ? '#fff' : '#f5f5f5',
+                            color: paginationData.has_previous ? '#6166AE' : '#999',
+                            cursor: paginationData.has_previous ? 'pointer' : 'not-allowed',
+                            fontSize: '14px'
+                        }}
+                    >
+                        Previous
+                    </button>
+
+                    <div style={{ display: 'flex', gap: '5px' }}>
+                        {(() => {
+                            const totalPages = paginationData.total_pages;
+                            const current = paginationData.current_page;
+                            const pages = [];
+                            
+                            // Show first page
+                            if (current > 3) {
+                                pages.push(
+                                    <button
+                                        key={1}
+                                        onClick={() => handlePageChange(1)}
+                                        style={{
+                                            padding: '8px 12px',
+                                            borderRadius: '6px',
+                                            border: '1px solid #6166AE',
+                                            backgroundColor: '#fff',
+                                            color: '#6166AE',
+                                            cursor: 'pointer',
+                                            fontSize: '14px'
+                                        }}
+                                    >
+                                        1
+                                    </button>
+                                );
+                                if (current > 4) {
+                                    pages.push(<span key="ellipsis1" style={{ padding: '8px 4px' }}>...</span>);
+                                }
+                            }
+                            
+                            // Show pages around current
+                            for (let i = Math.max(1, current - 2); i <= Math.min(totalPages, current + 2); i++) {
+                                pages.push(
+                                    <button
+                                        key={i}
+                                        onClick={() => handlePageChange(i)}
+                                        style={{
+                                            padding: '8px 12px',
+                                            borderRadius: '6px',
+                                            border: '1px solid #6166AE',
+                                            backgroundColor: i === current ? '#6166AE' : '#fff',
+                                            color: i === current ? '#fff' : '#6166AE',
+                                            cursor: 'pointer',
+                                            fontSize: '14px',
+                                            fontWeight: i === current ? 'bold' : 'normal'
+                                        }}
+                                    >
+                                        {i}
+                                    </button>
+                                );
+                            }
+                            
+                            // Show last page
+                            if (current < totalPages - 2) {
+                                if (current < totalPages - 3) {
+                                    pages.push(<span key="ellipsis2" style={{ padding: '8px 4px' }}>...</span>);
+                                }
+                                pages.push(
+                                    <button
+                                        key={totalPages}
+                                        onClick={() => handlePageChange(totalPages)}
+                                        style={{
+                                            padding: '8px 12px',
+                                            borderRadius: '6px',
+                                            border: '1px solid #6166AE',
+                                            backgroundColor: '#fff',
+                                            color: '#6166AE',
+                                            cursor: 'pointer',
+                                            fontSize: '14px'
+                                        }}
+                                    >
+                                        {totalPages}
+                                    </button>
+                                );
+                            }
+                            
+                            return pages;
+                        })()}
+                    </div>
+
+                    <button
+                        onClick={handleNextPage}
+                        disabled={!paginationData.has_next}
+                        style={{
+                            padding: '8px 16px',
+                            borderRadius: '6px',
+                            border: '1px solid #6166AE',
+                            backgroundColor: paginationData.has_next ? '#fff' : '#f5f5f5',
+                            color: paginationData.has_next ? '#6166AE' : '#999',
+                            cursor: paginationData.has_next ? 'pointer' : 'not-allowed',
+                            fontSize: '14px'
+                        }}
+                    >
+                        Next
+                    </button>
+
+                    <div style={{
+                        marginLeft: '20px',
+                        fontSize: '14px',
+                        color: '#666'
+                    }}>
+                        Page {paginationData.current_page} of {paginationData.total_pages} 
+                        ({paginationData.total_count} total concept videos)
+                    </div>
+                </div>
+            )}
+
             {selectedMedia && (
                 <div className="tch-modal-overlay">
                     <div

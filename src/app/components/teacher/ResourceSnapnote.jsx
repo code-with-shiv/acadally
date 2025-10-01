@@ -34,6 +34,13 @@ const ResourceSnapnote = () => {
     // Modal state
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedSnapnote, setSelectedSnapnote] = useState(null);
+    
+    // Pagination state
+    const [paginationData, setPaginationData] = useState(null);
+    const [currentPage, setCurrentPage] = useState(1);
+    const [pageSize] = useState(12); // Fixed page size
+    const [globalSearchQuery, setGlobalSearchQuery] = useState("");
+    const [searchTimeout, setSearchTimeout] = useState(null);
 
     // Dynamic class options from API
     const classOptions = [
@@ -262,9 +269,9 @@ const ResourceSnapnote = () => {
                     topic_id = selectedTopic.value;
                 }
 
-                console.log('Fetching all snapnotes with params:', { course_id, chapter_id, topic_id });
+                console.log('Fetching snapnotes with params:', { course_id, chapter_id, topic_id, page: currentPage, page_size: pageSize, search: globalSearchQuery });
 
-                const response = await fetchSnapnotes(course_id, chapter_id, topic_id);
+                const response = await fetchSnapnotes(course_id, chapter_id, topic_id, currentPage, pageSize, globalSearchQuery);
                 console.log('Snapnotes API Response:', response);
                 
                 if (response?.data?.resources) {
@@ -282,20 +289,36 @@ const ResourceSnapnote = () => {
                     
                     console.log('Processed snapnotes found:', processedSnapnotes.length);
                     setApiSnapnotes(processedSnapnotes);
+                    setPaginationData(response.data.pagination);
+                } else if (response?.resources) {
+                    const processedSnapnotes = response.resources.map(resource => ({
+                        course_id: resource.course_id,
+                        chapter_id: resource.chapter_id,
+                        topic_id: resource.topic_id,
+                        chapter_name: resource.chapter_name,
+                        topic_name: resource.topic_name,
+                        name: resource.topic_name || resource.chapter_name,
+                        card_count: resource.cards ? resource.cards.filter(card => card.core_concept && Array.isArray(card.core_concept) && card.core_concept.length > 0).length : 0,
+                        cards: resource.cards || []
+                    }));
+                    setApiSnapnotes(processedSnapnotes);
+                    setPaginationData(response.pagination);
                 } else {
                     console.log('No snapnotes found in response');
                     setApiSnapnotes([]);
+                    setPaginationData(null);
                 }
             } catch (error) {
                 console.error('Error fetching snapnotes:', error);
                 setApiSnapnotes([]);
+                setPaginationData(null);
             } finally {
                 setIsLoadingSnapnotes(false);
             }
         };
 
         fetchSnapnotesData();
-    }, [selectedClass, selectedChapter, selectedTopic]);
+    }, [selectedClass, selectedChapter, selectedTopic, currentPage, globalSearchQuery]);
 
     const handleGoBack = () => {
         if (router && typeof router.back === "function") {
@@ -309,14 +332,20 @@ const ResourceSnapnote = () => {
 
     const handleClassChange = (selectedOption) => {
         setSelectedClass(selectedOption);
+        setSelectedChapter(null); // Reset chapter when class changes
+        setSelectedTopic(null); // Reset topic when class changes
+        setCurrentPage(1); // Reset to first page when class changes
     };
 
     const handleChapterChange = (selectedOption) => {
         setSelectedChapter(selectedOption);
+        setSelectedTopic(null); // Reset topic when chapter changes
+        setCurrentPage(1); // Reset to first page when chapter changes
     };
 
     const handleTopicChange = (selectedOption) => {
         setSelectedTopic(selectedOption);
+        setCurrentPage(1); // Reset to first page when topic changes
     };
 
     const handleSnapnoteCardClick = (snapnote) => {
@@ -329,18 +358,54 @@ const ResourceSnapnote = () => {
         setSelectedSnapnote(null);
     };
 
-    // Filter snapnotes based on search query and card count - now using API data with new structure
+    // Handle global search with debouncing
+    const handleGlobalSearch = (value) => {
+        setGlobalSearchQuery(value);
+        setCurrentPage(1); // Reset to first page when searching
+    };
+
+    // Debounce search input
+    useEffect(() => {
+        if (searchTimeout) {
+            clearTimeout(searchTimeout);
+        }
+        const timeout = setTimeout(() => {
+            if (searchQuery !== globalSearchQuery) {
+                handleGlobalSearch(searchQuery);
+            }
+        }, 500);
+        setSearchTimeout(timeout);
+
+        return () => {
+            if (timeout) clearTimeout(timeout);
+        };
+    }, [searchQuery]);
+
+    // Pagination handlers
+    const handlePageChange = (newPage) => {
+        if (newPage >= 1 && paginationData && newPage <= paginationData.total_pages) {
+            setCurrentPage(newPage);
+            // Scroll to top when page changes
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    };
+
+    const handlePreviousPage = () => {
+        if (paginationData && paginationData.has_previous) {
+            handlePageChange(currentPage - 1);
+        }
+    };
+
+    const handleNextPage = () => {
+        if (paginationData && paginationData.has_next) {
+            handlePageChange(currentPage + 1);
+        }
+    };
+
+    // Use API data directly since filtering and pagination is handled server-side
     const filteredSnapnotes = apiSnapnotes.filter((snapnote) => {
         // Don't show snapnotes with 0 cards
-        if (snapnote.card_count === 0) return false;
-        
-        const q = searchQuery.trim().toLowerCase();
-        if (!q) return true;
-        return (
-            snapnote.name?.toLowerCase().includes(q) ||
-            snapnote.chapter_name?.toLowerCase().includes(q) ||
-            snapnote.topic_name?.toLowerCase().includes(q)
-        );
+        return snapnote.card_count > 0;
     });
 
     return (
@@ -350,7 +415,7 @@ const ResourceSnapnote = () => {
                     <span onClick={handleGoBack} style={{ cursor: 'pointer' }}>
                         <Image src={Left} alt="Back Icon" width={20} height={20} />
                     </span>
-                    <h2>Snapnotes ({filteredSnapnotes.length})</h2>
+                    <h2>Snapnotes ({paginationData ? paginationData.total_count : filteredSnapnotes.length})</h2>
                 </div>
 
 
@@ -386,6 +451,7 @@ const ResourceSnapnote = () => {
                             styles={customStyles}
                             isSearchable={false}
                             components={{ DropdownIndicator: () => <FiChevronDown /> }}
+                            isDisabled={!selectedClass || selectedClass.value === 'all'}
                         />
                     </div>
 
@@ -400,6 +466,7 @@ const ResourceSnapnote = () => {
                             styles={customStyles}
                             isSearchable={false}
                             components={{ DropdownIndicator: () => <FiChevronDown /> }}
+                            isDisabled={!selectedChapter || selectedChapter.value === 'all'}
                         />
                     </div>
                 </div>
@@ -413,7 +480,7 @@ const ResourceSnapnote = () => {
                             type="text"
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
-                            placeholder="Search snapnotes..."
+                            placeholder="Search across all snapnotes..."
                             style={{
                                 width: "100%",
                                 padding: "10px 10px 10px 35px",
@@ -479,6 +546,140 @@ const ResourceSnapnote = () => {
                     </div>
                 )}
             </div>
+
+            {/* Pagination */}
+            {paginationData && paginationData.total_pages > 1 && (
+                <div className="pagination-container" style={{
+                    display: 'flex',
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    gap: '10px',
+                    margin: '30px 0',
+                    padding: '20px'
+                }}>
+                    <button
+                        onClick={handlePreviousPage}
+                        disabled={!paginationData.has_previous}
+                        style={{
+                            padding: '8px 16px',
+                            borderRadius: '6px',
+                            border: '1px solid #6166AE',
+                            backgroundColor: paginationData.has_previous ? '#fff' : '#f5f5f5',
+                            color: paginationData.has_previous ? '#6166AE' : '#999',
+                            cursor: paginationData.has_previous ? 'pointer' : 'not-allowed',
+                            fontSize: '14px'
+                        }}
+                    >
+                        Previous
+                    </button>
+
+                    <div style={{ display: 'flex', gap: '5px' }}>
+                        {(() => {
+                            const totalPages = paginationData.total_pages;
+                            const current = paginationData.current_page;
+                            const pages = [];
+                            
+                            // Show first page
+                            if (current > 3) {
+                                pages.push(
+                                    <button
+                                        key={1}
+                                        onClick={() => handlePageChange(1)}
+                                        style={{
+                                            padding: '8px 12px',
+                                            borderRadius: '6px',
+                                            border: '1px solid #6166AE',
+                                            backgroundColor: '#fff',
+                                            color: '#6166AE',
+                                            cursor: 'pointer',
+                                            fontSize: '14px'
+                                        }}
+                                    >
+                                        1
+                                    </button>
+                                );
+                                if (current > 4) {
+                                    pages.push(<span key="ellipsis1" style={{ padding: '8px 4px' }}>...</span>);
+                                }
+                            }
+                            
+                            // Show pages around current
+                            for (let i = Math.max(1, current - 2); i <= Math.min(totalPages, current + 2); i++) {
+                                pages.push(
+                                    <button
+                                        key={i}
+                                        onClick={() => handlePageChange(i)}
+                                        style={{
+                                            padding: '8px 12px',
+                                            borderRadius: '6px',
+                                            border: '1px solid #6166AE',
+                                            backgroundColor: i === current ? '#6166AE' : '#fff',
+                                            color: i === current ? '#fff' : '#6166AE',
+                                            cursor: 'pointer',
+                                            fontSize: '14px',
+                                            fontWeight: i === current ? 'bold' : 'normal'
+                                        }}
+                                    >
+                                        {i}
+                                    </button>
+                                );
+                            }
+                            
+                            // Show last page
+                            if (current < totalPages - 2) {
+                                if (current < totalPages - 3) {
+                                    pages.push(<span key="ellipsis2" style={{ padding: '8px 4px' }}>...</span>);
+                                }
+                                pages.push(
+                                    <button
+                                        key={totalPages}
+                                        onClick={() => handlePageChange(totalPages)}
+                                        style={{
+                                            padding: '8px 12px',
+                                            borderRadius: '6px',
+                                            border: '1px solid #6166AE',
+                                            backgroundColor: '#fff',
+                                            color: '#6166AE',
+                                            cursor: 'pointer',
+                                            fontSize: '14px'
+                                        }}
+                                    >
+                                        {totalPages}
+                                    </button>
+                                );
+                            }
+                            
+                            return pages;
+                        })()
+                        }
+                    </div>
+
+                    <button
+                        onClick={handleNextPage}
+                        disabled={!paginationData.has_next}
+                        style={{
+                            padding: '8px 16px',
+                            borderRadius: '6px',
+                            border: '1px solid #6166AE',
+                            backgroundColor: paginationData.has_next ? '#fff' : '#f5f5f5',
+                            color: paginationData.has_next ? '#6166AE' : '#999',
+                            cursor: paginationData.has_next ? 'pointer' : 'not-allowed',
+                            fontSize: '14px'
+                        }}
+                    >
+                        Next
+                    </button>
+
+                    <div style={{
+                        marginLeft: '20px',
+                        fontSize: '14px',
+                        color: '#666'
+                    }}>
+                        Page {paginationData.current_page} of {paginationData.total_pages} 
+                        ({paginationData.total_count} total snapnotes)
+                    </div>
+                </div>
+            )}
 
             {/* Snapnotes Modal */}
             <SnapnotesModal
