@@ -11,6 +11,8 @@ import Left from '../../../../public/images/teacher/left.svg';
 import ResourceSnapnotes from '../../../../public/images/teacher/resourceSnapnotes.svg';
 import { fetchResourceFilters, fetchSnapnotes } from '../../api/teacherAPI';
 import SnapnotesModal from './modals/SnapnotesModal';
+import Loader from "../../components/teacher/Loader";
+
 
 const ResourceSnapnote = () => {
     const router = useRouter();
@@ -19,7 +21,7 @@ const ResourceSnapnote = () => {
     const [isLoadingSections, setIsLoadingSections] = useState(false);
     const [reportData, setReportData] = useState(null);
     const [searchQuery, setSearchQuery] = useState("");
-    
+    const [isLoader, setIsLoader] = useState(false);
     // API integration state
     const [courses, setCourses] = useState([]);
     const [selectedClass, setSelectedClass] = useState(null);
@@ -507,9 +509,7 @@ const ResourceSnapnote = () => {
             {/* Snapnotes Grid */}
             <div className="resources-library-section">
                 {isLoadingSnapnotes ? (
-                    <div style={{ padding: '20px', textAlign: 'center' }}>
-                        Loading snapnotes...
-                    </div>
+                    <Loader />
                 ) : filteredSnapnotes.length === 0 ? (
                     <div className="no-results" style={{ textAlign: 'center', padding: '50px', color: '#666' }}>
                         <p>No snapnotes found matching your search.</p>

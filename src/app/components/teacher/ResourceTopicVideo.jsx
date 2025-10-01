@@ -8,6 +8,8 @@ import { FiChevronDown, FiSearch } from "react-icons/fi";
 import { RxCross2 } from "react-icons/rx";
 import Left from '../../../../public/images/teacher/left.svg';
 import { fetchResourceFilters, fetchTopicVideos } from '../../api/teacherAPI';
+import Loader from "../../components/teacher/Loader";
+
 
 const ResourceTopicVideo = () => {
     const router = useRouter();
@@ -24,7 +26,7 @@ const ResourceTopicVideo = () => {
     const [isLoadingVideos, setIsLoadingVideos] = useState(false);
     const [isLoadingFilters, setIsLoadingFilters] = useState(false);
     const [videoDurations, setVideoDurations] = useState({});
-    
+    const [isLoader, setIsLoader] = useState(false);
     // Pagination state
     const [paginationData, setPaginationData] = useState(null);
     const [currentPage, setCurrentPage] = useState(1);
@@ -466,9 +468,7 @@ const ResourceTopicVideo = () => {
             {/* Topic Videos Grid */}
             <div className="resources-library-section">
                 {isLoadingVideos ? (
-                    <div style={{ padding: '20px', textAlign: 'center' }}>
-                        Loading topic videos...
-                    </div>
+                    <Loader />
                 ) : filteredVideos.length === 0 ? (
                     <div className="no-results" style={{ textAlign: 'center', padding: '50px', color: '#666' }}>
                         <p>No topic videos found matching your search.</p>

@@ -9,6 +9,8 @@ import { FiChevronDown, FiSearch } from "react-icons/fi";
 import { RxCross2 } from "react-icons/rx";
 import Left from '../../../../public/images/teacher/left.svg';
 import { fetchResourceFilters, fetchSnapnotes } from '../../api/teacherAPI';
+import Loader from "../../components/teacher/Loader";
+
 
 const ResourceConceptVideo = () => {
     const router = useRouter();
@@ -18,7 +20,7 @@ const ResourceConceptVideo = () => {
     const [reportData, setReportData] = useState(null);
     const [selectedMedia, setSelectedMedia] = useState(null);
     const [searchQuery, setSearchQuery] = useState("");
-    
+    const [isLoader, setIsLoader] = useState(false);
     // API integration state
     const [courses, setCourses] = useState([]);
     const [selectedClass, setSelectedClass] = useState(null);
@@ -528,9 +530,7 @@ const ResourceConceptVideo = () => {
             {/* Concept Videos Grid */}
             <div className="resources-library-section">
                 {isLoadingVideos ? (
-                    <div style={{ padding: '20px', textAlign: 'center' }}>
-                        Loading concept videos...
-                    </div>
+                    <Loader />
                 ) : filteredVideos.length === 0 ? (
                     <div className="no-results" style={{ textAlign: 'center', padding: '50px', color: '#666' }}>
                         <p>No concept videos found matching your search.</p>

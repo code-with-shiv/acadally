@@ -12,13 +12,15 @@ import BookAlt from '../../../../public/images/teacher/book-alt.svg';
 import Left from '../../../../public/images/teacher/left.svg';
 import { fetchResourceFilters, fetchTests } from '../../api/teacherAPI';
 import QuestionsModal from './modals/QuestionsModal';
+import Loader from "../../components/teacher/Loader";
+
 
 const ResourceQuestion = () => {
     const router = useRouter();
     const [selectedSection, setSelectedSection] = useState(null);
     const [sectionOptions, setSectionOptions] = useState([]);
     const [searchQuery, setSearchQuery] = useState("");
-    
+    const [isLoader, setIsLoader] = useState(false);
     // API integration state
     const [courses, setCourses] = useState([]);
     const [selectedClass, setSelectedClass] = useState(null);
@@ -472,9 +474,7 @@ const ResourceQuestion = () => {
             {/* Questions Grid */}
             <div className="resources-library-section">
                 {isLoadingTests ? (
-                    <div style={{ padding: '20px', textAlign: 'center' }}>
-                        Loading questions...
-                    </div>
+                    <Loader />
                 ) : filteredTests.length === 0 ? (
                     <div className="no-results" style={{ textAlign: 'center', padding: '50px', color: '#666' }}>
                         <p>No questions found matching your search.</p>
