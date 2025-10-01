@@ -449,7 +449,7 @@ const Mensuration = () => {
     setIsMilestoneVisible(isChecked);
   };
 
-  const [view, setView] = useState("teacher");
+  const [view, setView] = useState("student"); // 'student' or 'teacher'
   const [selectedAssignment, setSelectedAssignment] = useState(null);
   const [selectedMedia, setSelectedMedia] = useState(null);
 
@@ -490,7 +490,7 @@ const Mensuration = () => {
 
   const handleQuestionData = async (class_id, chapter_id, course_id, topic_id, type , topicName = '') => {
     setIsLoader(true);
-    setView('teacher');
+    setView('student');
     setCurrentQuestionIndex(0);
     setSelectedTopicName(topicName);
 

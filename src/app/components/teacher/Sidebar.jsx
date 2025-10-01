@@ -9,12 +9,13 @@ import DataAnalytics from '../../../../public/images/teacher/DataAnalytics.svg';
 import BookOpen from '../../../../public/images/teacher/BookOpen.svg';
 import Todo from '../../../../public/images/teacher/Todo.svg';
 import Revision from '../../../../public/images/teacher/Revision.svg';
+import ResourceLibraury from '../../../../public/images/teacher/resourceLibraury.svg';
+import QuestionBank from '../../../../public/images/teacher/QuestionBank.svg';
 import Ellipse from '../../../../public/images/teacher/Ellipse.svg';
 import { useTeacher } from '../../context/TeacherContext';
 import Skeleton from '../../components/Skeleton';
 import { useRouter, usePathname } from "next/navigation";
 import Loader from "../../components/teacher/Loader";
-import QuestionBank from '../../../../public/images/teacher/QuestionBank.svg';
 
 const Sidebar = ({ isOpen, toggleSidebar }) => {
     const API_BASE_URL = process.env.NEXT_PUBLIC_LEAP_API_URL;
@@ -54,6 +55,7 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
         'lesson_plans': '/teacher/lesson_plans',
         'todo': '/teacher/todo',
         'revision': '/teacher/revision',
+        'resourcelibrary': '/teacher/resource_library',
          'question': '/teacher/question_bank'
     };
 
@@ -156,16 +158,24 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
                     <Image src={Revision} alt="revision" className="hover-image6" width={24} height={24} />
                     <span>Revision</span>
                 </button>
-
-                    {API_BASE_URL && API_BASE_URL.includes("demo") && (
-                <button
-                    onClick={() => handleLinkClick('question')}
-                    className={`tch-navink ${pathname.startsWith('/teacher/question_bank') ? 'tch-active' : ''}`}
+                <button 
+                    onClick={() => handleLinkClick('resourcelibrary')} 
+                    className={`tch-navink ${pathname.startsWith('/teacher/resource_library') || pathname.includes('/revisionquestion') || pathname.includes('/revision_report') || pathname.includes('/generate-revision') ? 'tch-active' : ''}`}
                     disabled={isNavigating.current}
                 >
-                    <Image src={QuestionBank} alt="QuestionBank" className="hover-image7" width={24} height={24} />
-                    <span>Sample Questions</span>
+                    <Image src={ResourceLibraury} alt="resource library" className="hover-image8" width={24} height={24} />
+                    <span>Resource Library</span>
                 </button>
+
+                {API_BASE_URL && API_BASE_URL.includes("demo") && (
+                    <button
+                        onClick={() => handleLinkClick('question')}
+                        className={`tch-navink ${pathname.startsWith('/teacher/question_bank') ? 'tch-active' : ''}`}
+                        disabled={isNavigating.current}
+                    >
+                        <Image src={QuestionBank} alt="QuestionBank" className="hover-image7" width={24} height={24} />
+                        <span>Sample Questions</span>
+                    </button>
                 )}
             </div>
                 
