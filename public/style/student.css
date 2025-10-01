@@ -9695,6 +9695,21 @@ mjx-msqrt * {
 /* == chatbot third section styles == */
 /* ================================== */
 
+
+
+.chatbot-message.ai-message .message-content ul {
+  margin-left: 22px;
+}
+
+/* You can also add additional list styling if needed */
+.chatbot-message.ai-message .message-content ul li {
+  margin-bottom: 4px;
+}
+
+.chatbot-message.ai-message .message-content ol {
+  margin-left: 22px;
+}
+
 .chatbot-third-screen {
     display: flex;
     flex-direction: column;

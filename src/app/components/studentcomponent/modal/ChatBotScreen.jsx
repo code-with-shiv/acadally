@@ -37,6 +37,7 @@ import ChatbotThumbDown from "../../../../../public/images/studentimg/chatbotthu
 import ChatbotThumbDownactive from "../../../../../public/images/studentimg/chatbotthumbdownactive.svg";
 import ChatbotAttachment from "../../../../../public/images/studentimg/chatbotattachment.svg";
 import ChatbotImages from "../../../../../public/images/studentimg/chatbotImage.svg";
+import DOMPurify from "dompurify";
 const ChatBotScreen = ({
   // Visibility control - only prop that controls showing/hiding the component
   isOpen = false,
@@ -63,15 +64,29 @@ const ChatBotScreen = ({
   // for review my attempt
 
   review_my_attempt = false,
-  isReviewButtonAttemptText=false,
-  currentQuestionId=null
-
+  isReviewButtonAttemptText = false,
+  currentQuestionId = null,
+  currentQuestionText = null,
+  isLatex = false,
+  currentQuestionOptions = null, // Add this
+  selectedOption = null, // Add this
+  correctAnswer = null, // Add this
+  userAnswer = null,
+  setFirstReviewCall,
+  firstReviewCall = false,
 }) => {
   console.log("ChatBotScreen props:", {
-  review_my_attempt,
-  isReviewButtonAttemptText,
-  currentQuestionId
-});
+    review_my_attempt,
+    isReviewButtonAttemptText,
+    currentQuestionId,
+    currentQuestionText,
+    isLatex,
+    currentQuestionOptions,
+    selectedOption,
+    correctAnswer,
+    userAnswer,
+  });
+
   const OnboardingApiUrl = process.env.NEXT_PUBLIC_LEAP_API_URL;
 
   const [chatId, setChatId] = useState(null);
@@ -89,6 +104,7 @@ const ChatBotScreen = ({
 
   const [imageUrl, setImageUrl] = useState("");
   const [messageImages, setMessageImages] = useState([]);
+  const [reviewQuestionAsked, setReviewQuestionAsked] = useState(false);
 
   const [selectedImage, setSelectedImage] = useState(null);
   const [imageError, setImageError] = useState("");
@@ -144,80 +160,152 @@ const ChatBotScreen = ({
     "Compiling thoughts",
   ]);
 
-  // Replace the existing useEffect with this expanded version:
   useEffect(() => {
-  if (isOpen) {
-    // Fetch student counter
-    fetchStudentCounter();
+    if (isOpen) {
+      // Fetch student counter
+      // Fetch student counter
+      fetchStudentCounter();
 
-    // Clear all chat-related states when component opens
-    setChatMessage([]);
-    setAiMessages([]);
-    setAiStreamContent("");
-    setAiStreaming(false);
-    setChatMessageInput("");
-    setShowAttachmentMenu(false);
-    setShowFeedbackModal(false);
-    setSelectedFeedbackOptions([]);
-    setAdditionalFeedback("");
-    setMessageImages([]);
-    setMessageFeedback({}); // Clear feedback state
-    setMessageCounters([]);
-    SetExploreKnowledge(false);
-    setChatId(null);
-    clearImageAfterSending();
-    setMessageOptions([]);
+      // Clear all chat-related states when component opens
+      setChatMessage([]);
+      setAiMessages([]);
+      setAiStreamContent("");
+      setAiStreaming(false);
+      setChatMessageInput("");
+      setShowAttachmentMenu(false);
+      setShowFeedbackModal(false);
+      setSelectedFeedbackOptions([]);
+      setAdditionalFeedback("");
+      setMessageImages([]);
+      setMessageFeedback({});
+      setMessageCounters([]);
+      SetExploreKnowledge(false);
+      setChatId(null);
+      clearImageAfterSending();
+      setMessageOptions([]);
 
-    // Reset other states
-    setImageError("");
-    setSelectedImage(null);
-    setImageUrl("");
-    setShowFeedbackScreen(false);
-    setFeedbackMessageIndex(null);
-    setEditingMessageIndex(null);
-    setEditedMessageText("");
-    setAiSettingsOpen(false);
-    setChatInputError("");
+      // Clear image-related states
+      setImageError("");
+      setSelectedImage(null);
+      setImageUrl("");
+      setIsImageLoading(false);
 
-    // Clear file input if it exists
-    if (fileInputRef.current) {
-      fileInputRef.current.value = "";
-    }
+      // Clear feedback-related states
+      setShowFeedbackScreen(false);
+      setFeedbackMessageIndex(null);
+      setIsSubmittingFeedback(false);
 
-    // Handle review_my_attempt specific logic
-    if (review_my_attempt) {
-      console.log("Opening ChatBot in Review My Attempt mode");
-      console.log("isReviewButtonAttemptText:", isReviewButtonAttemptText);
-      console.log("currentQuestionId:", currentQuestionId);
-      
-      // Skip first screen and go directly to chat interface
-      SetExploreKnowledge(true);
-      
-      // Set chat mode based on isReviewButtonAttemptText
-      if (isReviewButtonAttemptText) {
-        setCurrentChatMode("solve_doubt");
-        setIsFromSolveDoubts(true);
-        console.log("Chat mode set to: solve_doubt");
-      } else {
+      // Clear editing states
+      setEditingMessageIndex(null);
+      setEditedMessageText("");
+
+      // Clear UI states
+      setAiSettingsOpen(false);
+      setChatInputError("");
+      setIsLoader(false);
+
+      // Clear chat history and sharing states
+      setChatHistory([]);
+      setIsLoadingChatHistory(false);
+      setShowDeletePopup(false);
+      setShowSharePopup(false);
+      setChatIdToDelete(null);
+      setShareInput("");
+
+      // Clear chat rename states
+      setIsEditingChatName(null);
+      setEditChatName("");
+
+      // Clear review-specific states
+      setReviewQuestionAsked(false);
+
+      // Clear loading message state
+      setLoadingMessageIndex(0);
+
+      // Clear file input if it exists
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
+
+      // Close any existing EventSource connections
+      if (eventSourceRef.current) {
+        eventSourceRef.current.close();
+        eventSourceRef.current = null;
+      }
+
+      // Reset refs
+      currentQuestionIdxRef.current = 0;
+
+      // Handle review_my_attempt specific logic
+      if (review_my_attempt) {
+        setReviewQuestionAsked(true);
+        console.log("Opening ChatBot in Review My Attempt mode");
+        console.log("isReviewButtonAttemptText:", isReviewButtonAttemptText);
+        console.log("currentQuestionId:", currentQuestionId);
+        console.log("currentQuestionText:", currentQuestionText);
+        console.log("isLatex:", isLatex);
+        console.log("reviewQuestionAsked:", reviewQuestionAsked);
+
+        // Skip first screen and go directly to chat interface
+        SetExploreKnowledge(true);
+
+        // Set chat mode to direct for review mode
         setCurrentChatMode("guided");
         setIsFromSolveDoubts(false);
-        console.log("Chat mode set to: guided");
-      }
-    } else {
-      // Normal mode - start with first screen
-      setCurrentChatMode("direct");
-      setIsFromSolveDoubts(false);
-      console.log("Normal mode - starting with first screen");
-    }
+        console.log("Chat mode set to: direct");
 
-    console.log("ChatBotScreen opened - all states cleared");
-  }
-}, [isOpen, review_my_attempt, isReviewButtonAttemptText, currentQuestionId]);
+        // Automatically trigger the first API call with question_id
+        if (currentQuestionId) {
+          // Add a default greeting message to show in UI
+          const defaultMessage = "Help me solve this question.";
+          setChatMessage([defaultMessage]);
+
+          setMessageCounters([null]);
+          setMessageImages([null]);
+
+          // Call fetchAiStream directly with the question_id
+          setTimeout(() => {
+            fetchAiStream(null, null, "guided");
+          }, 100); // Small delay to ensure state is set
+          // Set the flag to true after triggering the question
+        }
+      } else {
+        // Normal mode - start with first screen
+        setCurrentChatMode("direct");
+        setIsFromSolveDoubts(false);
+        console.log("Normal mode - starting with first screen");
+      }
+
+      console.log("ChatBotScreen opened - all states cleared");
+    }
+  }, [
+    isOpen,
+    review_my_attempt,
+    isReviewButtonAttemptText,
+    currentQuestionId,
+    currentQuestionText,
+    isLatex,
+  ]);
 
   const loadAllChats = async () => {
     // setIsLoadingChatHistory(true);
     try {
-      const response = await getChatHistory();
+
+      let pageType = 'explore_knowledge'; // default
+    if (review_my_attempt) {
+      pageType = 'review_attempt';
+    } else if (isReviewButtonAttemptText == true){
+      pageType = 'similar_question';
+    } else if (isFromSolveDoubts) {
+      pageType = 'solve_doubts';
+    } else if (currentChatMode === 'guided') {
+      pageType = 'explore_knowledge';
+    } else if (currentChatMode === 'direct') {
+      pageType = 'explore_knowledge';
+    }
+
+
+      const response = await getChatHistory(null, pageType);
       console.log("All chat history:", response);
 
       if (response?.status?.toLowerCase() === "success" && response.data) {
@@ -255,7 +343,22 @@ const ChatBotScreen = ({
   // Function to handle PDF download
   const handleDownloadChatPdf = async (chatId) => {
     try {
-      const response = await getChatHistoryPdf(chatId);
+
+      // Add page_type parameter
+    let pageType = 'explore_knowledge'; // default
+    if (review_my_attempt) {
+      pageType = 'review_attempt';
+    } else if (isReviewButtonAttemptText == true){
+      pageType = 'similar_question';
+    } else if (isFromSolveDoubts) {
+      pageType = 'solve_doubts';
+    } else if (currentChatMode === 'guided') {
+      pageType = 'explore_knowledge';
+    } else if (currentChatMode === 'direct') {
+      pageType = 'explore_knowledge';
+    }
+
+      const response = await getChatHistoryPdf(chatId,pageType);
 
       if (response?.status?.toLowerCase() === "success" && response.data) {
         const pdfUrl = response.data; // The URL from the API response
@@ -269,398 +372,223 @@ const ChatBotScreen = ({
     }
   };
 
-
   const loadSpecificChat = async (selectedChatId) => {
-  try {
-    setIsLoader(true); // Show loading indicator
-    const response = await getChatHistory(selectedChatId);
-    console.log("Specific chat history:", response);
+    try {
+      setIsLoader(true); // Show loading indicator
 
-    if (
-      response?.status?.toLowerCase() === "success" &&
-      response.data &&
-      response.data.length > 0
-    ) {
-      const chatData = response.data[0];
-
-      if (chatData && chatData.responses && chatData.responses.length > 0) {
-        // Set the current chat ID
-        setChatId(selectedChatId);
-
-        // Clear current chat state first
-        setChatMessage([]);
-        setAiMessages([]);
-        setMessageCounters([]);
-        setMessageImages([]);
-        setMessageFeedback({});
-        setAiStreamContent("");
-        setMessageOptions([]);
-        setEditingMessageIndex(null);
-        setEditedMessageText("");
-
-        // Extract data from responses
-        const userMessages = [];
-        const aiResponses = [];
-        const counters = [];
-        const images = [];
-        const feedback = {};
-
-        chatData.responses.forEach((response, index) => {
-          // Extract user question - handle the new object format (not array)
-          let userQuestion = "";
-          let userImage = null;
-
-          console.log("Processing response:", response);
-          console.log("user_ques structure:", response.user_ques);
-
-          // NEW FORMAT: user_ques is a single object (not array)
-          if (
-            response.user_ques &&
-            typeof response.user_ques === "object" &&
-            !Array.isArray(response.user_ques)
-          ) {
-            if (
-              response.user_ques.content &&
-              Array.isArray(response.user_ques.content)
-            ) {
-              // Extract text content
-              const textContent = response.user_ques.content.find(
-                (item) => item.type === "text"
-              );
-              if (textContent) {
-                console.log("Extracted user text content:", textContent.text);
-                userQuestion = textContent.text.trim();
-              }
-
-              // Extract image content
-              const imageContent = response.user_ques.content.find(
-                (item) => item.type === "image_url"
-              );
-              if (imageContent && imageContent.image_url) {
-                console.log("Found image:", imageContent.image_url);
-                userImage = imageContent.image_url;
-              }
-            }
-          }
-          // FALLBACK: Handle old array format if it exists
-          else if (
-            Array.isArray(response.user_ques) &&
-            response.user_ques.length > 0
-          ) {
-            const userContent = response.user_ques[0];
-            if (userContent.content && Array.isArray(userContent.content)) {
-              // Extract text content
-              const textContent = userContent.content.find(
-                (item) => item.type === "text"
-              );
-              if (textContent) {
-                userQuestion = textContent.text.trim();
-              }
-
-              // Extract image content
-              const imageContent = userContent.content.find(
-                (item) => item.type === "image_url"
-              );
-              if (imageContent && imageContent.image_url) {
-                userImage = imageContent.image_url;
-              }
-            }
-          }
-          // FALLBACK: Handle old string format
-          else if (typeof response.user_ques === "string") {
-            userQuestion = response.user_ques.trim();
-          }
-
-          console.log("Final extracted question:", userQuestion);
-          console.log("Final extracted image:", userImage);
-
-          // Add user question
-          userMessages.push(userQuestion);
-
-          // Process AI response - clean it and extract options
-          const rawBotResponse = response.bot_response;
-          
-          // Parse options from the raw response
-          const options = parseOptionsFromMessage(rawBotResponse);
-          
-          // Clean the response text to remove options
-          const cleanedBotResponse = cleanResponseText(rawBotResponse);
-
-          // Add cleaned AI response
-          aiResponses.push(cleanedBotResponse);
-
-          // Add counter
-          counters.push(
-            response.counter !== undefined ? response.counter : null
-          );
-
-          // Add image (either from new format or null)
-          images.push(userImage);
-
-          // Set feedback state
-          if (response.liked !== undefined && response.liked !== -1) {
-            feedback[index] = response.liked;
-          }
-
-          // Store options separately if they exist
-          if (options.length > 0) {
-            setMessageOptions((prev) => {
-              const updated = [...prev];
-              updated[index] = options;
-              return updated;
-            });
-          }
-        });
-
-        // Update all states with the cleaned data
-        setChatMessage(userMessages);
-        setAiMessages(aiResponses); // These now contain cleaned responses
-        setMessageCounters(counters);
-        setMessageImages(images);
-        setMessageFeedback(feedback);
-
-        // Check if the FIRST response came from solve_doubt mode
-        if (chatData.responses[0].chat_mode == "solve_doubt") {
-          setIsFromSolveDoubts(true);
-        } else {
-          setIsFromSolveDoubts(false);
-        }
-
-        // Set chat mode based on the LAST response (most recent)
-        const lastResponseIndex = chatData.responses.length - 1;
-        if (chatData.responses[lastResponseIndex].chat_mode) {
-          setCurrentChatMode(chatData.responses[lastResponseIndex].chat_mode);
-        }
-
-        // Make sure we're in the explore knowledge screen
-        SetExploreKnowledge(true);
-
-        // Close the settings dropdown
-        setAiSettingsOpen(false);
-
-        console.log("Successfully loaded chat:", {
-          chatId: selectedChatId,
-          messageCount: userMessages.length,
-          chatMode: chatData.responses[0].chat_mode,
-          feedback: feedback,
-          counters: counters,
-          imagesFound: images.filter((img) => img !== null).length,
-          userMessages: userMessages,
-          aiResponses: aiResponses.map((msg) => msg.substring(0, 50) + "..."),
-          optionsFound: chatData.responses.filter((r, i) => {
-            const opts = parseOptionsFromMessage(r.bot_response);
-            return opts.length > 0;
-          }).length
-        });
-
-        // Scroll to bottom after a short delay to ensure DOM is updated
-        setTimeout(() => {
-          requestAnimationFrame(() => {
-            setTimeout(() => scrollToBottom(), 100);
-          });
-        }, 300);
-      } else {
-        console.warn("No responses found in chat data");
-      }
-    } else {
-      console.warn("No chat data found or invalid response format");
+      // Add page_type parameter
+    let pageType = 'explore_knowledge'; // default
+    if (review_my_attempt) {
+      pageType = 'review_attempt';
+    } else if (isReviewButtonAttemptText == true){
+      pageType = 'similar_question';
+    } else if (isFromSolveDoubts) {
+      pageType = 'solve_doubts';
+    } else if (currentChatMode === 'guided') {
+      pageType = 'explore_knowledge';
+    } else if (currentChatMode === 'direct') {
+      pageType = 'explore_knowledge';
     }
-  } catch (error) {
-    console.error("Failed to load specific chat:", error);
-  } finally {
-    setIsLoader(false);
-  }
-};
 
-  // const loadSpecificChat = async (selectedChatId) => {
-  //   try {
-  //     setIsLoader(true); // Show loading indicator
-  //     const response = await getChatHistory(selectedChatId);
-  //     console.log("Specific chat history:", response);
 
-  //     if (
-  //       response?.status?.toLowerCase() === "success" &&
-  //       response.data &&
-  //       response.data.length > 0
-  //     ) {
-  //       const chatData = response.data[0];
+      const response = await getChatHistory(selectedChatId,pageType);
+      console.log("Specific chat history:", response);
 
-  //       if (chatData && chatData.responses && chatData.responses.length > 0) {
-  //         // Set the current chat ID
-  //         setChatId(selectedChatId);
+      if (
+        response?.status?.toLowerCase() === "success" &&
+        response.data &&
+        response.data.length > 0
+      ) {
+        const chatData = response.data[0];
 
-  //         // Clear current chat state first
-  //         setChatMessage([]);
-  //         setAiMessages([]);
-  //         setMessageCounters([]);
-  //         setMessageImages([]);
-  //         setMessageFeedback({});
-  //         setAiStreamContent("");
-  //         setMessageOptions([]);
-  //         setEditingMessageIndex(null);
-  //         setEditedMessageText("");
+        if (chatData && chatData.responses && chatData.responses.length > 0) {
+          // Set the current chat ID
+          setChatId(selectedChatId);
 
-  //         // Extract data from responses
-  //         const userMessages = [];
-  //         const aiResponses = [];
-  //         const counters = [];
-  //         const images = [];
-  //         const feedback = {};
+          // Clear current chat state first
+          setChatMessage([]);
+          setAiMessages([]);
+          setMessageCounters([]);
+          setMessageImages([]);
+          setMessageFeedback({});
+          setAiStreamContent("");
+          setMessageOptions([]);
+          setEditingMessageIndex(null);
+          setEditedMessageText("");
 
-  //         chatData.responses.forEach((response, index) => {
-  //           // Extract user question - handle the new object format (not array)
-  //           let userQuestion = "";
-  //           let userImage = null;
+          // Extract data from responses
+          const userMessages = [];
+          const aiResponses = [];
+          const counters = [];
+          const images = [];
+          const feedback = {};
 
-  //           console.log("Processing response:", response);
-  //           console.log("user_ques structure:", response.user_ques);
+          chatData.responses.forEach((response, index) => {
+            // Extract user question - handle the new object format (not array)
+            let userQuestion = "";
+            let userImage = null;
 
-  //           // NEW FORMAT: user_ques is a single object (not array)
-  //           if (
-  //             response.user_ques &&
-  //             typeof response.user_ques === "object" &&
-  //             !Array.isArray(response.user_ques)
-  //           ) {
-  //             if (
-  //               response.user_ques.content &&
-  //               Array.isArray(response.user_ques.content)
-  //             ) {
-  //               // Extract text content
-  //               const textContent = response.user_ques.content.find(
-  //                 (item) => item.type === "text"
-  //               );
-  //               if (textContent) {
-  //                 console.log("Extracted user text content:", textContent.text);
-  //                 userQuestion = textContent.text.trim();
-  //               }
+            console.log("Processing response:", response);
+            console.log("user_ques structure:", response.user_ques);
 
-  //               // Extract image content
-  //               const imageContent = response.user_ques.content.find(
-  //                 (item) => item.type === "image_url"
-  //               );
-  //               if (imageContent && imageContent.image_url) {
-  //                 console.log("Found image:", imageContent.image_url);
-  //                 userImage = imageContent.image_url;
-  //               }
-  //             }
-  //           }
-  //           // FALLBACK: Handle old array format if it exists
-  //           else if (
-  //             Array.isArray(response.user_ques) &&
-  //             response.user_ques.length > 0
-  //           ) {
-  //             const userContent = response.user_ques[0];
-  //             if (userContent.content && Array.isArray(userContent.content)) {
-  //               // Extract text content
-  //               const textContent = userContent.content.find(
-  //                 (item) => item.type === "text"
-  //               );
-  //               if (textContent) {
-  //                 userQuestion = textContent.text.trim();
-  //               }
+            // NEW FORMAT: user_ques is a single object (not array)
+            if (
+              response.user_ques &&
+              typeof response.user_ques === "object" &&
+              !Array.isArray(response.user_ques)
+            ) {
+              if (
+                response.user_ques.content &&
+                Array.isArray(response.user_ques.content)
+              ) {
+                // Extract text content
+                const textContent = response.user_ques.content.find(
+                  (item) => item.type === "text"
+                );
+                if (textContent) {
+                  console.log("Extracted user text content:", textContent.text);
+                  userQuestion = textContent.text.trim();
+                }
 
-  //               // Extract image content
-  //               const imageContent = userContent.content.find(
-  //                 (item) => item.type === "image_url"
-  //               );
-  //               if (imageContent && imageContent.image_url) {
-  //                 userImage = imageContent.image_url;
-  //               }
-  //             }
-  //           }
-  //           // FALLBACK: Handle old string format
-  //           else if (typeof response.user_ques === "string") {
-  //             userQuestion = response.user_ques.trim();
-  //           }
+                // Extract image content
+                const imageContent = response.user_ques.content.find(
+                  (item) => item.type === "image_url"
+                );
+                if (imageContent && imageContent.image_url) {
+                  console.log("Found image:", imageContent.image_url);
+                  userImage = imageContent.image_url;
+                }
+              }
+            }
+            // FALLBACK: Handle old array format if it exists
+            else if (
+              Array.isArray(response.user_ques) &&
+              response.user_ques.length > 0
+            ) {
+              const userContent = response.user_ques[0];
+              if (userContent.content && Array.isArray(userContent.content)) {
+                // Extract text content
+                const textContent = userContent.content.find(
+                  (item) => item.type === "text"
+                );
+                if (textContent) {
+                  userQuestion = textContent.text.trim();
+                }
 
-  //           console.log("Final extracted question:", userQuestion);
-  //           console.log("Final extracted image:", userImage);
+                // Extract image content
+                const imageContent = userContent.content.find(
+                  (item) => item.type === "image_url"
+                );
+                if (imageContent && imageContent.image_url) {
+                  userImage = imageContent.image_url;
+                }
+              }
+            }
+            // FALLBACK: Handle old string format
+            else if (typeof response.user_ques === "string") {
+              userQuestion = response.user_ques.trim();
+            }
 
-  //           // Add user question
-  //           userMessages.push(userQuestion);
+            console.log("Final extracted question:", userQuestion);
+            console.log("Final extracted image:", userImage);
 
-  //           // Add AI response
-  //           aiResponses.push(response.bot_response);
+            // Add user question
+            userMessages.push(userQuestion);
 
-  //           // Add counter
-  //           counters.push(
-  //             response.counter !== undefined ? response.counter : null
-  //           );
+            // Process AI response - clean it and extract options
+            const rawBotResponse = response.bot_response;
 
-  //           // Add image (either from new format or null)
-  //           images.push(userImage);
+            // Parse options from the raw response
+            const options = parseOptionsFromMessage(rawBotResponse);
 
-  //           // Set feedback state
-  //           if (response.liked !== undefined && response.liked !== -1) {
-  //             feedback[index] = response.liked;
-  //           }
+            // Clean the response text to remove options
+            const cleanedBotResponse = cleanResponseText(rawBotResponse);
 
-  //           // Parse message options if they exist in AI responses
-  //           const options = parseOptionsFromMessage(response.bot_response);
-  //           if (options.length > 0) {
-  //             setMessageOptions((prev) => {
-  //               const updated = [...prev];
-  //               updated[index] = options;
-  //               return updated;
-  //             });
-  //           }
-  //         });
+            // Add cleaned AI response
+            aiResponses.push(cleanedBotResponse);
 
-  //         // Update all states with the loaded data
-  //         setChatMessage(userMessages);
-  //         setAiMessages(aiResponses);
-  //         setMessageCounters(counters);
-  //         setMessageImages(images);
-  //         setMessageFeedback(feedback);
+            // Add counter
+            counters.push(
+              response.counter !== undefined ? response.counter : null
+            );
 
-  //         // Check if the FIRST response came from solve_doubt mode
-  //         if (chatData.responses[0].chat_mode == "solve_doubt") {
-  //           setIsFromSolveDoubts(true);
-  //         } else {
-  //           setIsFromSolveDoubts(false);
-  //         }
+            // Add image (either from new format or null)
+            images.push(userImage);
 
-  //         // Set chat mode based on the LAST response (most recent)
-  //         const lastResponseIndex = chatData.responses.length - 1;
-  //         if (chatData.responses[lastResponseIndex].chat_mode) {
-  //           setCurrentChatMode(chatData.responses[lastResponseIndex].chat_mode);
-  //         }
+            // Set feedback state
+            if (response.liked !== undefined && response.liked !== -1) {
+              feedback[index] = response.liked;
+            }
 
-  //         // Make sure we're in the explore knowledge screen
-  //         SetExploreKnowledge(true);
+            // Store options separately if they exist
+            if (options.length > 0) {
+              setMessageOptions((prev) => {
+                const updated = [...prev];
+                updated[index] = options;
+                return updated;
+              });
+            }
+          });
 
-  //         // Close the settings dropdown
-  //         setAiSettingsOpen(false);
+          // Update all states with the cleaned data
+          setChatMessage(userMessages);
+          setAiMessages(aiResponses); // These now contain cleaned responses
+          setMessageCounters(counters);
+          setMessageImages(images);
+          setMessageFeedback(feedback);
 
-  //         console.log("Successfully loaded chat:", {
-  //           chatId: selectedChatId,
-  //           messageCount: userMessages.length,
-  //           chatMode: chatData.responses[0].chat_mode,
-  //           feedback: feedback,
-  //           counters: counters,
-  //           imagesFound: images.filter((img) => img !== null).length,
-  //           userMessages: userMessages,
-  //           aiResponses: aiResponses.map((msg) => msg.substring(0, 50) + "..."),
-  //         });
+          // Check if the FIRST response came from solve_doubt mode
+          if (chatData.responses[0].chat_mode == "solve_doubt") {
+            setIsFromSolveDoubts(true);
+          } else {
+            setIsFromSolveDoubts(false);
+          }
 
-  //         // Scroll to bottom after a short delay to ensure DOM is updated
-  //         setTimeout(() => {
-  //           requestAnimationFrame(() => {
-  //             setTimeout(() => scrollToBottom(), 100);
-  //           });
-  //         }, 300);
-  //       } else {
-  //         console.warn("No responses found in chat data");
-  //       }
-  //     } else {
-  //       console.warn("No chat data found or invalid response format");
-  //     }
-  //   } catch (error) {
-  //     console.error("Failed to load specific chat:", error);
-  //   } finally {
-  //     setIsLoader(false);
-  //   }
-  // };
+          // Set chat mode based on the LAST response (most recent)
+          const lastResponseIndex = chatData.responses.length - 1;
+          if (chatData.responses[lastResponseIndex].chat_mode) {
+            setCurrentChatMode(chatData.responses[lastResponseIndex].chat_mode);
+          }
+
+          // Make sure we're in the explore knowledge screen
+          SetExploreKnowledge(true);
+
+          // Close the settings dropdown
+          setAiSettingsOpen(false);
+
+          console.log("Successfully loaded chat:", {
+            chatId: selectedChatId,
+            messageCount: userMessages.length,
+            chatMode: chatData.responses[0].chat_mode,
+            feedback: feedback,
+            counters: counters,
+            imagesFound: images.filter((img) => img !== null).length,
+            userMessages: userMessages,
+            aiResponses: aiResponses.map((msg) => msg.substring(0, 50) + "..."),
+            optionsFound: chatData.responses.filter((r, i) => {
+              const opts = parseOptionsFromMessage(r.bot_response);
+              return opts.length > 0;
+            }).length,
+          });
+
+          // Scroll to bottom after a short delay to ensure DOM is updated
+          setTimeout(() => {
+            requestAnimationFrame(() => {
+              setTimeout(() => scrollToBottom(), 100);
+            });
+          }, 300);
+        } else {
+          console.warn("No responses found in chat data");
+        }
+      } else {
+        console.warn("No chat data found or invalid response format");
+      }
+    } catch (error) {
+      console.error("Failed to load specific chat:", error);
+    } finally {
+      setIsLoader(false);
+    }
+  };
 
   const handleImageChange = async (e) => {
     const file = e.target.files[0];
@@ -681,8 +609,23 @@ const ChatBotScreen = ({
             console.log("Image loaded:", reader.result);
             setSelectedImage(reader.result);
 
+            
+    // Add page_type parameter
+    let pageType = 'explore_knowledge'; // default
+    if (review_my_attempt) {
+      pageType = 'review_attempt';
+    } else if (isReviewButtonAttemptText == true){
+      pageType = 'similar_question';
+    } else if (currentChatMode === 'solve_doubt' || isFromSolveDoubts) {
+      pageType = 'solve_doubts';
+    } else if (currentChatMode === 'guided') {
+      pageType = 'explore_knowledge';
+    } else if (currentChatMode === 'direct') {
+      pageType = 'explore_knowledge';
+    }
+
             // Call the API to get image URI
-            const response = await getImageUri(reader.result);
+            const response = await getImageUri(reader.result,pageType);
             console.log("Image URI response:", response);
 
             // Store the image URL from the response
@@ -718,7 +661,22 @@ const ChatBotScreen = ({
 
   const fetchStudentCounter = async () => {
     try {
-      const counterData = await getStudentCounter();
+
+      // Add page_type parameter
+    let pageType = 'explore_knowledge'; // default
+    if (review_my_attempt) {
+      pageType = 'review_attempt';
+    } else if (isReviewButtonAttemptText == true){
+      pageType = 'similar_question';
+    } else if (currentChatMode === 'solve_doubt' || isFromSolveDoubts) {
+      pageType = 'solve_doubts';
+    } else if (currentChatMode === 'guided') {
+      pageType = 'explore_knowledge';
+    } else if (currentChatMode === 'direct') {
+      pageType = 'explore_knowledge';
+    }
+
+      const counterData = await getStudentCounter(pageType);
       console.log("Student counter data:", counterData);
       if (
         counterData?.status?.toLowerCase() === "success" &&
@@ -744,7 +702,22 @@ const ChatBotScreen = ({
 
   const handleRenameChat = async (chatId, newName) => {
     try {
-      const response = await renameChatById(chatId, newName);
+
+      // Add page_type parameter
+    let pageType = 'explore_knowledge'; // default
+    if (review_my_attempt) {
+      pageType = 'review_attempt';
+    } else if (isReviewButtonAttemptText == true){
+      pageType = 'similar_question';
+    } else if (isFromSolveDoubts) {
+      pageType = 'solve_doubts';
+    } else if (currentChatMode === 'guided') {
+      pageType = 'explore_knowledge';
+    } else if (currentChatMode === 'direct') {
+      pageType = 'explore_knowledge';
+    }
+
+      const response = await renameChatById(chatId, newName,pageType);
       console.log("Chat renamed successfully:", response);
 
       // Update the chat history list with the new name
@@ -765,7 +738,22 @@ const ChatBotScreen = ({
   // In your delete handler
   const handleDeleteConfirm = async () => {
     try {
-      const response = await deleteChatById(chatIdToDelete);
+
+      // Add page_type parameter
+    let pageType = 'explore_knowledge'; // default
+    if (review_my_attempt) {
+      pageType = 'review_attempt';
+    } else if (isReviewButtonAttemptText == true){
+      pageType = 'similar_question';
+    } else if (isFromSolveDoubts) {
+      pageType = 'solve_doubts';
+    } else if (currentChatMode === 'guided') {
+      pageType = 'explore_knowledge';
+    } else if (currentChatMode === 'direct') {
+      pageType = 'explore_knowledge';
+    }
+
+      const response = await deleteChatById(chatIdToDelete,pageType);
       console.log("Chat deleted successfully:", response);
 
       // Check if the deleted chat is the currently open chat
@@ -910,11 +898,26 @@ const ChatBotScreen = ({
         // For now, let's still try to submit with null counter
       }
 
+      // Add page_type parameter
+    let pageType = 'explore_knowledge'; // default
+    if (review_my_attempt) {
+      pageType = 'review_attempt';
+    } else if (isReviewButtonAttemptText == true){
+      pageType = 'similar_question';
+    } else if (currentChatMode === 'solve_doubt' || isFromSolveDoubts) {
+      pageType = 'solve_doubts';
+    } else if (currentChatMode === 'guided') {
+      pageType = 'explore_knowledge';
+    } else if (currentChatMode === 'direct') {
+      pageType = 'explore_knowledge';
+    }
+
       const result = await submitChatFeedback(
         liked,
         feedback,
         counterNum,
-        chatId
+        chatId,
+        pageType
       );
       console.log("Feedback submitted successfully:", result);
       return result;
@@ -984,23 +987,24 @@ const ChatBotScreen = ({
     }
   }, [aiStreamContent]);
 
-
   // Add this function to clean options from the response text
-const cleanResponseText = (text) => {
-  // Remove the options section from the response
-  // This regex matches patterns like "- **A.** option text" through the end
-  const cleanedText = text.replace(
-    /(?:\n)?(?:- \*\*[A-Z]\.\*\* .+?(?=\n- \*\*[A-Z]\.\*\*|\n---|$))+/gs, 
-    ''
-  );
-  
-  // Also remove common option section headers
-  return cleanedText
-    .replace(/(?:\n)?(?:Choose the correct option:|Select the right answer:|Options:|Choose one:)(?:\n)?/gi, '')
-    .replace(/(?:\n)?(?:---+)(?:\n)?/g, '') // Remove separator lines
-    .trim(); // Remove extra whitespace
-};
+  const cleanResponseText = (text) => {
+    // Remove the options section from the response
+    // This regex matches patterns like "- **A.** option text" through the end
+    const cleanedText = text.replace(
+      /(?:\n)?(?:- \*\*[A-Z]\.\*\* .+?(?=\n- \*\*[A-Z]\.\*\*|\n---|$))+/gs,
+      ""
+    );
 
+    // Also remove common option section headers
+    return cleanedText
+      .replace(
+        /(?:\n)?(?:Choose the correct option:|Select the right answer:|Options:|Choose one:)(?:\n)?/gi,
+        ""
+      )
+      .replace(/(?:\n)?(?:---+)(?:\n)?/g, "") // Remove separator lines
+      .trim(); // Remove extra whitespace
+  };
 
   // Add function to parse options from AI response
   const parseOptionsFromMessage = (message) => {
@@ -1236,119 +1240,135 @@ const cleanResponseText = (text) => {
   //   es.onopen = () => {};
   // };
 
-
-
   const fetchAiStreamForEdit = (
-  question,
-  incomingChatId = null,
-  chatMode = "direct",
-  edited = true,
-  counterNum = null,
-  messageIndex = null
-) => {
-  setAiStreaming(true);
-  setAiStreamContent("");
-
-  if (eventSourceRef.current) {
-    eventSourceRef.current.close();
-  }
-
-  let url = `${OnboardingApiUrl}allyapi/get_stream_data?question=${encodeURIComponent(
-    question
-  )}&chat_mode=${chatMode}&edited=${edited}`;
-
-  if (incomingChatId) {
-    url += `&chat_id=${encodeURIComponent(incomingChatId)}`;
-  }
-
-  if (counterNum !== null && counterNum !== undefined) {
-    url += `&counter_num=${counterNum}`;
-  } else {
-    console.warn(
-      "Editing message with null counter, skipping counter_num parameter"
-    );
-  }
-
-  // Add question_id parameter when isReviewButtonAttemptText is true
-  if (review_my_attempt && isReviewButtonAttemptText && currentQuestionId) {
-    url += `&question_id=${encodeURIComponent(currentQuestionId)}`;
-    console.log("Added question_id to edit API call:", currentQuestionId);
-  }
-
-  console.log("Final Edit API URL:", url);
-
-  const es = new window.EventSource(url);
-  eventSourceRef.current = es;
-
-  es.addEventListener("done", (event) => {
-    try {
-      const dataObj = JSON.parse(event.data);
-      if (dataObj.chat_id) {
-        setChatId(dataObj.chat_id);
-      }
-      if (dataObj.event_status == "inTransit" && dataObj.message) {
-        setAiStreamContent((prev) => prev + dataObj.message);
-      }
-      if (dataObj.event_status == "StreamCompleted") {
-        const oldCounter = dataObj.msg_counter;
-        const newCounter = dataObj.new_counter;
-
-        setStudentCounter((prev) => ({
-          ...prev,
-          currentUsage: newCounter,
-        }));
-
-        setMessageCounters((prev) => {
-          const updated = [...prev];
-          updated[messageIndex] = oldCounter ?? null;
-          return updated;
-        });
-        es.close();
-        setAiStreaming(false);
-
-        setAiStreamContent((latestContent) => {
-          // Parse options and clean content for edited messages too
-          const options = parseOptionsFromMessage(latestContent);
-          const cleanedContent = cleanResponseText(latestContent);
-          
-          setAiMessages((prev) => {
-            const updated = [...prev];
-            updated[messageIndex] = cleanedContent; // Use cleaned content
-            return updated;
-          });
-
-          // Update options if any
-          if (options.length > 0) {
-            setMessageOptions((prev) => {
-              const updated = [...prev];
-              updated[messageIndex] = options;
-              return updated;
-            });
-          }
-
-          return "";
-        });
-      }
-    } catch (err) {
-      setAiStreamContent((prev) => prev + event.data);
-    }
-  });
-
-  es.onerror = (error) => {
-    console.error("Edit SSE Error:", error);
-    es.close();
-    setAiStreaming(false);
+    question,
+    incomingChatId = null,
+    chatMode = "direct",
+    edited = true,
+    counterNum = null,
+    messageIndex = null
+  ) => {
+    setAiStreaming(true);
     setAiStreamContent("");
 
-    setMessageCounters((prev) => {
-      const updated = [...prev];
-      updated[messageIndex] = null;
-      return updated;
-    });
-  };
+    if (eventSourceRef.current) {
+      eventSourceRef.current.close();
+    }
 
-  es.onopen = () => {};
-};
+    let url = `${OnboardingApiUrl}allyapi/get_stream_data?question=${encodeURIComponent(
+      question
+    )}&chat_mode=${chatMode}&edited=${edited}`;
+
+
+    let pageType = 'explore_knowledge'; // default
+  
+  if (review_my_attempt) {
+    pageType = 'review_attempt';
+  } else if (isReviewButtonAttemptText == true){
+    pageType = 'similar_question';
+  }else if (chatMode === 'solve_doubt' || isFromSolveDoubts) {
+    pageType = 'solve_doubts';
+  } else if (chatMode === 'guided') {
+    pageType = 'explore_knowledge';
+  } else if (chatMode === 'direct') {
+    pageType = 'explore_knowledge';
+  }
+  
+  url += `&page_type=${pageType}`;
+
+    if (incomingChatId) {
+      url += `&chat_id=${encodeURIComponent(incomingChatId)}`;
+    }
+
+    if (counterNum !== null && counterNum !== undefined) {
+      url += `&counter_num=${counterNum}`;
+    } else {
+      console.warn(
+        "Editing message with null counter, skipping counter_num parameter"
+      );
+    }
+
+    // Add question_id parameter when isReviewButtonAttemptText is true
+    if (review_my_attempt && isReviewButtonAttemptText && currentQuestionId) {
+      url += `&review_question_id
+=${encodeURIComponent(currentQuestionId)}`;
+      console.log("Added question_id to edit API call:", currentQuestionId);
+    }
+
+    console.log("Final Edit API URL:", url);
+
+    const es = new window.EventSource(url);
+    eventSourceRef.current = es;
+
+    es.addEventListener("done", (event) => {
+      try {
+        const dataObj = JSON.parse(event.data);
+        if (dataObj.chat_id) {
+          setChatId(dataObj.chat_id);
+        }
+        if (dataObj.event_status == "inTransit" && dataObj.message) {
+          setAiStreamContent((prev) => prev + dataObj.message);
+        }
+        if (dataObj.event_status == "StreamCompleted") {
+          const oldCounter = dataObj.msg_counter;
+          const newCounter = dataObj.new_counter;
+
+          setStudentCounter((prev) => ({
+            ...prev,
+            currentUsage: newCounter,
+          }));
+
+          setMessageCounters((prev) => {
+            const updated = [...prev];
+            updated[messageIndex] = oldCounter ?? null;
+            return updated;
+          });
+          es.close();
+          setAiStreaming(false);
+
+          setAiStreamContent((latestContent) => {
+            // Parse options and clean content for edited messages too
+            const options = parseOptionsFromMessage(latestContent);
+            const cleanedContent = cleanResponseText(latestContent);
+
+            setAiMessages((prev) => {
+              const updated = [...prev];
+              updated[messageIndex] = cleanedContent; // Use cleaned content
+              return updated;
+            });
+
+            // Update options if any
+            if (options.length > 0) {
+              setMessageOptions((prev) => {
+                const updated = [...prev];
+                updated[messageIndex] = options;
+                return updated;
+              });
+            }
+
+            return "";
+          });
+        }
+      } catch (err) {
+        setAiStreamContent((prev) => prev + event.data);
+      }
+    });
+
+    es.onerror = (error) => {
+      console.error("Edit SSE Error:", error);
+      es.close();
+      setAiStreaming(false);
+      setAiStreamContent("");
+
+      setMessageCounters((prev) => {
+        const updated = [...prev];
+        updated[messageIndex] = null;
+        return updated;
+      });
+    };
+
+    es.onopen = () => {};
+  };
 
   console.log("AI aiMessagesaiMessages:", aiMessages);
 
@@ -1373,63 +1393,91 @@ const cleanResponseText = (text) => {
 
   const handleNewChat = () => {
     // Clear all chat-related states to start fresh
+    console.log("Clearing all ChatBot states");
+
+    // Clear all chat-related states
     setChatMessage([]);
     setAiMessages([]);
     setAiStreamContent("");
     setAiStreaming(false);
     setChatMessageInput("");
-    setMessageCounters([]);
-    setMessageImages([]);
-    setMessageFeedback({});
-    setMessageOptions([]);
-
-    // Clear image states
-    setSelectedImage(null);
-    setImageUrl("");
-    setImageError("");
-
-    // Clear feedback states
-    setShowFeedbackScreen(false);
-    setFeedbackMessageIndex(null);
+    setShowAttachmentMenu(false);
+    setShowFeedbackModal(false);
     setSelectedFeedbackOptions([]);
     setAdditionalFeedback("");
+    setMessageImages([]);
+    setMessageFeedback({});
+    setMessageCounters([]);
+    SetExploreKnowledge(false);
+    setChatId(null);
+    clearImageAfterSending();
+    setMessageOptions([]);
+
+    // Clear image-related states
+    setImageError("");
+    setSelectedImage(null);
+    setImageUrl("");
+    setIsImageLoading(false);
+
+    // Clear feedback-related states
+    setShowFeedbackScreen(false);
+    setFeedbackMessageIndex(null);
+    setIsSubmittingFeedback(false);
 
     // Clear editing states
     setEditingMessageIndex(null);
     setEditedMessageText("");
 
-    // Reset chat ID to null for a completely new conversation
-    setChatId(null);
-
-    // Reset to direct chat mode (default)
-    setCurrentChatMode("direct");
-
-    // Reset to show the first screen (this is the key change)
-    SetExploreKnowledge(false);
-
-    // Close the settings dropdown
+    // Clear UI states
     setAiSettingsOpen(false);
+    setChatInputError("");
+    setIsLoader(false);
 
-    // Clear file input
+    // Clear chat history and sharing states
+    setChatHistory([]);
+    setIsLoadingChatHistory(false);
+    setShowDeletePopup(false);
+    setShowSharePopup(false);
+    setChatIdToDelete(null);
+    setShareInput("");
+
+    // Clear chat rename states
+    setIsEditingChatName(null);
+    setEditChatName("");
+
+    // Clear review-specific states
+    setReviewQuestionAsked(false);
+
+    // Clear loading message state
+    setLoadingMessageIndex(0);
+
+    // Clear file input if it exists
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
     }
 
-    // Clear attachment menu
-    setShowAttachmentMenu(false);
+    // Close any existing EventSource connections
+    if (eventSourceRef.current) {
+      eventSourceRef.current.close();
+      eventSourceRef.current = null;
+    }
+
+    // Reset refs
+    currentQuestionIdxRef.current = 0;
 
     console.log("New chat started - back to first screen");
   };
 
   const currentQuestionIdxRef = useRef(chatMessage.length);
+
   const fetchAiStream = (
-    question,
+    question = null,
     incomingChatId = null,
     chatMode = "direct"
   ) => {
     setAiStreaming(true);
     setAiStreamContent("");
-    currentQuestionIdxRef.current = chatMessage.length; // This should match after the state updates
+    currentQuestionIdxRef.current = chatMessage.length;
     console.log("Current question index:", currentQuestionIdxRef.current);
     console.log("Message counters length before:", messageCounters.length);
 
@@ -1437,9 +1485,58 @@ const cleanResponseText = (text) => {
       eventSourceRef.current.close();
     }
 
-    let url = `${OnboardingApiUrl}allyapi/get_stream_data?question=${encodeURIComponent(
-      question
-    )}&chat_mode=${chatMode}`;
+    let url = "";
+
+    // Use props directly instead of state to avoid timing issues
+    const isInitialReviewCall =
+      review_my_attempt &&
+      currentQuestionId &&
+      !question &&
+      chatMessage.length < 1;
+
+    console.log("Review check:", {
+      review_my_attempt,
+      currentQuestionId,
+      question,
+      chatMessageLength: chatMessage.length,
+      isInitialReviewCall,
+      reviewQuestionAsked,
+    });
+
+    // Check if coming from review mode
+    if (isInitialReviewCall) {
+      // Use question_id for review mode with direct chat mode
+      console.log("In review mode, using question_id:", currentQuestionId);
+      url = `${OnboardingApiUrl}allyapi/get_stream_data?review_question_id
+=${encodeURIComponent(
+        currentQuestionId
+      )}&chat_mode=guided`;
+      console.log("Review mode URL:", url);
+    } else {
+      console.log("In review mode, dddd using question_id:", currentQuestionId);
+      // Normal mode - use question text
+      url = `${OnboardingApiUrl}allyapi/get_stream_data?question=${encodeURIComponent(
+        question
+      )}&chat_mode=${chatMode}`;
+
+      // Add page_type based on the current mode/screen
+    let pageType = 'explore_knowledge'; // default
+    if (review_my_attempt) {
+    pageType = 'review_attempt';
+  } else if (isReviewButtonAttemptText == true){
+    pageType = 'similar_question';
+  } if (chatMode === 'solve_doubt' || isFromSolveDoubts) {
+      pageType = 'solve_doubts';
+    } else if (chatMode === 'guided') {
+      pageType = 'explore_knowledge';
+    } else if (chatMode === 'direct') {
+      pageType = 'explore_knowledge';
+    }
+    
+    url += `&page_type=${pageType}`;
+
+      console.log("Normal mode URL:", url);
+    }
 
     if (incomingChatId) {
       url += `&chat_id=${encodeURIComponent(incomingChatId)}`;
@@ -1449,6 +1546,16 @@ const cleanResponseText = (text) => {
     if (imageUrl) {
       url += `&image_url=${encodeURIComponent(imageUrl)}`;
     }
+
+    // Add additional review mode parameters
+    if (isInitialReviewCall) {
+      if (selectedOption !== null && selectedOption !== undefined) {
+        url += `&option_selected=${selectedOption}`;
+      }
+    }
+
+    console.log("Final API URL:", url);
+
     const es = new window.EventSource(url);
     eventSourceRef.current = es;
 
@@ -1468,6 +1575,7 @@ const cleanResponseText = (text) => {
           });
         }
         if (dataObj.event_status == "StreamCompleted") {
+          setReviewQuestionAsked(false); // Reset after completion
           const oldCounter = dataObj.msg_counter;
           const newCounter = dataObj.new_counter;
 
@@ -1478,7 +1586,6 @@ const cleanResponseText = (text) => {
 
           setMessageCounters((prev) => {
             const updated = [...prev];
-            // Use the ref value which should be correct
             const targetIndex = currentQuestionIdxRef.current;
             console.log(
               "Updating counter at index:",
@@ -1494,9 +1601,7 @@ const cleanResponseText = (text) => {
           setAiStreaming(false);
           setAiStreamContent((latestContent) => {
             const options = parseOptionsFromMessage(latestContent);
-
-            // Clean the response text to remove options
-          const cleanedContent = cleanResponseText(latestContent);
+            const cleanedContent = cleanResponseText(latestContent);
 
             setAiMessages((prev) => {
               const updated = [...prev];
@@ -1518,7 +1623,6 @@ const cleanResponseText = (text) => {
             return "";
           });
 
-          // Clear image after sending
           clearImageAfterSending();
         }
       } catch (err) {
@@ -1531,7 +1635,6 @@ const cleanResponseText = (text) => {
       es.close();
       setAiStreaming(false);
 
-      // Handle error case - update counter at correct index
       setMessageCounters((prev) => {
         const updated = [...prev];
         updated[currentQuestionIdxRef.current] = null;
@@ -1539,7 +1642,7 @@ const cleanResponseText = (text) => {
       });
       setAiMessages((prev) => {
         const updated = [...prev];
-        updated[currentQuestionIdxRef.current] = ""; // Empty response for error
+        updated[currentQuestionIdxRef.current] = "";
         return updated;
       });
       setAiStreamContent("");
@@ -1689,10 +1792,62 @@ const cleanResponseText = (text) => {
     },
   };
 
+  // function MarkdownWithMath({ content }) {
+  //   const containerRef = useRef(null);
+
+  //   useEffect(() => {
+  //     // Small delay to ensure DOM is ready before MathJax processes
+  //     const timer = setTimeout(() => {
+  //       if (containerRef.current && window.MathJax) {
+  //         try {
+  //           window.MathJax.typesetPromise([containerRef.current]).catch(
+  //             (err) => {
+  //               console.warn("MathJax typesetting failed:", err);
+  //             }
+  //           );
+  //         } catch (error) {
+  //           console.warn("MathJax error:", error);
+  //         }
+  //       }
+  //     }, 100);
+
+  //     return () => clearTimeout(timer);
+  //   }, [content]);
+
+  //   const html = marked.parse(content);
+
+  //   return (
+  //     <MathJaxContext config={mathJaxConfig}>
+  //       <div
+  //         ref={containerRef}
+  //         className="message-content"
+  //         dangerouslySetInnerHTML={{ __html: html }}
+  //       />
+  //     </MathJaxContext>
+  //   );
+  // }
+
   function MarkdownWithMath({ content }) {
     const containerRef = useRef(null);
 
     useEffect(() => {
+      // Apply custom styles to list elements
+      if (containerRef.current) {
+        // Style unordered lists
+        const ulElements = containerRef.current.querySelectorAll("ul");
+        ulElements.forEach((ul) => {
+          ul.style.marginLeft = "22px";
+          ul.style.paddingLeft = "0";
+        });
+
+        // Style ordered lists
+        const olElements = containerRef.current.querySelectorAll("ol");
+        olElements.forEach((ol) => {
+          ol.style.marginLeft = "22px";
+          ol.style.paddingLeft = "0";
+        });
+      }
+
       // Small delay to ensure DOM is ready before MathJax processes
       const timer = setTimeout(() => {
         if (containerRef.current && window.MathJax) {
@@ -1767,7 +1922,13 @@ const cleanResponseText = (text) => {
 
   return (
     <>
-      <div className="popup-overlay" onClick={onToggle}>
+      <div
+        className="popup-overlay"
+        onClick={() => {
+          onToggle();
+          handleNewChat();
+        }}
+      >
         <div
           className={`ai-chat-card ${className}`}
           style={style}
@@ -1785,200 +1946,204 @@ const cleanResponseText = (text) => {
               <span>{headerTitle}</span>
             </div>
             <div className="ai-header-btns">
-              <div className="ai-settings-container">
-                <button
-                  className="ai-settings"
-                  disabled={aiStreaming}
-                  onClick={() => {
-                    if (aiStreaming) return;
-                    toggleAiSettings();
-                    loadAllChats();
-                  }}
-                  aria-label="Open AI settings"
-                >
-                  <Image
-                    src={Sliders}
-                    alt="Settings Icon"
-                    width={20}
-                    height={20}
-                  />
-                </button>
+              {!review_my_attempt && (
+                <div className="ai-settings-container">
+                  <button
+                    className="ai-settings"
+                    disabled={aiStreaming}
+                    onClick={() => {
+                      if (aiStreaming) return;
+                      toggleAiSettings();
+                      loadAllChats();
+                    }}
+                    aria-label="Open AI settings"
+                  >
+                    <Image
+                      src={Sliders}
+                      alt="Settings Icon"
+                      width={20}
+                      height={20}
+                    />
+                  </button>
 
-                {aiSettingsOpen && (
-                  <div className="ai-settings-dropdown">
-                    <div>
-                      <button
-                        className="ai-newchat-option"
-                        disabled={aiStreaming}
-                        onClick={() => {
-                          if (aiStreaming) return;
-                          handleNewChat();
-                        }}
-                      >
-                        <Image
-                          src={Chatbotnewchat}
-                          alt="New Chat Icon"
-                          width={20}
-                          height={20}
-                        />
-                        New Chat
-                      </button>
-                    </div>
-                    <div className="ai-settings-section">
-                      <h3>Chats</h3>
-                      {chatHistory.length > 0 && (
-                        <div className="chat-history-list">
-                          {chatHistory.map((chat, index) => (
-                            <button
-                              key={chat.chat_id}
-                              className="ai-settings-option chat-history-item"
-                              disabled={aiStreaming}
-                            >
-                              {isEditingChatName === chat.chat_id ? (
-                                <div
-                                  className="chat-rename-container"
-                                  style={{
-                                    display: "flex",
-                                    alignItems: "center",
-                                    gap: "8px",
-                                    width: "100%",
-                                  }}
-                                >
-                                  <input
-                                    type="text"
-                                    value={editChatName}
-                                    onChange={(e) =>
-                                      setEditChatName(e.target.value)
-                                    }
-                                    className="chat-rename-input"
-                                    disabled={aiStreaming}
+                  {aiSettingsOpen && (
+                    <div className="ai-settings-dropdown">
+                      <div>
+                        <button
+                          className="ai-newchat-option"
+                          disabled={aiStreaming}
+                          onClick={() => {
+                            if (aiStreaming) return;
+                            handleNewChat();
+                          }}
+                        >
+                          <Image
+                            src={Chatbotnewchat}
+                            alt="New Chat Icon"
+                            width={20}
+                            height={20}
+                          />
+                          New Chat
+                        </button>
+                      </div>
+                      <div className="ai-settings-section">
+                        <h3>Chats</h3>
+                        {chatHistory.length > 0 && (
+                          <div className="chat-history-list">
+                            {chatHistory.map((chat, index) => (
+                              <button
+                                key={chat.chat_id}
+                                className="ai-settings-option chat-history-item"
+                                disabled={aiStreaming}
+                              >
+                                {isEditingChatName === chat.chat_id ? (
+                                  <div
+                                    className="chat-rename-container"
                                     style={{
-                                      flex: 1,
-                                      padding: "4px 8px",
-                                      border: "1px solid #ddd",
-                                      borderRadius: "4px",
-                                      fontSize: "12px",
-                                      outline: "none",
+                                      display: "flex",
+                                      alignItems: "center",
+                                      gap: "8px",
+                                      width: "100%",
                                     }}
-                                    autoFocus
-                                    onKeyDown={(e) => {
-                                      if (aiStreaming) return;
-                                      if (e.key === "Enter") {
-                                        handleSaveRename(chat.chat_id);
-                                      } else if (e.key === "Escape") {
-                                        handleCancelRename();
+                                  >
+                                    <input
+                                      type="text"
+                                      value={editChatName}
+                                      onChange={(e) =>
+                                        setEditChatName(e.target.value)
                                       }
-                                    }}
-                                  />
-                                  <button
-                                    onClick={() => {
-                                      if (aiStreaming) return;
-                                      handleSaveRename(chat.chat_id);
-                                    }}
-                                    disabled={aiStreaming}
-                                    style={{
-                                      padding: "4px",
-                                      background: "#4CAF50",
-                                      color: "white",
-                                      border: "none",
-                                      borderRadius: "3px",
-                                      fontSize: "10px",
-                                      cursor: "pointer",
-                                    }}
-                                  >
-                                    ✓
-                                  </button>
-                                  <button
-                                    onClick={() => {
-                                      if (aiStreaming) return;
-                                      handleCancelRename();
-                                    }}
-                                    disabled={aiStreaming}
-                                    style={{
-                                      padding: "4px",
-                                      background: "#f44336",
-                                      color: "white",
-                                      border: "none",
-                                      borderRadius: "3px",
-                                      fontSize: "10px",
-                                      cursor: "pointer",
-                                    }}
-                                  >
-                                    ✕
-                                  </button>
-                                </div>
-                              ) : (
-                                <>
-                                  <span
-                                    className="chat-name"
-                                    onClick={() => {
-                                      if (aiStreaming) return;
-                                      loadSpecificChat(chat.chat_id);
-                                    }}
-                                  >
-                                    {chat.chat_name || `Chat ${index + 1}`}
-                                  </span>
-
-                                  <div className="ai-chatedit">
+                                      className="chat-rename-input"
+                                      disabled={aiStreaming}
+                                      style={{
+                                        flex: 1,
+                                        padding: "4px 8px",
+                                        border: "1px solid #ddd",
+                                        borderRadius: "4px",
+                                        fontSize: "12px",
+                                        outline: "none",
+                                      }}
+                                      autoFocus
+                                      onKeyDown={(e) => {
+                                        if (aiStreaming) return;
+                                        if (e.key === "Enter") {
+                                          handleSaveRename(chat.chat_id);
+                                        } else if (e.key === "Escape") {
+                                          handleCancelRename();
+                                        }
+                                      }}
+                                    />
                                     <button
                                       onClick={() => {
                                         if (aiStreaming) return;
-                                        handleEditChatClick(chat);
+                                        handleSaveRename(chat.chat_id);
                                       }}
                                       disabled={aiStreaming}
+                                      style={{
+                                        padding: "4px",
+                                        background: "#4CAF50",
+                                        color: "white",
+                                        border: "none",
+                                        borderRadius: "3px",
+                                        fontSize: "10px",
+                                        cursor: "pointer",
+                                      }}
                                     >
-                                      <Image
-                                        src={Chatbotchatedit}
-                                        alt="Chatbot Edit"
-                                        width={15}
-                                        height={15}
-                                      />
+                                      ✓
                                     </button>
-
                                     <button
                                       onClick={() => {
                                         if (aiStreaming) return;
-                                        handleShareClick(chat.chat_id);
+                                        handleCancelRename();
                                       }}
                                       disabled={aiStreaming}
-                                    >
-                                      <Image
-                                        src={Chatbotshare}
-                                        alt="Chatbot Share"
-                                        width={15}
-                                        height={15}
-                                      />
-                                    </button>
-
-                                    <button
-                                      onClick={() => {
-                                        if (aiStreaming) return;
-                                        handleDeleteClick(chat.chat_id);
+                                      style={{
+                                        padding: "4px",
+                                        background: "#f44336",
+                                        color: "white",
+                                        border: "none",
+                                        borderRadius: "3px",
+                                        fontSize: "10px",
+                                        cursor: "pointer",
                                       }}
-                                      disabled={aiStreaming}
                                     >
-                                      <Image
-                                        src={Chatbotdelete}
-                                        alt="Chatbot Delete"
-                                        width={15}
-                                        height={15}
-                                      />
+                                      ✕
                                     </button>
                                   </div>
-                                </>
-                              )}
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                )}
-              </div>
+                                ) : (
+                                  <>
+                                    <span
+                                      className="chat-name"
+                                      onClick={() => {
+                                        if (aiStreaming) return;
+                                        loadSpecificChat(chat.chat_id);
+                                      }}
+                                    >
+                                      {chat.chat_name || `Chat ${index + 1}`}
+                                    </span>
 
+                                    <div className="ai-chatedit">
+                                      <button
+                                        onClick={() => {
+                                          if (aiStreaming) return;
+                                          handleEditChatClick(chat);
+                                        }}
+                                        disabled={aiStreaming}
+                                      >
+                                        <Image
+                                          src={Chatbotchatedit}
+                                          alt="Chatbot Edit"
+                                          width={15}
+                                          height={15}
+                                        />
+                                      </button>
+
+                                      <button
+                                        onClick={() => {
+                                          if (aiStreaming) return;
+                                          handleShareClick(chat.chat_id);
+                                        }}
+                                        disabled={aiStreaming}
+                                      >
+                                        <Image
+                                          src={Chatbotshare}
+                                          alt="Chatbot Share"
+                                          width={15}
+                                          height={15}
+                                        />
+                                      </button>
+
+                                      <button
+                                        onClick={() => {
+                                          if (aiStreaming) return;
+                                          handleDeleteClick(chat.chat_id);
+                                        }}
+                                        disabled={aiStreaming}
+                                      >
+                                        <Image
+                                          src={Chatbotdelete}
+                                          alt="Chatbot Delete"
+                                          width={15}
+                                          height={15}
+                                        />
+                                      </button>
+                                    </div>
+                                  </>
+                                )}
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
               <button
                 className="ai-close"
-                onClick={onToggle}
+                onClick={() => {
+                  onToggle();
+                  handleNewChat();
+                }}
                 aria-label="Close AI panel"
               >
                 <RxCross2 />
@@ -2012,7 +2177,7 @@ const cleanResponseText = (text) => {
           {/* Body Section */}
           <div className="ai-panel-body">
             {/* First Screen - Welcome */}
-            {!ExploreKnowledge && !showFeedbackScreen &&  !review_my_attempt && (
+            {!ExploreKnowledge && !showFeedbackScreen && !review_my_attempt && (
               <div className="chatbot-first-screen">
                 <div className="ai-greeting">
                   <h2>{greetingTitle}</h2>
@@ -2108,38 +2273,258 @@ const cleanResponseText = (text) => {
             {(ExploreKnowledge || review_my_attempt) && !showFeedbackScreen && (
               <div className="chatbot-second-screen">
                 <div className="chatbot-chat-messages" ref={chatMessagesRef}>
-                  {/* Curiosity Questions */}
-                  {chatMessage.length === 0 && currentChatMode === "direct" && (
-                    <>
-                      <h3 className="chatbot-curiosity-title">
-                        Curiosity Sparks here!
-                      </h3>
-                      <Image
-                        src={Chatbotcuriosity}
-                        alt="Curiosity"
-                        className="chatbot-curiosity-image"
-                        width={300}
-                        height={250}
-                      />
-                      <div className="chatbot-curiosity-buttons">
-                        {curiosityQuestions.map((question, index) => (
-                          <button
-                            key={index}
-                            className="chatbot-curiosity-button"
-                            disabled={aiStreaming}
-                            onClick={() => handleCuriosityClick(question)}
-                          >
-                            {question}
-                          </button>
-                        ))}
+                  {review_my_attempt &&
+                    currentQuestionText &&
+                    Array.isArray(currentQuestionText) && (
+                      <div
+                        className="current-question-context"
+                        style={{
+                          marginBottom: "20px",
+                          padding: "15px",
+                          backgroundColor: "#f8f9fa",
+                          borderRadius: "8px",
+                          border: "1px solid #e9ecef",
+                          pointerEvents: "none",
+                          userSelect: "none",
+                          opacity: "0.8",
+                        }}
+                      >
+                        <h4
+                          style={{
+                            color: "#FF8A00",
+                            marginBottom: "12px",
+                            fontSize: "16px",
+                            fontWeight: "600",
+                          }}
+                        >
+                          Current Question:
+                        </h4>
+
+                        {/* Question Content */}
+                        <div className="question-display">
+                          {currentQuestionText.map((item, index) => (
+                            <div key={index} style={{ marginBottom: "10px" }}>
+                              {item.type === "text" ? (
+                                isLatex ? (
+                                  <div
+                                    style={{
+                                      maxWidth: "100%",
+                                      overflow: "hidden",
+                                      whiteSpace: "normal",
+                                      wordBreak: "break-word",
+                                      display: "block",
+                                      lineHeight: "1.5",
+                                      padding: "5px",
+                                      textAlign: "left",
+                                    }}
+                                  >
+                                    <MathJax
+                                      dangerouslySetInnerHTML={{
+                                        __html: item.content,
+                                      }}
+                                    />
+                                  </div>
+                                ) : (
+                                  <MarkdownWithMath content={item.content} />
+                                )
+                              ) : item.type === "image" &&
+                                item.content !== null ? (
+                                <div style={{ margin: "10px 0" }}>
+                                  <Image
+                                    src={item.content}
+                                    alt="Question Image"
+                                    width={300}
+                                    height={200}
+                                    style={{
+                                      maxWidth: "100%",
+                                      height: "auto",
+                                      borderRadius: "8px",
+                                      border: "1px solid #ddd",
+                                    }}
+                                    unoptimized
+                                  />
+                                </div>
+                              ) : null}
+                            </div>
+                          ))}
+                        </div>
+
+                        {/* Options Display */}
+                        {currentQuestionOptions &&
+                          Object.values(currentQuestionOptions).length > 0 && (
+                            <div
+                              className="options-display"
+                              style={{ marginTop: "15px" }}
+                            >
+                              <h5
+                                style={{
+                                  color: "#666",
+                                  marginBottom: "10px",
+                                  fontSize: "14px",
+                                  fontWeight: "600",
+                                }}
+                              >
+                                Options:
+                              </h5>
+                              {Object.values(currentQuestionOptions).map(
+                                (option, index) => {
+                                  const isCorrectAnswer =
+                                    index === correctAnswer;
+                                  const isUserSelected =
+                                    selectedOption === index;
+
+                                  let optionStyle = {
+                                    display: "flex",
+                                    alignItems: "center",
+                                    padding: "8px 12px",
+                                    marginBottom: "6px",
+                                    borderRadius: "6px",
+                                    border: "1px solid #ddd",
+                                    backgroundColor: "#fff",
+                                  };
+
+                                  // Style for correct answer
+                                  if (isCorrectAnswer) {
+                                    optionStyle.backgroundColor = "#d4edda";
+                                    optionStyle.borderColor = "#c3e6cb";
+                                    optionStyle.color = "#155724";
+                                  }
+
+                                  // Style for user's wrong selection
+                                  if (
+                                    isUserSelected &&
+                                    userAnswer === "wrong"
+                                  ) {
+                                    optionStyle.backgroundColor = "#f8d7da";
+                                    optionStyle.borderColor = "#f5c6cb";
+                                    optionStyle.color = "#721c24";
+                                  }
+
+                                  // Style for user's correct selection
+                                  if (
+                                    isUserSelected &&
+                                    userAnswer === "correct"
+                                  ) {
+                                    optionStyle.backgroundColor = "#d4edda";
+                                    optionStyle.borderColor = "#c3e6cb";
+                                    optionStyle.color = "#155724";
+                                  }
+
+                                  return (
+                                    <div key={index} style={optionStyle}>
+                                      <span
+                                        style={{
+                                          display: "inline-block",
+                                          width: "24px",
+                                          height: "24px",
+                                          borderRadius: "50%",
+                                          backgroundColor: isCorrectAnswer
+                                            ? "#28a745"
+                                            : isUserSelected &&
+                                              userAnswer === "wrong"
+                                            ? "#dc3545"
+                                            : "#6c757d",
+                                          color: "white",
+                                          textAlign: "center",
+                                          lineHeight: "24px",
+                                          fontSize: "12px",
+                                          fontWeight: "bold",
+                                          marginRight: "10px",
+                                          flexShrink: 0,
+                                        }}
+                                      >
+                                        {String.fromCharCode(65 + index)}
+                                      </span>
+                                      <div style={{ flex: 1 }}>
+                                        {Array.isArray(option) &&
+                                          option.map(
+                                            (optionChild, optIndex) => (
+                                              <div key={optIndex}>
+                                                {optionChild.type === "text" ? (
+                                                  isLatex ? (
+                                                    <MathJax
+                                                      dangerouslySetInnerHTML={{
+                                                        __html:
+                                                          optionChild.content,
+                                                      }}
+                                                    />
+                                                  ) : (
+                                                    <span
+                                                      dangerouslySetInnerHTML={{
+                                                        __html:
+                                                          DOMPurify.sanitize(
+                                                            optionChild.content
+                                                          ),
+                                                      }}
+                                                    />
+                                                  )
+                                                ) : optionChild.type ===
+                                                    "image" &&
+                                                  optionChild.content ? (
+                                                  <Image
+                                                    src={optionChild.content}
+                                                    alt="Option Image"
+                                                    width={150}
+                                                    height={100}
+                                                    style={{
+                                                      maxWidth: "100%",
+                                                      height: "auto",
+                                                      borderRadius: "4px",
+                                                      marginTop: "5px",
+                                                    }}
+                                                    unoptimized
+                                                  />
+                                                ) : null}
+                                              </div>
+                                            )
+                                          )}
+                                      </div>
+                                    </div>
+                                  );
+                                }
+                              )}
+                            </div>
+                          )}
+
+                        <hr
+                          style={{ margin: "15px 0", borderColor: "#dee2e6" }}
+                        />
                       </div>
-                    </>
-                  )}
+                    )}
+
+                  {/* Curiosity Questions */}
+                  {chatMessage.length === 0 &&
+                    currentChatMode === "direct" &&
+                    !review_my_attempt && (
+                      <>
+                        <h3 className="chatbot-curiosity-title">
+                          Curiosity Sparks here!
+                        </h3>
+                        <Image
+                          src={Chatbotcuriosity}
+                          alt="Curiosity"
+                          className="chatbot-curiosity-image"
+                          width={300}
+                          height={250}
+                        />
+                        <div className="chatbot-curiosity-buttons">
+                          {curiosityQuestions.map((question, index) => (
+                            <button
+                              key={index}
+                              className="chatbot-curiosity-button"
+                              disabled={aiStreaming}
+                              onClick={() => handleCuriosityClick(question)}
+                            >
+                              {question}
+                            </button>
+                          ))}
+                        </div>
+                      </>
+                    )}
 
                   {/* Chat Messages */}
                   {chatMessage.map((msg, idx) => (
                     <React.Fragment key={idx}>
-                      {/* User Message */}
                       <div className="chatbot-message user-message">
                         <div className="message-content">
                           {messageImages[idx] && (
@@ -2158,7 +2543,10 @@ const cleanResponseText = (text) => {
                               />
                             </div>
                           )}
-                          {editingMessageIndex === idx ? (
+
+                          {/* Check if it's editing mode AND not the first message in review mode */}
+                          {editingMessageIndex === idx &&
+                          !(review_my_attempt && idx === 0) ? (
                             <div className="edit-message-container">
                               <input
                                 type="text"
@@ -2207,6 +2595,7 @@ const cleanResponseText = (text) => {
                             <MarkdownWithMath content={msg} />
                           )}
                         </div>
+
                         <div className="message-actions">
                           <button
                             className="message-action-btn"
@@ -2231,24 +2620,26 @@ const cleanResponseText = (text) => {
                             />
                           </button>
 
-                          {!messageImages[idx] && (
-                            <button
-                              className="message-action-btn"
-                              disabled={aiStreaming}
-                              onClick={() => {
-                                if (aiStreaming) return;
-                                setEditingMessageIndex(idx);
-                                setEditedMessageText(msg);
-                              }}
-                            >
-                              <Image
-                                src={ChatbotEdit}
-                                alt="Edit Message Icon"
-                                width={15}
-                                height={15}
-                              />
-                            </button>
-                          )}
+                          {/* Only show edit button if it's not an image message AND not the first message in review mode */}
+                          {!messageImages[idx] &&
+                            !(review_my_attempt && idx === 0) && (
+                              <button
+                                className="message-action-btn"
+                                disabled={aiStreaming}
+                                onClick={() => {
+                                  if (aiStreaming) return;
+                                  setEditingMessageIndex(idx);
+                                  setEditedMessageText(msg);
+                                }}
+                              >
+                                <Image
+                                  src={ChatbotEdit}
+                                  alt="Edit Message Icon"
+                                  width={15}
+                                  height={15}
+                                />
+                              </button>
+                            )}
                         </div>
                       </div>
 
@@ -2361,8 +2752,6 @@ const cleanResponseText = (text) => {
 
                                 <div className="chatbot-button-container">
                                   <div className="chatbot-button-row">
-
-
                                     <button
                                       className="chatbot-action-button"
                                       disabled={aiStreaming}
@@ -2418,7 +2807,6 @@ const cleanResponseText = (text) => {
                                         : "I don’t know"}
                                     </button>
 
-
                                     <button
                                       className="chatbot-action-button"
                                       disabled={aiStreaming}
@@ -2473,8 +2861,6 @@ const cleanResponseText = (text) => {
                                         ? "Give me the solution"
                                         : "Need Hint."}
                                     </button>
-
-                                    
                                   </div>
                                 </div>
                               </>

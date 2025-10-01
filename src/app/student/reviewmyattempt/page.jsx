@@ -55,6 +55,7 @@ const Quiz = () => {
   const [pageStatus, setPageStatus] = useState("");
 
   const [aiOpen, setAiOpen] = useState(false);
+  const[firstReviewCall,setFirstReviewCall] = useState(true);
   const [isAttempt, setIsAttempt] = useState(false);
   const chapterIdparam = searchParams.get("chapter_id");
   const courseIdparam = searchParams.get("course_id");
@@ -1026,6 +1027,14 @@ const Quiz = () => {
           review_my_attempt={true}
           isReviewButtonAttemptText={isAttempt}
           currentQuestionId={questions[currentQuestionIndex]?.question_id}
+          currentQuestionText={questions[currentQuestionIndex]?.question}
+          isLatex={questions[currentQuestionIndex]?.is_latex}
+          currentQuestionOptions={questions[currentQuestionIndex]?.options}
+  selectedOption={questions[currentQuestionIndex]?.option}
+  correctAnswer={questions[currentQuestionIndex]?.correct_answer}
+  userAnswer={questions[currentQuestionIndex]?.answer}
+  setFirstReviewCall={setFirstReviewCall}
+  firstReviewCall={firstReviewCall}
         />
 
         {isLoader || (loading && <Loader />)}
