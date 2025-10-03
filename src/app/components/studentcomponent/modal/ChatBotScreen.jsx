@@ -174,7 +174,7 @@ const [dynamicCuriosityQuestions, setDynamicCuriosityQuestions] = useState([]);
     if (review_my_attempt && !isReviewButtonAttemptText) {
       pageType = "review_attempt";
     } else if (isReviewButtonAttemptText == true) {
-      pageType = "review_attempt";
+      pageType = "similar_question";
     } else if (currentChatMode === "solve_doubt" || isFromSolveDoubts) {
       pageType = "solve_doubts";
     } else if (currentChatMode == "direct") {
