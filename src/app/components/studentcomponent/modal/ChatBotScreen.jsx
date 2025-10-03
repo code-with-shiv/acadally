@@ -185,8 +185,15 @@ const ChatBotScreen = ({
 
   useEffect(() => {
     if (isOpen) {
-      // Fetch student counter
       fetchStudentCounter();
+    }
+  }, [isOpen]);
+
+
+  useEffect(() => {
+    if (isOpen) {
+      // Fetch student counter
+      // fetchStudentCounter();
 
       // Clear all chat-related states when component opens
       setShowLimitReachedScreen(false);
@@ -259,54 +266,6 @@ const ChatBotScreen = ({
 
       // Reset refs
       currentQuestionIdxRef.current = 0;
-
-      // Handle review_my_attempt specific logic
-      // if (review_my_attempt) {
-      //   setReviewQuestionAsked(true);
-      //   console.log("Opening ChatBot in Review My Attempt mode");
-      //   console.log("isReviewButtonAttemptText:", isReviewButtonAttemptText);
-      //   console.log("currentQuestionId:", currentQuestionId);
-      //   console.log("currentQuestionText:", currentQuestionText);
-      //   console.log("isLatex:", isLatex);
-      //   console.log("reviewQuestionAsked:", reviewQuestionAsked);
-
-      //   // Skip first screen and go directly to chat interface
-      //   SetExploreKnowledge(true);
-
-      //   // Set chat mode to direct for review mode
-      //   setCurrentChatMode("guided");
-      //   setIsFromSolveDoubts(false);
-      //   console.log("Chat mode set to: guided");
-
-      //   // Check if isReviewButtonAttemptText is true to call the LWA clone API
-      //   if (isReviewButtonAttemptText && currentQuestionId) {
-      //     console.log("Calling LWA clone question API for question ID:", currentQuestionId);
-
-      //     // Call the LWA clone question API
-      //     fetchLwaCloneQuestion(currentQuestionId);
-      //   }
-
-      //   // Automatically trigger the first API call with question_id
-      //   if (!isReviewButtonAttemptText && currentQuestionId) {
-      //     // Add a default greeting message to show in UI
-      //     const defaultMessage = "Help me solve this question.";
-      //     setChatMessage([defaultMessage]);
-
-      //     setMessageCounters([null]);
-      //     setMessageImages([null]);
-
-      //     // Call fetchAiStream directly with the question_id
-      //     setTimeout(() => {
-      //       fetchAiStream(null, null, "guided");
-      //     }, 100); // Small delay to ensure state is set
-      //   }
-      // } else {
-      //   // Normal mode - start with first screen
-      //   setCurrentChatMode("direct");
-      //   setIsFromSolveDoubts(false);
-      //   console.log("Normal mode - starting with first screen");
-      // }
-
       // Handle review_my_attempt specific logic
       if (review_my_attempt) {
         setReviewQuestionAsked(true);
@@ -358,6 +317,10 @@ const ChatBotScreen = ({
     currentQuestionText,
     isLatex,
   ]);
+
+  
+  
+
 
   // useEffect(() => {
   //   if (isOpen) {
@@ -791,43 +754,56 @@ const ChatBotScreen = ({
     }
   };
 
-  useEffect(() => {
-    if (
-      isOpen &&
-      studentCounter.currentUsage === 0 &&
-      studentCounter.maxUsage === 0
-    ) {
-      fetchStudentCounter();
-    }
-  }, [isOpen]);
+  
 
   const fetchStudentCounter = async () => {
-    try {
-      const pageType = getPageType();
+  try {
+    const pageType = getPageType();
+    const counterData = await getStudentCounter(pageType);
+    console.log("Student counter data:", counterData);
+    
+    if (
+      counterData?.status?.toLowerCase() === "success" &&
+      counterData.data
+    ) {
+      const currentUsage = counterData.data.current_usage;
+      const maxUsage = counterData.data.max_usage;
+      
+      setStudentCounter({
+        currentUsage: currentUsage,
+        maxUsage: maxUsage,
+      });
 
-      const counterData = await getStudentCounter(pageType);
-      console.log("Student counter data:", counterData);
-      if (
-        counterData?.status?.toLowerCase() === "success" &&
-        counterData.data
-      ) {
-        setStudentCounter({
-          currentUsage: counterData.data.current_usage,
-          maxUsage: counterData.data.max_usage,
-        });
-
-        // Check if user has reached their daily limit
-        if (counterData.data.current_usage >= counterData.data.max_usage) {
-          console.log("Daily limit reached!");
-          setShowLimitReachedScreen(true);
-        }
+      // Check if user has reached their daily limit
+      if (currentUsage >= maxUsage) {
+        console.log("Daily limit reached!");
+        setShowLimitReachedScreen(true);
       }
-      // Handle the response data here
-      // check value  ......
-    } catch (error) {
-      console.error("Error fetching student counter:", error);
+
+      // Return the counter data for immediate checking
+      return {
+        currentUsage: currentUsage,
+        maxUsage: maxUsage,
+        limitReached: currentUsage >= maxUsage
+      };
     }
-  };
+    
+    // Return default values if API fails
+    return {
+      currentUsage: 0,
+      maxUsage: 0,
+      limitReached: false
+    };
+  } catch (error) {
+    console.error("Error fetching student counter:", error);
+    // Return default values on error
+    return {
+      currentUsage: 0,
+      maxUsage: 0,
+      limitReached: false
+    };
+  }
+};
 
   // Delete confirmation handlers
   const handleDeleteClick = (chatId) => {
@@ -1339,7 +1315,7 @@ const ChatBotScreen = ({
   //   es.onopen = () => {};
   // };
 
-  const fetchAiStreamForEdit = (
+  const fetchAiStreamForEdit = async(
     question,
     incomingChatId = null,
     chatMode = "direct",
@@ -1347,13 +1323,15 @@ const ChatBotScreen = ({
     counterNum = null,
     messageIndex = null
   ) => {
-    // Check if user has reached daily limit before making API call
-    if (studentCounter.currentUsage >= studentCounter.maxUsage) {
-      console.log("Cannot edit message - daily limit reached");
+     // Always fetch student counter first and get the response directly
+    const counterResponse = await fetchStudentCounter();
+    
+    // Check if user has reached daily limit using the direct response
+    if (counterResponse.limitReached) {
+      console.log("Cannot edit message - daily limit reached", counterResponse.currentUsage, counterResponse.maxUsage);
       setShowLimitReachedScreen(true);
       return;
     }
-
     setAiStreaming(true);
     setAiStreamContent("");
 
@@ -1387,6 +1365,13 @@ const ChatBotScreen = ({
 =${encodeURIComponent(currentQuestionId)}`;
       console.log("Added question_id to edit API call:", currentQuestionId);
     }
+
+
+     // Add auth token
+  const auth_token = localStorage.getItem("accessToken");
+  if (auth_token) {
+    url += `&auth_token=${encodeURIComponent(auth_token)}`;
+  }
 
     console.log("Final Edit API URL:", url);
 
@@ -1625,14 +1610,16 @@ const ChatBotScreen = ({
     fetchAiStreamWithLwaOption(optionIndex);
   };
 
-  const fetchAiStreamWithLwaOption = (selectedOptionIndex) => {
-    // Check if user has reached daily limit before making API call
-    if (studentCounter.currentUsage >= studentCounter.maxUsage) {
-      console.log("Cannot make LWA API call - daily limit reached");
+  const fetchAiStreamWithLwaOption = async(selectedOptionIndex) => {
+    // Always fetch student counter first and get the response directly
+    const counterResponse = await fetchStudentCounter();
+    
+    // Check if user has reached daily limit using the direct response
+    if (counterResponse.limitReached) {
+      console.log("Cannot make LWA API call - daily limit reached", counterResponse.currentUsage, counterResponse.maxUsage);
       setShowLimitReachedScreen(true);
       return;
     }
-
     setAiStreaming(true);
     setAiStreamContent("");
     currentQuestionIdxRef.current = chatMessage.length;
@@ -1656,6 +1643,14 @@ const ChatBotScreen = ({
     if (imageUrl) {
       url += `&image_url=${encodeURIComponent(imageUrl)}`;
     }
+
+
+    
+  // Add auth token
+  const auth_token = localStorage.getItem("accessToken");
+  if (auth_token) {
+    url += `&auth_token=${encodeURIComponent(auth_token)}`;
+  }
 
     console.log("LWA Option Selection API URL:", url);
 
@@ -1955,14 +1950,17 @@ const ChatBotScreen = ({
   //   es.onopen = () => {};
   // };
 
-  const fetchAiStream = (
+  const fetchAiStream = async(
     question = null,
     incomingChatId = null,
     chatMode = "direct"
   ) => {
-    // Check if user has reached daily limit before making API call
-    if (studentCounter.currentUsage >= studentCounter.maxUsage) {
-      console.log("Cannot make API call - daily limit reached");
+     // Always fetch student counter first and get the response directly
+    const counterResponse = await fetchStudentCounter();
+    
+    // Check if user has reached daily limit using the direct response
+    if (counterResponse.limitReached) {
+      console.log("Cannot make API call - daily limit reached", counterResponse.currentUsage, counterResponse.maxUsage);
       setShowLimitReachedScreen(true);
       return;
     }
@@ -2010,10 +2008,13 @@ const ChatBotScreen = ({
         question
       )}&chat_mode=${chatMode}`;
 
-      // Add page_type based on the current mode/screen
-      const pageType = getPageType();
 
-      url += `&page_type=${pageType}`;
+      
+
+
+     
+
+
 
       // For LWA mode follow-up questions, add review_question_id
       if (isInitialReviewCall && isReviewButtonAttemptText && currentQuestionId) {
@@ -2038,6 +2039,20 @@ const ChatBotScreen = ({
         url += `&option_selected=${selectedOption}`;
       }
     }
+
+     // Add page_type based on the current mode/screen
+      const pageType = getPageType();
+
+     url += `&page_type=${pageType}`;
+
+      // Add auth token
+  const auth_token = localStorage.getItem("accessToken");
+  if (auth_token) {
+    url += `&auth_token=${encodeURIComponent(auth_token)}`;
+  }
+
+     
+
 
     console.log("Final API URL:", url);
 
