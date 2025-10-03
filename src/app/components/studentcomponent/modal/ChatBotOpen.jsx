@@ -1,6 +1,9 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import Chatboticon from "../../../../../public/images/studentimg/chatbot_icon.svg";
+import Aireviewedit from "../../../../../public/images/studentimg/aireviewedit.svg";
+import Aireviewquestion from "../../../../../public/images/studentimg/aireviewquestion.svg";
+
 
 const ChatBotOpen = ({
   aiOpen = false,
@@ -49,85 +52,32 @@ const ChatBotOpen = ({
       {/* Action Buttons - Only show when showActionButtons=true AND showButtons=true */}
       {showActionButtons && showButtons && (
         <div
-          className="chatbot-action-buttons"
-          style={{
-            position: "fixed",
-            bottom: "120px",
-            right: "20px",
-            display: "flex",
-            flexDirection: "column",
-            gap: "10px",
-            zIndex: 1000,
-            animation: "slideUp 0.3s ease-out",
-          }}
+          className="review-chatbot-action-buttons"
         >
           <button
-            className="chatbot-action-btn attempt-btn"
+            className="review-chatbot-action-btn"
             onClick={handleAttemptSimilar}
             disabled={buttonsDisabled}
-            style={{
-              padding: '12px 16px',
-              backgroundColor: '#FF8A00',
-              color: 'white',
-              border: 'none',
-              borderRadius: '25px',
-              fontSize: '14px',
-              fontWeight: '500',
-              cursor: buttonsDisabled ? 'not-allowed' : 'pointer',
-              boxShadow: '0 4px 12px rgba(255, 138, 0, 0.3)',
-              transition: 'all 0.3s ease',
-              minWidth: '200px',
-              textAlign: 'center',
-              opacity: buttonsDisabled ? 0.6 : 1
-            }}
-            onMouseEnter={(e) => {
-              if (!buttonsDisabled) {
-                e.target.style.backgroundColor = '#E07A00';
-                e.target.style.transform = 'translateY(-2px)';
-              }
-            }}
-            onMouseLeave={(e) => {
-              if (!buttonsDisabled) {
-                e.target.style.backgroundColor = '#FF8A00';
-                e.target.style.transform = 'translateY(0px)';
-              }
-            }}
           >
+            <Image
+              src={Aireviewquestion}
+              alt={Aireviewquestion}
+              width={16}
+              height={16}
+            />
             {attemptButtonText}
           </button>
-
           <button
-            className="chatbot-action-btn learn-btn"
+            className="review-chatbot-action-btn"
             onClick={handleLearnWithAlly}
             disabled={buttonsDisabled}
-            style={{
-              padding: "12px 16px",
-              backgroundColor: "#4CAF50",
-              color: "white",
-              border: "none",
-              borderRadius: "25px",
-              fontSize: "14px",
-              fontWeight: "500",
-              cursor: buttonsDisabled ? "not-allowed" : "pointer",
-              boxShadow: "0 4px 12px rgba(76, 175, 80, 0.3)",
-              transition: "all 0.3s ease",
-              minWidth: "200px",
-              textAlign: "center",
-              opacity: buttonsDisabled ? 0.6 : 1,
-            }}
-            onMouseEnter={(e) => {
-              if (!buttonsDisabled) {
-                e.target.style.backgroundColor = "#45a049";
-                e.target.style.transform = "translateY(-2px)";
-              }
-            }}
-            onMouseLeave={(e) => {
-              if (!buttonsDisabled) {
-                e.target.style.backgroundColor = "#4CAF50";
-                e.target.style.transform = "translateY(0px)";
-              }
-            }}
           >
+            <Image
+              src={Aireviewedit}
+              alt={Aireviewedit}
+              width={16}
+              height={16}
+            />
             {learnButtonText}
           </button>
         </div>
@@ -136,7 +86,7 @@ const ChatBotOpen = ({
       {/* Main FAB Widget */}
       <div
         className={`ai-widget ${aiOpen ? "open" : ""} ${className}`}
-        style={style}
+        style={{bottom:'95px'}}
       >
         <button
           className="ai-fab"

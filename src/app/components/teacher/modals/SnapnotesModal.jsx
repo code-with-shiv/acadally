@@ -246,7 +246,7 @@ const SnapnotesModal = ({
                     {flashcards[currentCard + 1].title}
                   </h2>
                   <button
-                    className="close-btn"
+                    className="close-button"
                     style={{ position: "relative" }}
                   >
                     <RxCross2 />

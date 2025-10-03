@@ -6001,7 +6001,7 @@ mjx-mtd {
 
 .resources-library-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(32%, 1fr));
   gap: 15px;
 }
 
@@ -6334,7 +6334,7 @@ mjx-mtd {
 .enhanced-flashcard-title {
     font-size: 18px;
     font-weight: bold;
-    color: #ff8a00;
+    color: #6166AE;
     text-align: center;
     margin: 0 0 0 10px;
 }
@@ -6412,14 +6412,6 @@ mjx-mtd {
     height: 20px;
 }
 
-.enhanced-flashcard-bookmark-btn .bookmarked {
-    color: #ff8a00;
-}
-
-.enhanced-flashcard-bookmark-btn .not-bookmarked {
-    color: #9ca3af;
-}
-
 .enhanced-flashcard-points {
     margin-bottom: 32px;
 }
@@ -6466,8 +6458,8 @@ mjx-mtd {
     justify-content: center;
     gap: 5px;
     background: #FFF4E6;
-    border: 1px solid #FF8A00;
-    color: #FF8A00;
+    border: 1px solid #6166AE;
+    color: #6166AE;
     padding: 5px 10px;
     border-radius: 8px;
     font-size: 12px;
@@ -6508,8 +6500,8 @@ mjx-mtd {
     justify-content: center;
     transition: all 0.2s;
     background-color: #FFF4E6;
-    border: 2px solid #ff8a00;
-    color: #ff8a00;
+    border: 2px solid #6166AE;
+    color: #6166AE;
 }
 
 .enhanced-flashcard-nav-btn:disabled {
@@ -6525,7 +6517,7 @@ mjx-mtd {
 }
 
 .enhanced-flashcard-start-btn {
-    background-color: #ff8a00;
+    background-color: #6166AE;
     color: white;
     padding: 16px 48px;
     border-radius: 12px;
@@ -6565,7 +6557,7 @@ mjx-mtd {
 .enhanced-flashcard-preview-title {
     font-size: 20px;
     font-weight: bold;
-    color: #ff8a00;
+    color: #6166AE;
     margin-bottom: 20px;
     text-align: center;
 }
