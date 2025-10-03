@@ -108,3 +108,16 @@ export const getChatHistoryPdf = async (chatId,pageType = 'explore_knowledge') =
     throw error;
   }
 };
+
+
+export const getLwaCloneQuestion = async (reviewQuestionId, pageType = 'similar_question') => {
+  try {
+    const response = await axiosInstance.get(`/allyapi/get_lwa_clone_ques?review_question_id=${reviewQuestionId}&page_type=${pageType}`);
+
+    
+    return response.data;;
+  } catch (error) {
+    console.error('Error fetching LWA clone question:', error);
+    throw error;
+  }
+};

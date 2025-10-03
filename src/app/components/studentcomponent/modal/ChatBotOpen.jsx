@@ -61,7 +61,7 @@ const ChatBotOpen = ({
             animation: "slideUp 0.3s ease-out",
           }}
         >
-          {/* <button
+          <button
             className="chatbot-action-btn attempt-btn"
             onClick={handleAttemptSimilar}
             disabled={buttonsDisabled}
@@ -94,7 +94,7 @@ const ChatBotOpen = ({
             }}
           >
             {attemptButtonText}
-          </button> */}
+          </button>
 
           <button
             className="chatbot-action-btn learn-btn"
