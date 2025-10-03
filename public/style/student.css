@@ -8750,7 +8750,7 @@ mjx-msqrt * {
 
 .ai-chat-card {
     background: linear-gradient(180deg, #FF8A00 0%, #FFFFFF 100%);
-    width: 380px;
+    width: 600px;
     box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
     overflow: hidden;
     position: absolute;
@@ -9009,7 +9009,7 @@ mjx-msqrt * {
     overflow-y: auto;
     scrollbar-width: thin;
     padding: 15px 10px;
-    text-align: center;
+    text-align: left;
     margin: 10px;
     background: #fff;
     border-radius: 12px;

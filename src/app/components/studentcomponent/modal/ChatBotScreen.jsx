@@ -86,8 +86,7 @@ const ChatBotScreen = ({
     currentQuestionOptions,
     selectedOption,
     correctAnswer,
-    userAnswer,
-    isReviewButtonAttemptText,
+    userAnswer
   });
 
   const OnboardingApiUrl = process.env.NEXT_PUBLIC_LEAP_API_URL;
@@ -154,6 +153,7 @@ const ChatBotScreen = ({
 
   const chatMessagesRef = useRef(null);
   const [showLimitReachedScreen, setShowLimitReachedScreen] = useState(false); // Add this new state
+  const [hideActionButtons, setHideActionButtons] = useState({}); // Add this new state to track hidden buttons per message
 
   const [loadingMessageIndex, setLoadingMessageIndex] = useState(0);
   const [loadingMessages] = useState([
@@ -173,7 +173,7 @@ const ChatBotScreen = ({
     if (review_my_attempt && !isReviewButtonAttemptText) {
       pageType = "review_attempt";
     } else if (isReviewButtonAttemptText == true) {
-      pageType = "similar_question";
+      pageType = "review_attempt";
     } else if (currentChatMode === "solve_doubt" || isFromSolveDoubts) {
       pageType = "solve_doubts";
     } else if (currentChatMode == "direct") {
@@ -190,6 +190,7 @@ const ChatBotScreen = ({
 
       // Clear all chat-related states when component opens
       setShowLimitReachedScreen(false);
+      setHideActionButtons({});
       setChatMessage([]);
       setAiMessages([]);
       setAiStreamContent("");
@@ -555,6 +556,7 @@ const ChatBotScreen = ({
         const chatData = response.data[0];
 
         if (chatData && chatData.responses && chatData.responses.length > 0) {
+           setHideActionButtons({});
           // Set the current chat ID
           setChatId(selectedChatId);
 
@@ -1485,7 +1487,7 @@ const ChatBotScreen = ({
   const handleNewChat = () => {
     // Clear all chat-related states to start fresh
     console.log("Clearing all ChatBot states");
-
+ setHideActionButtons({});
     // Clear all chat-related states
     setShowLimitReachedScreen(false);
     setChatMessage([]);
@@ -1585,6 +1587,18 @@ const ChatBotScreen = ({
       setLwaCloneData(null);
     }
   };
+
+
+  useEffect(() => {
+  // Scroll to bottom when LWA clone data is loaded
+  if (lwaCloneData && isReviewButtonAttemptText) {
+    setTimeout(() => {
+      requestAnimationFrame(() => {
+        setTimeout(() => scrollToBottom(), 150);
+      });
+    }, 300);
+  }
+}, [lwaCloneData, isReviewButtonAttemptText]);
 
   const handleLwaOptionSelect = (optionIndex, optionText) => {
     // Prevent selection if already selected or AI is streaming
@@ -2002,7 +2016,7 @@ const ChatBotScreen = ({
       url += `&page_type=${pageType}`;
 
       // For LWA mode follow-up questions, add review_question_id
-      if (isReviewButtonAttemptText && currentQuestionId) {
+      if (isInitialReviewCall && isReviewButtonAttemptText && currentQuestionId) {
         url += `&review_question_id=${encodeURIComponent(currentQuestionId)}`;
       }
 
@@ -3361,8 +3375,7 @@ const ChatBotScreen = ({
                           }}
                         >
                           <p>
-                            👆 Please select an option above to start the
-                            conversation
+                            👆 Please select an option above.
                           </p>
                         </div>
                       )}
@@ -3570,7 +3583,7 @@ const ChatBotScreen = ({
                             {/* Action Buttons for guided/solve_doubt modes */}
                             {(currentChatMode === "guided" ||
                               currentChatMode === "solve_doubt") &&
-                              idx === aiMessages.length - 1 && (
+                              idx === aiMessages.length - 1 && !hideActionButtons[idx] && (
                                 <>
                                   {currentChatMode === "guided" &&
                                     messageOptions[idx] &&
@@ -3605,6 +3618,11 @@ const ChatBotScreen = ({
                                         disabled={aiStreaming}
                                         onClick={() => {
                                           if (aiStreaming) return;
+                                          // Hide buttons immediately
+                                          setHideActionButtons(prev => ({
+                                            ...prev,
+                                            [idx]: true
+                                          }));
                                           const helpPrompt =
                                             currentChatMode === "solve_doubt"
                                               ? "Help me solve it."
@@ -3662,6 +3680,11 @@ const ChatBotScreen = ({
                                         disabled={aiStreaming}
                                         onClick={() => {
                                           if (aiStreaming) return;
+                                          // Hide buttons immediately
+                                          setHideActionButtons(prev => ({
+                                            ...prev,
+                                            [idx]: true
+                                          }));
                                           const solutionPrompt =
                                             currentChatMode === "solve_doubt"
                                               ? "Give me the solution."
