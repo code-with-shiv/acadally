@@ -1589,16 +1589,16 @@ const ChatBotScreen = ({
   };
 
 
-  useEffect(() => {
-  // Scroll to bottom when LWA clone data is loaded
-  if (lwaCloneData && isReviewButtonAttemptText) {
-    setTimeout(() => {
-      requestAnimationFrame(() => {
-        setTimeout(() => scrollToBottom(), 150);
-      });
-    }, 300);
-  }
-}, [lwaCloneData, isReviewButtonAttemptText]);
+//   useEffect(() => {
+//   // Scroll to bottom when LWA clone data is loaded
+//   if (lwaCloneData && isReviewButtonAttemptText) {
+//     setTimeout(() => {
+//       requestAnimationFrame(() => {
+//         setTimeout(() => scrollToBottom(), 150);
+//       });
+//     }, 300);
+//   }
+// }, [lwaCloneData, isReviewButtonAttemptText]);
 
   const handleLwaOptionSelect = (optionIndex, optionText) => {
     // Prevent selection if already selected or AI is streaming
