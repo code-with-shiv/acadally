@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import { RxCross2 } from "react-icons/rx";
 import { IoChevronForward } from "react-icons/io5";
+import { IoReorderThree } from "react-icons/io5";
 import { FaChevronLeft } from "react-icons/fa";
 import { marked } from "marked";
 import { MathJax, MathJaxContext } from "better-react-mathjax";
@@ -1602,9 +1603,7 @@ const [dynamicCuriosityQuestions, setDynamicCuriosityQuestions] = useState([]);
     setLwaOptionSelected(true);
 
     // Create the question message from the selected option
-    const selectedText = `${String.fromCharCode(
-      65 + optionIndex
-    )}. ${optionText}`;
+    const selectedText = `${optionText}`;
 
     // Add the selected option as a chat message
     setChatMessage([selectedText]);
@@ -2467,12 +2466,16 @@ const [dynamicCuriosityQuestions, setDynamicCuriosityQuestions] = useState([]);
                     }}
                     aria-label="Open AI settings"
                   >
-                    <Image
+                    
+                    <IoReorderThree />
+                    {/* <Image
                       src={Sliders}
                       alt="Settings Icon"
                       width={20}
                       height={20}
-                    />
+                    /> */}
+
+
                   </button>
 
                   {aiSettingsOpen && (
@@ -2799,10 +2802,10 @@ const [dynamicCuriosityQuestions, setDynamicCuriosityQuestions] = useState([]);
                         className="lwa-clone-question-context"
                         style={{
                           marginBottom: "20px",
-                          padding: "15px",
-                          backgroundColor: "#f0f8ff",
+                          padding: "10px",
+                          backgroundColor: "#FFF3E6",
                           borderRadius: "8px",
-                          border: "1px solid #b3d9ff",
+                          border: "1px solid #ff8a00",
                         }}
                       >
                         <h4
@@ -2991,13 +2994,13 @@ const [dynamicCuriosityQuestions, setDynamicCuriosityQuestions] = useState([]);
                           Array.isArray(lwaCloneData.options) && (
                             <div
                               className="lwa-options-display"
-                              style={{ marginTop: "15px" }}
+                              style={{ marginTop: "10px" }}
                             >
                               <h5
                                 style={{
                                   color: "#666",
                                   marginBottom: "10px",
-                                  fontSize: "14px",
+                                  fontSize: "12px",
                                   fontWeight: "600",
                                 }}
                               >
@@ -3025,10 +3028,10 @@ const [dynamicCuriosityQuestions, setDynamicCuriosityQuestions] = useState([]);
                                 let optionStyle = {
                                   display: "flex",
                                   alignItems: "center",
-                                  padding: "12px 15px",
-                                  marginBottom: "8px",
+                                  padding: "10px",
+                                  marginBottom: "5px",
                                   borderRadius: "8px",
-                                  border: "2px solid #e0e0e0",
+                                  border: "1px solid #e0e0e0",
                                   backgroundColor: "#fff",
                                   cursor: isDisabled
                                     ? "not-allowed"
@@ -3068,19 +3071,20 @@ const [dynamicCuriosityQuestions, setDynamicCuriosityQuestions] = useState([]);
                                   >
                                     <span
                                       style={{
-                                        display: "inline-block",
-                                        width: "28px",
-                                        height: "28px",
+                                        display: "flex",
+                                        alignItems: "center",
+                                        justifyContent: "center",
+                                        width: "25px",
+                                        height: "25px",
                                         borderRadius: "50%",
                                         backgroundColor: isDisabled
                                           ? "#ccc"
                                           : "#FF8A00",
                                         color: "white",
                                         textAlign: "center",
-                                        lineHeight: "28px",
-                                        fontSize: "14px",
+                                        fontSize: "12px",
                                         fontWeight: "bold",
-                                        marginRight: "12px",
+                                        marginRight: "10px",
                                         flexShrink: 0,
                                       }}
                                     >
@@ -3131,9 +3135,9 @@ const [dynamicCuriosityQuestions, setDynamicCuriosityQuestions] = useState([]);
                             </div>
                           )}
 
-                        <hr
+                        {/* <hr
                           style={{ margin: "15px 0", borderColor: "#b3d9ff" }}
-                        />
+                        /> */}
                       </div>
                     )}
 
@@ -3146,9 +3150,9 @@ const [dynamicCuriosityQuestions, setDynamicCuriosityQuestions] = useState([]);
                           style={{
                             marginBottom: "20px",
                             padding: "15px",
-                            backgroundColor: "#f8f9fa",
+                            backgroundColor: "#FFF3E6",
                             borderRadius: "8px",
-                            border: "1px solid #e9ecef",
+                            border: "1px solid #ff8a00",
                             pointerEvents: "none",
                             userSelect: "none",
                             opacity: "0.8",
@@ -3242,18 +3246,18 @@ const [dynamicCuriosityQuestions, setDynamicCuriosityQuestions] = useState([]);
                                     let optionStyle = {
                                       display: "flex",
                                       alignItems: "center",
-                                      padding: "8px 12px",
+                                      padding: "7px 10px",
                                       marginBottom: "6px",
                                       borderRadius: "6px",
-                                      border: "1px solid #ddd",
+                                      border: "1px solid #B3B3B3",
                                       backgroundColor: "#fff",
                                     };
 
                                     // Style for correct answer
                                     if (isCorrectAnswer) {
-                                      optionStyle.backgroundColor = "#d4edda";
-                                      optionStyle.borderColor = "#c3e6cb";
-                                      optionStyle.color = "#155724";
+                                      optionStyle.backgroundColor = "#C5ECD5";
+                                      optionStyle.borderColor = "#6FCF97";
+                                      optionStyle.color = "#6FCF97";
                                     }
 
                                     // Style for user's wrong selection
@@ -3261,9 +3265,9 @@ const [dynamicCuriosityQuestions, setDynamicCuriosityQuestions] = useState([]);
                                       isUserSelected &&
                                       userAnswer === "wrong"
                                     ) {
-                                      optionStyle.backgroundColor = "#f8d7da";
-                                      optionStyle.borderColor = "#f5c6cb";
-                                      optionStyle.color = "#721c24";
+                                      optionStyle.backgroundColor = "#FFB8AA";
+                                      optionStyle.borderColor = "#FD6845";
+                                      optionStyle.color = "#FD6845";
                                     }
 
                                     // Style for user's correct selection
@@ -3271,28 +3275,29 @@ const [dynamicCuriosityQuestions, setDynamicCuriosityQuestions] = useState([]);
                                       isUserSelected &&
                                       userAnswer === "correct"
                                     ) {
-                                      optionStyle.backgroundColor = "#d4edda";
-                                      optionStyle.borderColor = "#c3e6cb";
-                                      optionStyle.color = "#155724";
+                                      optionStyle.backgroundColor = "#C5ECD5";
+                                      optionStyle.borderColor = "#6FCF97";
+                                      optionStyle.color = "#6FCF97";
                                     }
 
                                     return (
                                       <div key={index} style={optionStyle}>
                                         <span
                                           style={{
-                                            display: "inline-block",
-                                            width: "24px",
-                                            height: "24px",
+                                            display: "flex",
+                                            alignItems: "center",
+                                            justifyContent: "center",
+                                            width: "25px",
+                                            height: "25px",
                                             borderRadius: "50%",
                                             backgroundColor: isCorrectAnswer
-                                              ? "#28a745"
+                                              ? "#6FCF97"
                                               : isUserSelected &&
                                                 userAnswer === "wrong"
-                                              ? "#dc3545"
+                                              ? "#FD6845"
                                               : "#6c757d",
                                             color: "white",
                                             textAlign: "center",
-                                            lineHeight: "24px",
                                             fontSize: "12px",
                                             fontWeight: "bold",
                                             marginRight: "10px",
@@ -3353,9 +3358,9 @@ const [dynamicCuriosityQuestions, setDynamicCuriosityQuestions] = useState([]);
                               </div>
                             )}
 
-                          <hr
+                          {/* <hr
                             style={{ margin: "15px 0", borderColor: "#dee2e6" }}
-                          />
+                          /> */}
                         </div>
                       )}
 
