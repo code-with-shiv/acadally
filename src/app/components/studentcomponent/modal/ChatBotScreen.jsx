@@ -1704,7 +1704,7 @@ const [dynamicCuriosityQuestions, setDynamicCuriosityQuestions] = useState([]);
           setAiStreaming(false);
 
           // Reset LWA option selection after AI response is complete
-          setLwaOptionSelected(false);
+          // setLwaOptionSelected(false);
 
           setAiStreamContent((latestContent) => {
             const options = parseOptionsFromMessage(latestContent);
