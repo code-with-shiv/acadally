@@ -86,7 +86,7 @@ const ChatBotScreen = ({
     currentQuestionOptions,
     selectedOption,
     correctAnswer,
-    userAnswer
+    userAnswer,
   });
 
   const OnboardingApiUrl = process.env.NEXT_PUBLIC_LEAP_API_URL;
@@ -154,7 +154,7 @@ const ChatBotScreen = ({
   const chatMessagesRef = useRef(null);
   const [showLimitReachedScreen, setShowLimitReachedScreen] = useState(false); // Add this new state
   const [hideActionButtons, setHideActionButtons] = useState({}); // Add this new state to track hidden buttons per message
-
+const [dynamicCuriosityQuestions, setDynamicCuriosityQuestions] = useState([]);
   const [loadingMessageIndex, setLoadingMessageIndex] = useState(0);
   const [loadingMessages] = useState([
     "Thinking",
@@ -188,7 +188,6 @@ const ChatBotScreen = ({
       fetchStudentCounter();
     }
   }, [isOpen]);
-
 
   useEffect(() => {
     if (isOpen) {
@@ -317,10 +316,6 @@ const ChatBotScreen = ({
     currentQuestionText,
     isLatex,
   ]);
-
-  
-  
-
 
   // useEffect(() => {
   //   if (isOpen) {
@@ -519,7 +514,7 @@ const ChatBotScreen = ({
         const chatData = response.data[0];
 
         if (chatData && chatData.responses && chatData.responses.length > 0) {
-           setHideActionButtons({});
+          setHideActionButtons({});
           // Set the current chat ID
           setChatId(selectedChatId);
 
@@ -754,56 +749,64 @@ const ChatBotScreen = ({
     }
   };
 
-  
-
   const fetchStudentCounter = async () => {
-  try {
-    const pageType = getPageType();
-    const counterData = await getStudentCounter(pageType);
-    console.log("Student counter data:", counterData);
-    
-    if (
-      counterData?.status?.toLowerCase() === "success" &&
-      counterData.data
-    ) {
-      const currentUsage = counterData.data.current_usage;
-      const maxUsage = counterData.data.max_usage;
-      
-      setStudentCounter({
-        currentUsage: currentUsage,
-        maxUsage: maxUsage,
-      });
+    try {
+      const pageType = getPageType();
+      const counterData = await getStudentCounter(pageType);
+      console.log("Student counter data:", counterData);
 
-      // Check if user has reached their daily limit
-      if (currentUsage >= maxUsage) {
-        console.log("Daily limit reached!");
-        setShowLimitReachedScreen(true);
+      if (
+        counterData?.status?.toLowerCase() === "success" &&
+        counterData.data
+      ) {
+        const currentUsage = counterData.data.current_usage;
+        const maxUsage = counterData.data.max_usage;
+
+        setStudentCounter({
+          currentUsage: currentUsage,
+          maxUsage: maxUsage,
+        });
+
+        if (counterData.data.explore_random_questions && Array.isArray(counterData.data.explore_random_questions)) {
+        setDynamicCuriosityQuestions(counterData.data.explore_random_questions);
+        console.log("Dynamic curiosity questions loaded:", counterData.data.explore_random_questions);
+      } else {
+        // Fallback to default questions if API doesn't provide them
+        setDynamicCuriosityQuestions(curiosityQuestions);
+        console.log("Using fallback curiosity questions");
       }
 
-      // Return the counter data for immediate checking
+        // Check if user has reached their daily limit
+        if (currentUsage >= maxUsage) {
+          console.log("Daily limit reached!");
+          setShowLimitReachedScreen(true);
+        }
+
+        // Return the counter data for immediate checking
+        return {
+          currentUsage: currentUsage,
+          maxUsage: maxUsage,
+          limitReached: currentUsage >= maxUsage,
+        };
+      }
+
+      // Return default values if API fails
       return {
-        currentUsage: currentUsage,
-        maxUsage: maxUsage,
-        limitReached: currentUsage >= maxUsage
+        currentUsage: 0,
+        maxUsage: 0,
+        limitReached: false,
+      };
+    } catch (error) {
+      setDynamicCuriosityQuestions(curiosityQuestions);
+      console.error("Error fetching student counter:", error);
+      // Return default values on error
+      return {
+        currentUsage: 0,
+        maxUsage: 0,
+        limitReached: false,
       };
     }
-    
-    // Return default values if API fails
-    return {
-      currentUsage: 0,
-      maxUsage: 0,
-      limitReached: false
-    };
-  } catch (error) {
-    console.error("Error fetching student counter:", error);
-    // Return default values on error
-    return {
-      currentUsage: 0,
-      maxUsage: 0,
-      limitReached: false
-    };
-  }
-};
+  };
 
   // Delete confirmation handlers
   const handleDeleteClick = (chatId) => {
@@ -1315,7 +1318,7 @@ const ChatBotScreen = ({
   //   es.onopen = () => {};
   // };
 
-  const fetchAiStreamForEdit = async(
+  const fetchAiStreamForEdit = async (
     question,
     incomingChatId = null,
     chatMode = "direct",
@@ -1323,12 +1326,16 @@ const ChatBotScreen = ({
     counterNum = null,
     messageIndex = null
   ) => {
-     // Always fetch student counter first and get the response directly
+    // Always fetch student counter first and get the response directly
     const counterResponse = await fetchStudentCounter();
-    
+
     // Check if user has reached daily limit using the direct response
     if (counterResponse.limitReached) {
-      console.log("Cannot edit message - daily limit reached", counterResponse.currentUsage, counterResponse.maxUsage);
+      console.log(
+        "Cannot edit message - daily limit reached",
+        counterResponse.currentUsage,
+        counterResponse.maxUsage
+      );
       setShowLimitReachedScreen(true);
       return;
     }
@@ -1366,12 +1373,11 @@ const ChatBotScreen = ({
       console.log("Added question_id to edit API call:", currentQuestionId);
     }
 
-
-     // Add auth token
-  const auth_token = localStorage.getItem("accessToken");
-  if (auth_token) {
-    url += `&auth_token=${encodeURIComponent(auth_token)}`;
-  }
+    // Add auth token
+    const auth_token = localStorage.getItem("accessToken");
+    if (auth_token) {
+      url += `&auth_token=${encodeURIComponent(auth_token)}`;
+    }
 
     console.log("Final Edit API URL:", url);
 
@@ -1472,7 +1478,7 @@ const ChatBotScreen = ({
   const handleNewChat = () => {
     // Clear all chat-related states to start fresh
     console.log("Clearing all ChatBot states");
- setHideActionButtons({});
+    setHideActionButtons({});
     // Clear all chat-related states
     setShowLimitReachedScreen(false);
     setChatMessage([]);
@@ -1573,17 +1579,16 @@ const ChatBotScreen = ({
     }
   };
 
-
-//   useEffect(() => {
-//   // Scroll to bottom when LWA clone data is loaded
-//   if (lwaCloneData && isReviewButtonAttemptText) {
-//     setTimeout(() => {
-//       requestAnimationFrame(() => {
-//         setTimeout(() => scrollToBottom(), 150);
-//       });
-//     }, 300);
-//   }
-// }, [lwaCloneData, isReviewButtonAttemptText]);
+  //   useEffect(() => {
+  //   // Scroll to bottom when LWA clone data is loaded
+  //   if (lwaCloneData && isReviewButtonAttemptText) {
+  //     setTimeout(() => {
+  //       requestAnimationFrame(() => {
+  //         setTimeout(() => scrollToBottom(), 150);
+  //       });
+  //     }, 300);
+  //   }
+  // }, [lwaCloneData, isReviewButtonAttemptText]);
 
   const handleLwaOptionSelect = (optionIndex, optionText) => {
     // Prevent selection if already selected or AI is streaming
@@ -1610,13 +1615,17 @@ const ChatBotScreen = ({
     fetchAiStreamWithLwaOption(optionIndex);
   };
 
-  const fetchAiStreamWithLwaOption = async(selectedOptionIndex) => {
+  const fetchAiStreamWithLwaOption = async (selectedOptionIndex) => {
     // Always fetch student counter first and get the response directly
     const counterResponse = await fetchStudentCounter();
-    
+
     // Check if user has reached daily limit using the direct response
     if (counterResponse.limitReached) {
-      console.log("Cannot make LWA API call - daily limit reached", counterResponse.currentUsage, counterResponse.maxUsage);
+      console.log(
+        "Cannot make LWA API call - daily limit reached",
+        counterResponse.currentUsage,
+        counterResponse.maxUsage
+      );
       setShowLimitReachedScreen(true);
       return;
     }
@@ -1644,13 +1653,11 @@ const ChatBotScreen = ({
       url += `&image_url=${encodeURIComponent(imageUrl)}`;
     }
 
-
-    
-  // Add auth token
-  const auth_token = localStorage.getItem("accessToken");
-  if (auth_token) {
-    url += `&auth_token=${encodeURIComponent(auth_token)}`;
-  }
+    // Add auth token
+    const auth_token = localStorage.getItem("accessToken");
+    if (auth_token) {
+      url += `&auth_token=${encodeURIComponent(auth_token)}`;
+    }
 
     console.log("LWA Option Selection API URL:", url);
 
@@ -1950,17 +1957,21 @@ const ChatBotScreen = ({
   //   es.onopen = () => {};
   // };
 
-  const fetchAiStream = async(
+  const fetchAiStream = async (
     question = null,
     incomingChatId = null,
     chatMode = "direct"
   ) => {
-     // Always fetch student counter first and get the response directly
+    // Always fetch student counter first and get the response directly
     const counterResponse = await fetchStudentCounter();
-    
+
     // Check if user has reached daily limit using the direct response
     if (counterResponse.limitReached) {
-      console.log("Cannot make API call - daily limit reached", counterResponse.currentUsage, counterResponse.maxUsage);
+      console.log(
+        "Cannot make API call - daily limit reached",
+        counterResponse.currentUsage,
+        counterResponse.maxUsage
+      );
       setShowLimitReachedScreen(true);
       return;
     }
@@ -2008,16 +2019,12 @@ const ChatBotScreen = ({
         question
       )}&chat_mode=${chatMode}`;
 
-
-      
-
-
-     
-
-
-
       // For LWA mode follow-up questions, add review_question_id
-      if (isInitialReviewCall && isReviewButtonAttemptText && currentQuestionId) {
+      if (
+        isInitialReviewCall &&
+        isReviewButtonAttemptText &&
+        currentQuestionId
+      ) {
         url += `&review_question_id=${encodeURIComponent(currentQuestionId)}`;
       }
 
@@ -2040,19 +2047,16 @@ const ChatBotScreen = ({
       }
     }
 
-     // Add page_type based on the current mode/screen
-      const pageType = getPageType();
+    // Add page_type based on the current mode/screen
+    const pageType = getPageType();
 
-     url += `&page_type=${pageType}`;
+    url += `&page_type=${pageType}`;
 
-      // Add auth token
-  const auth_token = localStorage.getItem("accessToken");
-  if (auth_token) {
-    url += `&auth_token=${encodeURIComponent(auth_token)}`;
-  }
-
-     
-
+    // Add auth token
+    const auth_token = localStorage.getItem("accessToken");
+    if (auth_token) {
+      url += `&auth_token=${encodeURIComponent(auth_token)}`;
+    }
 
     console.log("Final API URL:", url);
 
@@ -2453,6 +2457,9 @@ const ChatBotScreen = ({
                   <button
                     className="ai-settings"
                     disabled={aiStreaming}
+                     style={{
+    cursor: aiStreaming ? "not-allowed" : "pointer"
+  }}
                     onClick={() => {
                       if (aiStreaming) return;
                       toggleAiSettings();
@@ -2474,6 +2481,9 @@ const ChatBotScreen = ({
                         <button
                           className="ai-newchat-option"
                           disabled={aiStreaming}
+                          style={{
+    cursor: aiStreaming ? "not-allowed" : "pointer"
+  }}
                           onClick={() => {
                             if (aiStreaming) return;
                             handleNewChat();
@@ -2497,6 +2507,9 @@ const ChatBotScreen = ({
                                 key={chat.chat_id}
                                 className="ai-settings-option chat-history-item"
                                 disabled={aiStreaming}
+                                style={{
+    cursor: aiStreaming ? "not-allowed" : "pointer"
+  }}
                               >
                                 {isEditingChatName === chat.chat_id ? (
                                   <div
@@ -2670,9 +2683,9 @@ const ChatBotScreen = ({
                   queries left today
                 </span>
               </div>
-              <button className="ai-subscribe-btn">
+              {/* <button className="ai-subscribe-btn">
                 {subscribeButtonText}
-              </button>
+              </button> */}
             </div>
           </div>
 
@@ -3363,16 +3376,33 @@ const ChatBotScreen = ({
                             height={250}
                           />
                           <div className="chatbot-curiosity-buttons">
-                            {curiosityQuestions.map((question, index) => (
+                            {/* {curiosityQuestions.map((question, index) => (
                               <button
                                 key={index}
                                 className="chatbot-curiosity-button"
                                 disabled={aiStreaming}
+                                style={{
+    cursor: aiStreaming ? "not-allowed" : "pointer"
+  }}
                                 onClick={() => handleCuriosityClick(question)}
                               >
                                 {question}
                               </button>
-                            ))}
+                            ))} */}
+
+                            {(dynamicCuriosityQuestions.length > 0 ? dynamicCuriosityQuestions : curiosityQuestions).map((question, index) => (
+          <button
+            key={index}
+            className="chatbot-curiosity-button"
+            disabled={aiStreaming}
+            style={{
+              cursor: aiStreaming ? "not-allowed" : "pointer"
+            }}
+            onClick={() => handleCuriosityClick(question)}
+          >
+            {question}
+          </button>
+        ))}
                           </div>
                         </>
                       )}
@@ -3389,9 +3419,7 @@ const ChatBotScreen = ({
                             fontSize: "16px",
                           }}
                         >
-                          <p>
-                            👆 Please select an option above.
-                          </p>
+                          <p>👆 Please select an option above.</p>
                         </div>
                       )}
 
@@ -3429,6 +3457,9 @@ const ChatBotScreen = ({
                                   }
                                   className="edit-message-input"
                                   disabled={aiStreaming}
+                                  style={{
+                                          cursor: aiStreaming ? "not-allowed" : "text"
+                                        }}
                                   autoFocus
                                   onKeyDown={(e) => {
                                     if (aiStreaming) return;
@@ -3444,6 +3475,9 @@ const ChatBotScreen = ({
                                   <button
                                     className="edit-save-btn"
                                     disabled={aiStreaming}
+                                    style={{
+    cursor: aiStreaming ? "not-allowed" : "pointer"
+  }}
                                     onClick={() => {
                                       if (aiStreaming) return;
                                       handleEditMessage(idx);
@@ -3454,6 +3488,9 @@ const ChatBotScreen = ({
                                   <button
                                     className="edit-cancel-btn"
                                     disabled={aiStreaming}
+                                    style={{
+    cursor: aiStreaming ? "not-allowed" : "pointer"
+  }}
                                     onClick={() => {
                                       if (aiStreaming) return;
                                       setEditingMessageIndex(null);
@@ -3473,6 +3510,9 @@ const ChatBotScreen = ({
                             <button
                               className="message-action-btn"
                               disabled={aiStreaming}
+                              style={{
+    cursor: aiStreaming ? "not-allowed" : "pointer"
+  }}
                               onClick={() => {
                                 if (aiStreaming) return;
                                 navigator.clipboard
@@ -3499,6 +3539,9 @@ const ChatBotScreen = ({
                                 <button
                                   className="message-action-btn"
                                   disabled={aiStreaming}
+                                  style={{
+        cursor: aiStreaming ? "not-allowed" : "pointer"
+      }}
                                   onClick={() => {
                                     if (aiStreaming) return;
                                     setEditingMessageIndex(idx);
@@ -3598,7 +3641,8 @@ const ChatBotScreen = ({
                             {/* Action Buttons for guided/solve_doubt modes */}
                             {(currentChatMode === "guided" ||
                               currentChatMode === "solve_doubt") &&
-                              idx === aiMessages.length - 1 && !hideActionButtons[idx] && (
+                              idx === aiMessages.length - 1 &&
+                              !hideActionButtons[idx] && (
                                 <>
                                   {currentChatMode === "guided" &&
                                     messageOptions[idx] &&
@@ -3631,12 +3675,15 @@ const ChatBotScreen = ({
                                       <button
                                         className="chatbot-action-button"
                                         disabled={aiStreaming}
+                                         style={{
+    cursor: aiStreaming ? "not-allowed" : "pointer"
+  }}
                                         onClick={() => {
                                           if (aiStreaming) return;
                                           // Hide buttons immediately
-                                          setHideActionButtons(prev => ({
+                                          setHideActionButtons((prev) => ({
                                             ...prev,
-                                            [idx]: true
+                                            [idx]: true,
                                           }));
                                           const helpPrompt =
                                             currentChatMode === "solve_doubt"
@@ -3693,12 +3740,15 @@ const ChatBotScreen = ({
                                       <button
                                         className="chatbot-action-button"
                                         disabled={aiStreaming}
+                                         style={{
+    cursor: aiStreaming ? "not-allowed" : "pointer"
+  }}
                                         onClick={() => {
                                           if (aiStreaming) return;
                                           // Hide buttons immediately
-                                          setHideActionButtons(prev => ({
+                                          setHideActionButtons((prev) => ({
                                             ...prev,
-                                            [idx]: true
+                                            [idx]: true,
                                           }));
                                           const solutionPrompt =
                                             currentChatMode === "solve_doubt"
@@ -4012,6 +4062,13 @@ const ChatBotScreen = ({
                             aiStreaming ||
                             (isReviewButtonAttemptText && lwaOptionSelected)
                           }
+
+                          style={{
+                          cursor: (
+                            aiStreaming ||
+                            (isReviewButtonAttemptText && lwaOptionSelected)
+                          ) ? "not-allowed" : "pointer"
+                        }}
                           onClick={() => {
                             if (
                               aiStreaming ||
@@ -4048,6 +4105,15 @@ const ChatBotScreen = ({
                               lwaOptionSelected &&
                               aiStreaming)
                           }
+
+                          style={{
+    cursor: (
+      aiStreaming ||
+      (isReviewButtonAttemptText && chatMessage.length === 0) ||
+      (isReviewButtonAttemptText && lwaOptionSelected && aiStreaming)
+    ) ? "not-allowed" : "text"
+  }}
+
                           onChange={(e) => {
                             if (
                               aiStreaming ||
@@ -4139,6 +4205,14 @@ const ChatBotScreen = ({
                               lwaOptionSelected &&
                               aiStreaming)
                           }
+
+                                            style={{
+                      cursor: (
+                        aiStreaming ||
+                        (isReviewButtonAttemptText && chatMessage.length === 0) ||
+                        (isReviewButtonAttemptText && lwaOptionSelected && aiStreaming)
+                      ) ? "not-allowed" : "pointer"
+                    }}
                           onClick={() => {
                             if (
                               aiStreaming ||
@@ -4171,6 +4245,14 @@ const ChatBotScreen = ({
                                   lwaOptionSelected &&
                                   aiStreaming)
                               }
+
+                              style={{
+                                cursor: (
+                                  aiStreaming ||
+                                  (isReviewButtonAttemptText && chatMessage.length === 0) ||
+                                  (isReviewButtonAttemptText && lwaOptionSelected && aiStreaming)
+                                ) ? "not-allowed" : "pointer"
+                              }}
                               onClick={() => {
                                 if (
                                   aiStreaming ||
