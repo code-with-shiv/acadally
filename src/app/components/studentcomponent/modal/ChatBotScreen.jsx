@@ -1639,8 +1639,7 @@ const [dynamicCuriosityQuestions, setDynamicCuriosityQuestions] = useState([]);
 
     // Build URL with the specific parameters for LWA option selection
     let url = `${OnboardingApiUrl}allyapi/get_stream_data?review_question_id=${encodeURIComponent(
-      currentQuestionId
-    )}&chat_mode=guided&page_type=similar_question&option_selected=${selectedOptionIndex}`;
+      lwaCloneData?.question_id)}&chat_mode=guided&page_type=similar_question&option_selected=${selectedOptionIndex}`;
 
     // Add chat_id if available
     if (chatId) {
