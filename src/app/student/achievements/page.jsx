@@ -10,6 +10,9 @@ import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import Loader from "../../components/studentcomponent/Loader";
 import BuyGems from "../../components/studentcomponent/modal/BuyGems";
+import ChatBotOpen from "../../components/studentcomponent/modal/ChatBotOpen";
+import ChatBotScreen from "../../components/studentcomponent/modal/ChatBotScreen";
+
 export default function StudentWeb() {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [increase, setIncrease] = useState(false);
@@ -44,6 +47,12 @@ export default function StudentWeb() {
   const [studentId, setStudentid] = useState(0);
   const typeofbadge = searchParams.get("type_of_badge");
   const [userData, setUserData] = useState([]);
+
+  
+               const [aiOpen, setAiOpen] = useState(false);
+               
+  
+               
   useEffect(() => {
     typeofbadge ? setTypeBadge(typeofbadge) : 0;
   }, [typeofbadge]);
@@ -381,6 +390,16 @@ export default function StudentWeb() {
   setGemCount={setGemCount}
   handleBuyGemsFromCoins={handleBuyGemsFromCoins}
 />
+
+
+<ChatBotOpen
+        aiOpen={aiOpen}
+        onClick={() => setAiOpen(true)}
+        title="Chat with AI Assistant"
+        ariaLabel="Toggle AI chat"
+      />
+
+      <ChatBotScreen isOpen={aiOpen} onToggle={() => setAiOpen(!aiOpen)} />
       {isLoader ? <Loader /> : ""}
     </div>
   );

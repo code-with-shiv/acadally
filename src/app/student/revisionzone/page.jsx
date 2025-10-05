@@ -10,6 +10,11 @@ import Image from "next/image";
 import Loader from "../../components/studentcomponent/Loader";
 import { useSearchParams } from "next/navigation";
 import BuyGems from "../../components/studentcomponent/modal/BuyGems";
+
+import ChatBotOpen from "../../components/studentcomponent/modal/ChatBotOpen";
+import ChatBotScreen from "../../components/studentcomponent/modal/ChatBotScreen";
+
+
 export default function StudentWeb() {
   const searchParams = useSearchParams();
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
@@ -48,6 +53,8 @@ export default function StudentWeb() {
   const [chapterList, setChapterList] = useState([]);
   const [rstudentRecall, setRstudentRecall] = useState(0);
   const [revTabValue, setRevTabValue] = useState("");
+  const [aiOpen, setAiOpen] = useState(false);
+
   const revtabvalueparam = searchParams.get("tabvalue");
 
   useEffect(() => {
@@ -454,6 +461,17 @@ export default function StudentWeb() {
   setGemCount={setGemCount}
   handleBuyGemsFromCoins={handleBuyGemsFromCoins}
 />
+
+<ChatBotOpen
+        aiOpen={aiOpen}
+        onClick={() => setAiOpen(true)}
+        title="Chat with AI Assistant"
+        ariaLabel="Toggle AI chat"
+      />
+
+      <ChatBotScreen isOpen={aiOpen} onToggle={() => setAiOpen(!aiOpen)} />
+
+
       {isLoader && <Loader />}
     </div>
   );

@@ -10,6 +10,10 @@ import Image from "next/image";
 import ErrorPopup from "../../components/studentcomponent/modal/ErrorPopup";
 import { reportIssueApi } from "../../components/studentcomponent/studentapi/reportIssueApi";
 import BuyGems from "../../components/studentcomponent/modal/BuyGems";
+
+import ChatBotOpen from "../../components/studentcomponent/modal/ChatBotOpen";
+import ChatBotScreen from "../../components/studentcomponent/modal/ChatBotScreen";
+
 export default function StudentWeb() {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [increase, setIncrease] = useState(false);
@@ -44,6 +48,8 @@ export default function StudentWeb() {
   const [errorMessage, setErrorMessage] = useState("");
   const [isLoaderApi, setIsLoaderApi] = useState(false);
 
+  const [aiOpen, setAiOpen] = useState(false);
+  
   // Function to toggle the sidebar
   const toggleSidebar = () => {
     setIsSidebarCollapsed(!isSidebarCollapsed);
@@ -407,6 +413,17 @@ export default function StudentWeb() {
           loading={isLoaderApi}
         />
       )}
+
+
+      <ChatBotOpen
+        aiOpen={aiOpen}
+        onClick={() => setAiOpen(true)}
+        title="Chat with AI Assistant"
+        ariaLabel="Toggle AI chat"
+      />
+
+      <ChatBotScreen isOpen={aiOpen} onToggle={() => setAiOpen(!aiOpen)} />
+
     </div>
   );
 }

@@ -60,9 +60,9 @@ export const getImageUri = async (imageBase64,pageType = 'explore_knowledge') =>
 
 
 // API to get chat history
-export const getChatHistory = async (chatId = null, pageType = 'explore_knowledge') => {
+export const getChatHistory = async (chatId = null) => {
   try {
-    const url = chatId ? `/allyapi/get_chat_history?chat_id=${chatId}&page_type=${pageType}` : `/allyapi/get_chat_history?page_type=${pageType}`;
+    const url = chatId ? `/allyapi/get_chat_history?chat_id=${chatId}` : `/allyapi/get_chat_history`;
     const response = await axiosInstance.get(url);
     return response.data;
   } catch (error) {

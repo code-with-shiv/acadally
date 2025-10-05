@@ -4,6 +4,8 @@ import "../../../../public/style/student.css";
 import BoosterPaa from "../../components/studentcomponent/BoosterPaa";
 import { useSearchParams } from "next/navigation";
 import axiosInstance from "../../auth";
+import ChatBotOpen from "../../components/studentcomponent/modal/ChatBotOpen";
+import ChatBotScreen from "../../components/studentcomponent/modal/ChatBotScreen";
 
 export default function Paa() {
   const searchParams = useSearchParams();
@@ -20,6 +22,11 @@ export default function Paa() {
   const [luId, setsetluId] = useState(0);
   const [resourceValue, setResourceValue] = useState(0);
   const [userData, setUserData] = useState([]);
+
+  
+             const [aiOpen, setAiOpen] = useState(false);
+             
+
   useEffect(() => {
     // Set state based on query parameters
     idparam ? setPathId(idparam) : 0;
@@ -46,6 +53,7 @@ export default function Paa() {
     fetchUserDetails();
   }, []);
   return (
+    <>
     <div>
       <BoosterPaa
         pathId={pathId}
@@ -56,5 +64,16 @@ export default function Paa() {
         luId={luId}
       />
     </div>
+
+    
+<ChatBotOpen
+        aiOpen={aiOpen}
+        onClick={() => setAiOpen(true)}
+        title="Chat with AI Assistant"
+        ariaLabel="Toggle AI chat"
+      />
+
+      <ChatBotScreen isOpen={aiOpen} onToggle={() => setAiOpen(!aiOpen)} />
+        </>
   );
 }

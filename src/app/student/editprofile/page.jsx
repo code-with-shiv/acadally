@@ -8,6 +8,11 @@ import Gem from "../../../../public/images/studentimg/Gems.svg";
 import CoinFrame from "../../../../public/images/studentimg/CoinFrame.svg";
 import Image from "next/image";
 import BuyGems from "../../components/studentcomponent/modal/BuyGems";
+
+import ChatBotOpen from "../../components/studentcomponent/modal/ChatBotOpen";
+import ChatBotScreen from "../../components/studentcomponent/modal/ChatBotScreen";
+
+
 export default function StudentWeb() {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [increase, setIncrease] = useState(false);
@@ -40,6 +45,8 @@ export default function StudentWeb() {
   const [subjectError, setSubjectError] = useState(null);
   const [userData, setUserData] = useState(null);
 
+           const [aiOpen, setAiOpen] = useState(false);
+           
   const toggleSidebar = () => {
     setIsSidebarCollapsed(!isSidebarCollapsed);
   };
@@ -275,6 +282,19 @@ export default function StudentWeb() {
   setGemCount={setGemCount}
   handleBuyGemsFromCoins={handleBuyGemsFromCoins}
 />
+
+
+
+<ChatBotOpen
+        aiOpen={aiOpen}
+        onClick={() => setAiOpen(true)}
+        title="Chat with AI Assistant"
+        ariaLabel="Toggle AI chat"
+      />
+
+      <ChatBotScreen isOpen={aiOpen} onToggle={() => setAiOpen(!aiOpen)} />
+
+
       {/* {isPopupOpenBuy && (
         <div className="popup-overlay" onClick={handleOverlayClick}>
           <div className="popup-box">

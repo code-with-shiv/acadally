@@ -9,6 +9,9 @@ import Image from "next/image";
 import Notification from "../../components/studentcomponent/Notification";
 import Loader from "../../components/studentcomponent/Loader";
 import BuyGems from "../../components/studentcomponent/modal/BuyGems";
+import ChatBotOpen from "../../components/studentcomponent/modal/ChatBotOpen";
+import ChatBotScreen from "../../components/studentcomponent/modal/ChatBotScreen";
+
 export default function StudentWeb() {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [increase, setIncrease] = useState(false);
@@ -42,6 +45,11 @@ export default function StudentWeb() {
   const [recallUserApi, setRecallUserApi] = useState(0);
   const [notifications, setNotifications] = useState([]);
   const [userData, setUserData] = useState([]);
+
+  
+        const [aiOpen, setAiOpen] = useState(false);
+        
+
   useEffect(() => {
     const fetchUserDetails = async () => {
       try {
@@ -393,6 +401,19 @@ export default function StudentWeb() {
   setGemCount={setGemCount}
   handleBuyGemsFromCoins={handleBuyGemsFromCoins}
 />
+
+
+
+<ChatBotOpen
+        aiOpen={aiOpen}
+        onClick={() => setAiOpen(true)}
+        title="Chat with AI Assistant"
+        ariaLabel="Toggle AI chat"
+      />
+
+      <ChatBotScreen isOpen={aiOpen} onToggle={() => setAiOpen(!aiOpen)} />
+
+
       {isloader ? <Loader /> : ""}
     </div>
   );
