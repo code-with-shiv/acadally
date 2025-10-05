@@ -17,6 +17,9 @@ import rockstar_full from "../../../../public/images/studentimg/rockstar_full.sv
 import ErrorPopup from "../../components/studentcomponent/modal/ErrorPopup";
 import { reportIssueApi } from "../../components/studentcomponent/studentapi/reportIssueApi";
 import BuyGems from "../../components/studentcomponent/modal/BuyGems";
+import ChatBotOpen from "../../components/studentcomponent/modal/ChatBotOpen";
+import ChatBotScreen from "../../components/studentcomponent/modal/ChatBotScreen";
+
 export default function ProgressChpt() {
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -85,6 +88,9 @@ export default function ProgressChpt() {
   const [showErrorPopup, setShowErrorPopup] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [isLoaderApi, setIsLoaderApi] = useState(false);
+
+  const [aiOpen, setAiOpen] = useState(false);
+  
 
   useEffect(() => {
     // Set state based on query parameters
@@ -649,6 +655,18 @@ export default function ProgressChpt() {
   setGemCount={setGemCount}
   handleBuyGemsFromCoins={handleBuyGemsFromCoins}
 />
+
+
+
+<ChatBotOpen
+        aiOpen={aiOpen}
+        onClick={() => setAiOpen(true)}
+        title="Chat with AI Assistant"
+        ariaLabel="Toggle AI chat"
+      />
+
+      <ChatBotScreen isOpen={aiOpen} onToggle={() => setAiOpen(!aiOpen)} />
+
 
         {visibleBadges.map((badge, index) => (
           <div className="modal-overlay" key={index}>

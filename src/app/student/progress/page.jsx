@@ -18,6 +18,9 @@ import Bookrocket from "../../../../public/images/studentimg/bookrocket.svg";
 import ErrorPopup from "../../components/studentcomponent/modal/ErrorPopup";
 import { reportIssueApi } from "../../components/studentcomponent/studentapi/reportIssueApi";
 import BuyGems from "../../components/studentcomponent/modal/BuyGems";
+import ChatBotOpen from "../../components/studentcomponent/modal/ChatBotOpen";
+import ChatBotScreen from "../../components/studentcomponent/modal/ChatBotScreen";
+
 export default function StudentWeb() {
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -68,6 +71,9 @@ export default function StudentWeb() {
   const [showErrorPopup, setShowErrorPopup] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [isLoaderApi, setIsLoaderApi] = useState(false);
+
+    const [aiOpen, setAiOpen] = useState(false);
+    
 
   const showApiError = (apiUrl, error, requestData = null) => {
     console.log(error);
@@ -616,6 +622,19 @@ const handleOverlayClick = (e) => {
   setGemCount={setGemCount}
   handleBuyGemsFromCoins={handleBuyGemsFromCoins}
 />
+
+
+
+<ChatBotOpen
+        aiOpen={aiOpen}
+        onClick={() => setAiOpen(true)}
+        title="Chat with AI Assistant"
+        ariaLabel="Toggle AI chat"
+      />
+
+      <ChatBotScreen isOpen={aiOpen} onToggle={() => setAiOpen(!aiOpen)} />
+
+
 
       {showErrorPopup && (
         <ErrorPopup

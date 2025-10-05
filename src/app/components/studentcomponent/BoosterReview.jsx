@@ -23,6 +23,8 @@ import boosterLUicon from "../../../../public/images/studentimg/boosterLUicon.sv
 import greenflag from "../../../../public/images/studentimg/greenflag.svg";
 import ErrorPopup from "../../components/studentcomponent/modal/ErrorPopup";
 import { reportIssueApi } from "../../components/studentcomponent/studentapi/reportIssueApi";
+import ChatBotOpen from "../../components/studentcomponent/modal/ChatBotOpen";
+import ChatBotScreen from "../../components/studentcomponent/modal/ChatBotScreen";
 // Component for rendering the question and handling quiz logic
 const BoosterReview = ({
   homeId,
@@ -56,6 +58,11 @@ const BoosterReview = ({
   const [showErrorPopup, setShowErrorPopup] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [isLoaderApi, setIsLoaderApi] = useState(false);
+
+  
+    const [aiOpen, setAiOpen] = useState(false);
+    const[firstReviewCall,setFirstReviewCall] = useState(true);
+    const [isAttempt, setIsAttempt] = useState(false);
 
   // Extract parameters from the URL
   const chapterId = searchParams.get("chapterid");
@@ -995,6 +1002,53 @@ const BoosterReview = ({
             pauseOnHover
             theme="colored"
           />
+
+
+          <ChatBotOpen
+          aiOpen={aiOpen}
+          onClick={() => setAiOpen(true)}
+          title="Chat with AI Assistant"
+          ariaLabel="Toggle AI chat"
+          // New button props
+          showActionButtons={true}
+          onAttemptSimilar={() => {
+            console.log("Attempt similar question clicked");
+            setIsAttempt(true);
+            setAiOpen(true);
+            // Add your logic here
+          }}
+          onLearnWithAlly={() => {
+            console.log("Learn with Ally clicked");
+            setIsAttempt(false);
+            setAiOpen(true); // Open chatbot or add other logic
+          }}
+          attemptButtonText="Attempt similar question"
+          learnButtonText="Learn with Ally"
+          buttonsDisabled={false}
+        />
+
+        <ChatBotScreen
+  isOpen={aiOpen}
+  onToggle={() => setAiOpen(!aiOpen)}
+  review_my_attempt={true}
+  isReviewButtonAttemptText={isAttempt}
+  currentQuestionId={questions[currentQuestionIndex]?.question_id}
+  currentQuestionText={questions[currentQuestionIndex]?.question}
+  isLatex={questions[currentQuestionIndex]?.is_latex}
+  currentQuestionOptions={questions[currentQuestionIndex]?.options}
+  selectedOption={questions[currentQuestionIndex]?.answer} // This should be 'answer', not 'option'
+  correctAnswer={questions[currentQuestionIndex]?.correct_answer}
+userAnswer={
+    // Determine if user's answer was correct or wrong using the same logic
+    questions[currentQuestionIndex]?.answer === questions[currentQuestionIndex]?.correct_answer
+      ? "correct"
+      : "wrong"
+  } // User's selected answer
+  setFirstReviewCall={setFirstReviewCall}
+  firstReviewCall={firstReviewCall}
+/>
+
+
           {isLoader ? <LoaderPaa /> : ""}
         </div>
       </MathJaxContext>

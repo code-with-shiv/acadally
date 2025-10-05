@@ -23,6 +23,10 @@ import "react-toastify/dist/ReactToastify.css";
 import ErrorPopup from "../../components/studentcomponent/modal/ErrorPopup";
 import { reportIssueApi } from "../../components/studentcomponent/studentapi/reportIssueApi";
 import StdVideo from "../../../../public/images/studentimg/stdVideo.svg";
+
+import ChatBotOpen from "../../components/studentcomponent/modal/ChatBotOpen";
+import ChatBotScreen from "../../components/studentcomponent/modal/ChatBotScreen";
+
 const Quiz = () => {
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [selectedOptionIndex, setSelectedOptionIndex] = useState(null);
@@ -55,6 +59,14 @@ const Quiz = () => {
   const [revId, setRevId] = useState("");
   const [reviewName, setreviewName] = useState(false);
   const [revTabValue, setRevTabValue] = useState("");
+
+
+  
+      const [aiOpen, setAiOpen] = useState(false);
+      const[firstReviewCall,setFirstReviewCall] = useState(true);
+      const [isAttempt, setIsAttempt] = useState(false);
+  
+
   const chapterIdparam = searchParams.get("chapter_id");
   const courseIdparam = searchParams.get("course_id");
   const sectionIdparam = searchParams.get("section_id");
@@ -969,6 +981,47 @@ const Quiz = () => {
             </div>
           </div>
         )}
+
+
+
+  <ChatBotOpen
+          aiOpen={aiOpen}
+          onClick={() => setAiOpen(true)}
+          title="Chat with AI Assistant"
+          ariaLabel="Toggle AI chat"
+          // New button props
+          showActionButtons={true}
+          onAttemptSimilar={() => {
+            console.log("Attempt similar question clicked");
+            setIsAttempt(true);
+            setAiOpen(true);
+            // Add your logic here
+          }}
+          onLearnWithAlly={() => {
+            console.log("Learn with Ally clicked");
+            setIsAttempt(false);
+            setAiOpen(true); // Open chatbot or add other logic
+          }}
+          attemptButtonText="Attempt similar question"
+          learnButtonText="Learn with Ally"
+          buttonsDisabled={false}
+        />
+
+       <ChatBotScreen
+  isOpen={aiOpen}
+  onToggle={() => setAiOpen(!aiOpen)}
+  review_my_attempt={true}
+  isReviewButtonAttemptText={isAttempt}
+  currentQuestionId={questions[currentQuestionIndex]?.question_id}
+  currentQuestionText={questions[currentQuestionIndex]?.question}
+  isLatex={questions[currentQuestionIndex]?.is_latex}
+  currentQuestionOptions={questions[currentQuestionIndex]?.options}
+  selectedOption={questions[currentQuestionIndex]?.option} // User's selected option index
+  correctAnswer={questions[currentQuestionIndex]?.correct_answer}
+  userAnswer={questions[currentQuestionIndex]?.answer} // User's selected answer (same as selectedOption)
+  setFirstReviewCall={setFirstReviewCall}
+  firstReviewCall={firstReviewCall}
+/>
 
         {isLoader || (loading && <Loader />)}
       </MathJaxContext>

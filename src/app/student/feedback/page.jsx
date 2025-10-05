@@ -11,6 +11,11 @@ import Loader from "../../components/studentcomponent/Loader";
 import popupImg from "../../../../public/images/studentimg/CoinSparc.svg";
 import Coin from "../../../../public/images/studentimg/Coin.svg";
 import axiosInstance from "../../auth";
+
+import ChatBotOpen from "../../components/studentcomponent/modal/ChatBotOpen";
+import ChatBotScreen from "../../components/studentcomponent/modal/ChatBotScreen";
+
+
 const Feedback = () => {
   const [quizFeedback, setQuizFeedback] = useState(null);
   const router = useRouter();
@@ -26,6 +31,9 @@ const Feedback = () => {
   const [isLoader, setIsLoader] = useState(false);
   const [userData, setUserData] = useState([]);
   const [reviewPopClaimShow, setReviewPopClaimShow] = useState(false);
+  
+             const [aiOpen, setAiOpen] = useState(false);
+             
   const chapterIdparam = searchParams.get("chapter_id");
   const courseIdparam = searchParams.get("course_id");
   const sectionIdparam = searchParams.get("section_id");
@@ -237,6 +245,19 @@ const Feedback = () => {
         ) : (
           ""
         )}
+
+        
+
+<ChatBotOpen
+        aiOpen={aiOpen}
+        onClick={() => setAiOpen(true)}
+        title="Chat with AI Assistant"
+        ariaLabel="Toggle AI chat"
+      />
+
+      <ChatBotScreen isOpen={aiOpen} onToggle={() => setAiOpen(!aiOpen)} />
+
+
         {isLoader ? <Loader /> : ""}
 
         {reviewPopClaimShow && (

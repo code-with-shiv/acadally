@@ -143,6 +143,7 @@ const ChatBotScreen = ({
   const [isSubmittingFeedback, setIsSubmittingFeedback] = useState(false);
 
   const [chatHistory, setChatHistory] = useState([]);
+  const [currentPageType, setCurrentPageType] = useState(null);
   const [isLoadingChatHistory, setIsLoadingChatHistory] = useState(false);
 
   const [chatInputError, setChatInputError] = useState("");
@@ -169,6 +170,14 @@ const [dynamicCuriosityQuestions, setDynamicCuriosityQuestions] = useState([]);
 
   // Add this function at the top of your component, after the state declarations
   const getPageType = () => {
+
+
+      // If we have a stored page type from loaded chat history, use it
+  if (currentPageType) {
+    console.log("Using stored page type from chat history:", currentPageType);
+    return currentPageType;
+  }
+
     let pageType = "explore_knowledge"; // default
 
     if (review_my_attempt && !isReviewButtonAttemptText) {
@@ -447,8 +456,8 @@ const [dynamicCuriosityQuestions, setDynamicCuriosityQuestions] = useState([]);
 
   const loadAllChats = async () => {
     try {
-      const pageType = getPageType();
-      const response = await getChatHistory(null, pageType);
+      
+      const response = await getChatHistory(null);
       console.log("All chat history:", response);
 
       if (response?.status?.toLowerCase() === "success" && response.data) {
@@ -501,10 +510,8 @@ const [dynamicCuriosityQuestions, setDynamicCuriosityQuestions] = useState([]);
     try {
       setIsLoader(true); // Show loading indicator
 
-      // Add page_type parameter
-      const pageType = getPageType();
 
-      const response = await getChatHistory(selectedChatId, pageType);
+      const response = await getChatHistory(selectedChatId);
       console.log("Specific chat history:", response);
 
       if (
@@ -513,6 +520,13 @@ const [dynamicCuriosityQuestions, setDynamicCuriosityQuestions] = useState([]);
         response.data.length > 0
       ) {
         const chatData = response.data[0];
+
+          // Extract and store page_type from the chat data
+      const chatPageType = chatData.page_type || "explore_knowledge";
+      console.log("Chat page_type from history:", chatPageType);
+      
+      // Store the page_type for future API calls
+      setCurrentPageType(chatPageType);
 
         if (chatData && chatData.responses && chatData.responses.length > 0) {
           setHideActionButtons({});
@@ -1479,6 +1493,8 @@ const [dynamicCuriosityQuestions, setDynamicCuriosityQuestions] = useState([]);
   const handleNewChat = () => {
     // Clear all chat-related states to start fresh
     console.log("Clearing all ChatBot states");
+
+     setCurrentPageType(null);
     setHideActionButtons({});
     // Clear all chat-related states
     setShowLimitReachedScreen(false);
