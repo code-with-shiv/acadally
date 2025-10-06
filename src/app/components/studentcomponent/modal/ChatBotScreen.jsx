@@ -132,6 +132,8 @@ const ChatBotScreen = ({
   const [showFeedbackModal, setShowFeedbackModal] = useState(false);
   const [selectedFeedbackOptions, setSelectedFeedbackOptions] = useState([]);
   const [additionalFeedback, setAdditionalFeedback] = useState("");
+const [copyFeedback, setCopyFeedback] = useState({});
+const [shareCopyFeedback, setShareCopyFeedback] = useState(false);
 
   const [aiMessages, setAiMessages] = useState([]);
   const [aiStreaming, setAiStreaming] = useState(false);
@@ -168,6 +170,15 @@ const [dynamicCuriosityQuestions, setDynamicCuriosityQuestions] = useState([]);
     "Compiling thoughts",
   ]);
 
+
+  const markedOptions = {
+  breaks: true,
+  gfm: true, // GitHub Flavored Markdown (enables tables)
+  tables: true,
+  sanitize: false,
+  smartypants: false,
+};
+marked.setOptions(markedOptions);
   // Add this function at the top of your component, after the state declarations
   const getPageType = () => {
 
@@ -209,6 +220,9 @@ const [dynamicCuriosityQuestions, setDynamicCuriosityQuestions] = useState([]);
       setHideActionButtons({});
       setChatMessage([]);
       setAiMessages([]);
+      setCopyFeedback({}); // Add this line
+  setShareCopyFeedback(false); // Add this line
+  
       setAiStreamContent("");
       setAiStreaming(false);
       setChatMessageInput("");
@@ -952,22 +966,47 @@ const [dynamicCuriosityQuestions, setDynamicCuriosityQuestions] = useState([]);
   const handleShareClose = () => {
     setShowSharePopup(false);
   };
+  // const handleCopyShare = async () => {
+  //   try {
+  //     await navigator.clipboard.writeText(shareInput);
+  //     // alert("Link copied to clipboard!");
+  //   } catch (err) {
+  //     console.error("Failed to copy: ", err);
+  //     // Fallback for older browsers
+  //     const textArea = document.createElement("textarea");
+  //     textArea.value = shareInput;
+  //     document.body.appendChild(textArea);
+  //     textArea.select();
+  //     document.execCommand("copy");
+  //     document.body.removeChild(textArea);
+  //     // alert("Link copied to clipboard!");
+  //   }
+  // };
+
+
   const handleCopyShare = async () => {
-    try {
-      await navigator.clipboard.writeText(shareInput);
-      // alert("Link copied to clipboard!");
-    } catch (err) {
-      console.error("Failed to copy: ", err);
-      // Fallback for older browsers
-      const textArea = document.createElement("textarea");
-      textArea.value = shareInput;
-      document.body.appendChild(textArea);
-      textArea.select();
-      document.execCommand("copy");
-      document.body.removeChild(textArea);
-      // alert("Link copied to clipboard!");
-    }
-  };
+  try {
+    await navigator.clipboard.writeText(shareInput);
+    setShareCopyFeedback(true);
+    setTimeout(() => {
+      setShareCopyFeedback(false);
+    }, 2000);
+  } catch (err) {
+    console.error("Failed to copy: ", err);
+    // Fallback for older browsers
+    const textArea = document.createElement("textarea");
+    textArea.value = shareInput;
+    document.body.appendChild(textArea);
+    textArea.select();
+    document.execCommand("copy");
+    document.body.removeChild(textArea);
+    setShareCopyFeedback(true);
+    setTimeout(() => {
+      setShareCopyFeedback(false);
+    }, 2000);
+  }
+};
+
 
   const handleChatFeedback = async (
     liked,
@@ -1079,23 +1118,53 @@ const [dynamicCuriosityQuestions, setDynamicCuriosityQuestions] = useState([]);
   }, [aiStreamContent]);
 
   // Add this function to clean options from the response text
+  // const cleanResponseText = (text) => {
+  //   // Remove the options section from the response
+  //   // This regex matches patterns like "- **A.** option text" through the end
+  //   const cleanedText = text.replace(
+  //     /(?:\n)?(?:- \*\*[A-Z]\.\*\* .+?(?=\n- \*\*[A-Z]\.\*\*|\n---|$))+/gs,
+  //     ""
+  //   );
+
+  //   // Also remove common option section headers
+  //   return cleanedText
+  //     .replace(
+  //       /(?:\n)?(?:Choose the correct option:|Select the right answer:|Options:|Choose one:)(?:\n)?/gi,
+  //       ""
+  //     )
+  //     .replace(/(?:\n)?(?:---+)(?:\n)?/g, "") // Remove separator lines
+  //     .trim(); // Remove extra whitespace
+  // };
+
+
   const cleanResponseText = (text) => {
-    // Remove the options section from the response
-    // This regex matches patterns like "- **A.** option text" through the end
-    const cleanedText = text.replace(
+  // Check if text contains HTML tables (already processed)
+  if (text.includes('<table>')) {
+    console.log("Text contains HTML tables, preserving structure");
+    // Only remove options section, preserve everything else including tables
+    return text.replace(
       /(?:\n)?(?:- \*\*[A-Z]\.\*\* .+?(?=\n- \*\*[A-Z]\.\*\*|\n---|$))+/gs,
       ""
-    );
+    ).replace(
+      /(?:\n)?(?:Choose the correct option:|Select the right answer:|Options:|Choose one:)(?:\n)?/gi,
+      ""
+    ).trim();
+  }
+  
+  // Original cleaning logic for non-table content
+  const cleanedText = text.replace(
+    /(?:\n)?(?:- \*\*[A-Z]\.\*\* .+?(?=\n- \*\*[A-Z]\.\*\*|\n---|$))+/gs,
+    ""
+  );
 
-    // Also remove common option section headers
-    return cleanedText
-      .replace(
-        /(?:\n)?(?:Choose the correct option:|Select the right answer:|Options:|Choose one:)(?:\n)?/gi,
-        ""
-      )
-      .replace(/(?:\n)?(?:---+)(?:\n)?/g, "") // Remove separator lines
-      .trim(); // Remove extra whitespace
-  };
+  return cleanedText
+    .replace(
+      /(?:\n)?(?:Choose the correct option:|Select the right answer:|Options:|Choose one:)(?:\n)?/gi,
+      ""
+    )
+    .replace(/(?:\n)?(?:---+)(?:\n)?/g, "")
+    .trim();
+};
 
   // Add function to parse options from AI response
   const parseOptionsFromMessage = (message) => {
@@ -1425,28 +1494,65 @@ const [dynamicCuriosityQuestions, setDynamicCuriosityQuestions] = useState([]);
           es.close();
           setAiStreaming(false);
 
-          setAiStreamContent((latestContent) => {
-            // Parse options and clean content for edited messages too
-            const options = parseOptionsFromMessage(latestContent);
-            const cleanedContent = cleanResponseText(latestContent);
+          // setAiStreamContent((latestContent) => {
+          //   // Parse options and clean content for edited messages too
+          //   const options = parseOptionsFromMessage(latestContent);
+          //   const cleanedContent = cleanResponseText(latestContent);
 
-            setAiMessages((prev) => {
-              const updated = [...prev];
-              updated[messageIndex] = cleanedContent; // Use cleaned content
-              return updated;
-            });
+          //   setAiMessages((prev) => {
+          //     const updated = [...prev];
+          //     updated[messageIndex] = cleanedContent; // Use cleaned content
+          //     return updated;
+          //   });
 
-            // Update options if any
-            if (options.length > 0) {
-              setMessageOptions((prev) => {
-                const updated = [...prev];
-                updated[messageIndex] = options;
-                return updated;
-              });
-            }
+          //   // Update options if any
+          //   if (options.length > 0) {
+          //     setMessageOptions((prev) => {
+          //       const updated = [...prev];
+          //       updated[messageIndex] = options;
+          //       return updated;
+          //     });
+          //   }
 
-            return "";
-          });
+          //   return "";
+          // });
+      setAiStreamContent((latestContent) => {
+    // Check if content contains tables before processing
+    const hasTable = latestContent.includes('<table>') || 
+                    (latestContent.includes('|') && (latestContent.includes(':---') || latestContent.includes('---')));
+    
+    let finalContent = latestContent;
+    let options = [];
+    
+    if (hasTable) {
+      console.log("Edit content has tables, preserving table structure");
+      options = parseOptionsFromMessage(latestContent);
+      finalContent = latestContent.replace(
+        /(?:\n)?(?:- \*\*[A-Z]\.\*\* .+?(?=\n- \*\*[A-Z]\.\*\*|\n---|$))+/gs,
+        ""
+      ).trim();
+    } else {
+      options = parseOptionsFromMessage(latestContent);
+      finalContent = cleanResponseText(latestContent);
+    }
+
+    setAiMessages((prev) => {
+      const updated = [...prev];
+      updated[messageIndex] = finalContent; // Use preserved content
+      return updated;
+    });
+
+    if (options.length > 0) {
+      setMessageOptions((prev) => {
+        const updated = [...prev];
+        updated[messageIndex] = options;
+        return updated;
+      });
+    }
+
+    return "";
+  });
+      
         }
       } catch (err) {
         setAiStreamContent((prev) => prev + event.data);
@@ -1498,6 +1604,9 @@ const [dynamicCuriosityQuestions, setDynamicCuriosityQuestions] = useState([]);
     setHideActionButtons({});
     // Clear all chat-related states
     setShowLimitReachedScreen(false);
+    setCopyFeedback({}); // Add this line
+  setShareCopyFeedback(false); // Add this line
+  
     setChatMessage([]);
     setAiMessages([]);
     setAiStreamContent("");
@@ -2118,29 +2227,74 @@ const [dynamicCuriosityQuestions, setDynamicCuriosityQuestions] = useState([]);
           es.close();
           setAiStreaming(false);
 
+          // setAiStreamContent((latestContent) => {
+          //   const options = parseOptionsFromMessage(latestContent);
+          //   const cleanedContent = cleanResponseText(latestContent);
+
+          //   setAiMessages((prev) => {
+          //     const updated = [...prev];
+          //     updated[currentQuestionIdxRef.current] = cleanedContent;
+          //     return updated;
+          //   });
+
+          //   if (options.length > 0) {
+          //     setMessageOptions((prev) => {
+          //       const updated = [...prev];
+          //       updated[currentQuestionIdxRef.current] = options;
+          //       return updated;
+          //     });
+          //   }
+
+          //   requestAnimationFrame(() => {
+          //     setTimeout(() => scrollToBottom(), 150);
+          //   });
+          //   return "";
+          // });
+
+
           setAiStreamContent((latestContent) => {
-            const options = parseOptionsFromMessage(latestContent);
-            const cleanedContent = cleanResponseText(latestContent);
+    // Check if content contains tables before processing
+    const hasTable = latestContent.includes('<table>') || 
+                    (latestContent.includes('|') && (latestContent.includes(':---') || latestContent.includes('---')));
+    
+    let finalContent = latestContent;
+    let options = [];
+    
+    if (hasTable) {
+      console.log("Content has tables, preserving table structure");
+      // For content with tables, only parse options but don't clean the response
+      options = parseOptionsFromMessage(latestContent);
+      
+      // Only remove options section, but preserve tables
+      finalContent = latestContent.replace(
+        /(?:\n)?(?:- \*\*[A-Z]\.\*\* .+?(?=\n- \*\*[A-Z]\.\*\*|\n---|$))+/gs,
+        ""
+      ).trim();
+    } else {
+      // For content without tables, use normal processing
+      options = parseOptionsFromMessage(latestContent);
+      finalContent = cleanResponseText(latestContent);
+    }
 
-            setAiMessages((prev) => {
-              const updated = [...prev];
-              updated[currentQuestionIdxRef.current] = cleanedContent;
-              return updated;
-            });
+    setAiMessages((prev) => {
+      const updated = [...prev];
+      updated[currentQuestionIdxRef.current] = finalContent;
+      return updated;
+    });
 
-            if (options.length > 0) {
-              setMessageOptions((prev) => {
-                const updated = [...prev];
-                updated[currentQuestionIdxRef.current] = options;
-                return updated;
-              });
-            }
+    if (options.length > 0) {
+      setMessageOptions((prev) => {
+        const updated = [...prev];
+        updated[currentQuestionIdxRef.current] = options;
+        return updated;
+      });
+    }
 
-            requestAnimationFrame(() => {
-              setTimeout(() => scrollToBottom(), 150);
-            });
-            return "";
-          });
+    requestAnimationFrame(() => {
+      setTimeout(() => scrollToBottom(), 150);
+    });
+    return "";
+  });
 
           clearImageAfterSending();
         }
@@ -2347,58 +2501,312 @@ const [dynamicCuriosityQuestions, setDynamicCuriosityQuestions] = useState([]);
   //   );
   // }
 
-  function MarkdownWithMath({ content }) {
-    const containerRef = useRef(null);
+  // function MarkdownWithMath({ content }) {
+  //   const containerRef = useRef(null);
 
-    useEffect(() => {
-      // Apply custom styles to list elements
-      if (containerRef.current) {
-        // Style unordered lists
-        const ulElements = containerRef.current.querySelectorAll("ul");
-        ulElements.forEach((ul) => {
-          ul.style.marginLeft = "22px";
-          ul.style.paddingLeft = "0";
-        });
+  //   useEffect(() => {
+  //     // Apply custom styles to list elements
+  //     if (containerRef.current) {
+  //       // Style unordered lists
+  //       const ulElements = containerRef.current.querySelectorAll("ul");
+  //       ulElements.forEach((ul) => {
+  //         ul.style.marginLeft = "22px";
+  //         ul.style.paddingLeft = "0";
+  //       });
 
-        // Style ordered lists
-        const olElements = containerRef.current.querySelectorAll("ol");
-        olElements.forEach((ol) => {
-          ol.style.marginLeft = "22px";
-          ol.style.paddingLeft = "0";
-        });
-      }
+  //       // Style ordered lists
+  //       const olElements = containerRef.current.querySelectorAll("ol");
+  //       olElements.forEach((ol) => {
+  //         ol.style.marginLeft = "22px";
+  //         ol.style.paddingLeft = "0";
+  //       });
+  //     }
 
-      // Small delay to ensure DOM is ready before MathJax processes
-      const timer = setTimeout(() => {
-        if (containerRef.current && window.MathJax) {
-          try {
-            window.MathJax.typesetPromise([containerRef.current]).catch(
-              (err) => {
-                console.warn("MathJax typesetting failed:", err);
-              }
-            );
-          } catch (error) {
-            console.warn("MathJax error:", error);
-          }
+  //     // Small delay to ensure DOM is ready before MathJax processes
+  //     const timer = setTimeout(() => {
+  //       if (containerRef.current && window.MathJax) {
+  //         try {
+  //           window.MathJax.typesetPromise([containerRef.current]).catch(
+  //             (err) => {
+  //               console.warn("MathJax typesetting failed:", err);
+  //             }
+  //           );
+  //         } catch (error) {
+  //           console.warn("MathJax error:", error);
+  //         }
+  //       }
+  //     }, 100);
+
+  //     return () => clearTimeout(timer);
+  //   }, [content]);
+
+  //   const html = marked.parse(content);
+
+  //   return (
+  //     <MathJaxContext config={mathJaxConfig}>
+  //       <div
+  //         ref={containerRef}
+  //         className="message-content"
+  //         dangerouslySetInnerHTML={{ __html: html }}
+  //       />
+  //     </MathJaxContext>
+  //   );
+  // }
+
+// function MarkdownWithMath({ content }) {
+//   const containerRef = useRef(null);
+
+//   useEffect(() => {
+//     if (containerRef.current) {
+//       const ulElements = containerRef.current.querySelectorAll("ul");
+//       ulElements.forEach((ul) => {
+//         ul.style.marginLeft = "22px";
+//         ul.style.paddingLeft = "0";
+//       });
+
+//       const olElements = containerRef.current.querySelectorAll("ol");
+//       olElements.forEach((ol) => {
+//         ol.style.marginLeft = "22px";
+//         ol.style.paddingLeft = "0";
+//       });
+//     }
+
+//     const timer = setTimeout(() => {
+//       if (containerRef.current && window.MathJax) {
+//         try {
+//           window.MathJax.typesetPromise([containerRef.current]).catch(
+//             (err) => console.warn("MathJax typesetting failed:", err)
+//           );
+//         } catch (error) {
+//           console.warn("MathJax error:", error);
+//         }
+//       }
+//     }, 100);
+
+//     return () => clearTimeout(timer);
+//   }, [content]);
+
+//   // Function to manually convert tables if marked fails
+//   const processContent = (text) => {
+//     // Check if content has table-like structure
+//     const hasTable = text.includes('|') && (text.includes(':---') || text.includes('---'));
+    
+//     if (hasTable) {
+//       console.log("Processing table content:", text);
+      
+//       // Try marked first
+//       let processed = marked.parse(text);
+      
+//       // If marked didn't create table tags, try manual processing
+//       if (!processed.includes('<table>')) {
+//         console.log("Marked didn't create table, trying manual conversion");
+        
+//         // Simple table regex for the specific format in your response
+//         const tableRegex = /(\|[^|\n]*\|[\s]*\n)(\|[\s]*:?-+:?[\s]*\|[\s]*:?-+:?[\s]*\|[\s]*:?-+:?[\s]*\|[\s]*\n)((\|[^|\n]*\|[\s]*\n)*)/g;
+        
+//         processed = text.replace(tableRegex, (match, header, separator, rows) => {
+//           console.log("Converting table:", { header, separator, rows });
+          
+//           // Parse header
+//           const headerCells = header.trim()
+//             .replace(/^\||\|$/g, '') // Remove leading/trailing |
+//             .split('|')
+//             .map(cell => cell.trim());
+          
+//           // Parse rows
+//           const rowsData = rows.trim().split('\n')
+//             .filter(row => row.trim())
+//             .map(row => 
+//               row.trim()
+//                 .replace(/^\||\|$/g, '') // Remove leading/trailing |
+//                 .split('|')
+//                 .map(cell => cell.trim())
+//             );
+          
+//           // Generate HTML table
+//           let tableHtml = '<table>\n<thead>\n<tr>\n';
+//           headerCells.forEach(cell => {
+//             tableHtml += `<th>${cell}</th>\n`;
+//           });
+//           tableHtml += '</tr>\n</thead>\n<tbody>\n';
+          
+//           rowsData.forEach(row => {
+//             tableHtml += '<tr>\n';
+//             row.forEach(cell => {
+//               tableHtml += `<td>${cell}</td>\n`;
+//             });
+//             tableHtml += '</tr>\n';
+//           });
+          
+//           tableHtml += '</tbody>\n</table>\n';
+          
+//           console.log("Generated table HTML:", tableHtml);
+//           return tableHtml;
+//         });
+        
+//         // Parse the rest with marked
+//         processed = marked.parse(processed);
+//       }
+      
+//       return processed;
+//     }
+    
+//     // For non-table content, use marked normally
+//     return marked.parse(text);
+//   };
+
+//   const html = processContent(content);
+
+//   return (
+//     <MathJaxContext config={mathJaxConfig}>
+//       <div
+//         ref={containerRef}
+//         className="message-content"
+//         dangerouslySetInnerHTML={{ __html: html }}
+//       />
+//     </MathJaxContext>
+//   );
+// }
+
+
+function MarkdownWithMath({ content }) {
+  const containerRef = useRef(null);
+
+  useEffect(() => {
+    if (containerRef.current) {
+      const ulElements = containerRef.current.querySelectorAll("ul");
+      ulElements.forEach((ul) => {
+        ul.style.marginLeft = "22px";
+        ul.style.paddingLeft = "0";
+      });
+
+      const olElements = containerRef.current.querySelectorAll("ol");
+      olElements.forEach((ol) => {
+        ol.style.marginLeft = "22px";
+        ol.style.paddingLeft = "0";
+      });
+
+      // Add minimal table styling for borders only
+      const tableElements = containerRef.current.querySelectorAll("table");
+      tableElements.forEach((table) => {
+        table.style.borderCollapse = "collapse";
+        table.style.border = "1px solid #ddd";
+        table.style.margin = "10px 0";
+      });
+
+      const thElements = containerRef.current.querySelectorAll("th");
+      thElements.forEach((th) => {
+        th.style.border = "1px solid #ddd";
+        th.style.padding = "8px";
+        th.style.textAlign = "left";
+        th.style.backgroundColor = "#f5f5f5";
+        th.style.fontWeight = "bold";
+      });
+
+      const tdElements = containerRef.current.querySelectorAll("td");
+      tdElements.forEach((td) => {
+        td.style.border = "1px solid #ddd";
+        td.style.padding = "8px";
+        td.style.textAlign = "left";
+      });
+    }
+
+    const timer = setTimeout(() => {
+      if (containerRef.current && window.MathJax) {
+        try {
+          window.MathJax.typesetPromise([containerRef.current]).catch(
+            (err) => console.warn("MathJax typesetting failed:", err)
+          );
+        } catch (error) {
+          console.warn("MathJax error:", error);
         }
-      }, 100);
+      }
+    }, 100);
 
-      return () => clearTimeout(timer);
-    }, [content]);
+    return () => clearTimeout(timer);
+  }, [content]);
 
-    const html = marked.parse(content);
+  // Function to manually convert tables if marked fails
+  const processContent = (text) => {
+    // Check if content has table-like structure
+    const hasTable = text.includes('|') && (text.includes(':---') || text.includes('---'));
+    
+    if (hasTable) {
+      console.log("Processing table content:", text);
+      
+      // Try marked first
+      let processed = marked.parse(text);
+      
+      // If marked didn't create table tags, try manual processing
+      if (!processed.includes('<table>')) {
+        console.log("Marked didn't create table, trying manual conversion");
+        
+        // Simple table regex for the specific format in your response
+        const tableRegex = /(\|[^|\n]*\|[\s]*\n)(\|[\s]*:?-+:?[\s]*\|[\s]*:?-+:?[\s]*\|[\s]*:?-+:?[\s]*\|[\s]*\n)((\|[^|\n]*\|[\s]*\n)*)/g;
+        
+        processed = text.replace(tableRegex, (match, header, separator, rows) => {
+          console.log("Converting table:", { header, separator, rows });
+          
+          // Parse header
+          const headerCells = header.trim()
+            .replace(/^\||\|$/g, '') // Remove leading/trailing |
+            .split('|')
+            .map(cell => cell.trim());
+          
+          // Parse rows
+          const rowsData = rows.trim().split('\n')
+            .filter(row => row.trim())
+            .map(row => 
+              row.trim()
+                .replace(/^\||\|$/g, '') // Remove leading/trailing |
+                .split('|')
+                .map(cell => cell.trim())
+            );
+          
+          // Generate HTML table
+          let tableHtml = '<table>\n<thead>\n<tr>\n';
+          headerCells.forEach(cell => {
+            tableHtml += `<th>${cell}</th>\n`;
+          });
+          tableHtml += '</tr>\n</thead>\n<tbody>\n';
+          
+          rowsData.forEach(row => {
+            tableHtml += '<tr>\n';
+            row.forEach(cell => {
+              tableHtml += `<td>${cell}</td>\n`;
+            });
+            tableHtml += '</tr>\n';
+          });
+          
+          tableHtml += '</tbody>\n</table>\n';
+          
+          console.log("Generated table HTML:", tableHtml);
+          return tableHtml;
+        });
+        
+        // Parse the rest with marked
+        processed = marked.parse(processed);
+      }
+      
+      return processed;
+    }
+    
+    // For non-table content, use marked normally
+    return marked.parse(text);
+  };
 
-    return (
-      <MathJaxContext config={mathJaxConfig}>
-        <div
-          ref={containerRef}
-          className="message-content"
-          dangerouslySetInnerHTML={{ __html: html }}
-        />
-      </MathJaxContext>
-    );
-  }
+  const html = processContent(content);
 
+  return (
+    <MathJaxContext config={mathJaxConfig}>
+      <div
+        ref={containerRef}
+        className="message-content"
+        dangerouslySetInnerHTML={{ __html: html }}
+      />
+    </MathJaxContext>
+  );
+}
   const cleanTextForCopy = (text) => {
     return text
       .replace(/[#*_`]/g, "") // Remove markdown formatting
@@ -3527,7 +3935,7 @@ const [dynamicCuriosityQuestions, setDynamicCuriosityQuestions] = useState([]);
                           </div>
 
                           <div className="message-actions">
-                            <button
+                            {/* <button
                               className="message-action-btn"
                               disabled={aiStreaming}
                               style={{
@@ -3551,7 +3959,46 @@ const [dynamicCuriosityQuestions, setDynamicCuriosityQuestions] = useState([]);
                                 width={15}
                                 height={15}
                               />
-                            </button>
+                            </button> */}
+
+
+<button
+  className="message-action-btn"
+  disabled={aiStreaming}
+  style={{
+    cursor: aiStreaming ? "not-allowed" : "pointer"
+  }}
+  onClick={() => {
+    if (aiStreaming) return;
+    navigator.clipboard
+      .writeText(msg)
+      .then(() => {
+        console.log("Message copied to clipboard");
+        // Show copy feedback
+        setCopyFeedback(prev => ({ ...prev, [`user-${idx}`]: true }));
+        // Hide feedback after 2 seconds
+        setTimeout(() => {
+          setCopyFeedback(prev => ({ ...prev, [`user-${idx}`]: false }));
+        }, 2000);
+      })
+      .catch((err) => {
+        console.error("Failed to copy: ", err);
+      });
+  }}
+>
+  {copyFeedback[`user-${idx}`] ? (
+    <span style={{ fontSize: '12px', color: 'white', fontWeight: 'bold' }}>
+      Copied!
+    </span>
+  ) : (
+    <Image
+      src={ChatbotCopy}
+      alt="Copy Message Icon"
+      width={15}
+      height={15}
+    />
+  )}
+</button>
 
                             {/* Only show edit button if it's not an image message AND not the first message in review mode */}
                             {!messageImages[idx] &&
@@ -3585,7 +4032,7 @@ const [dynamicCuriosityQuestions, setDynamicCuriosityQuestions] = useState([]);
                             <div className="chatbot-message ai-message">
                               <MarkdownWithMath content={aiMessages[idx]} />
                               <div className="message-actions">
-                                <button
+                                {/* <button
                                   className="message-action-btn"
                                   disabled={aiStreaming}
                                   onClick={() => {
@@ -3614,7 +4061,44 @@ const [dynamicCuriosityQuestions, setDynamicCuriosityQuestions] = useState([]);
                                     width={15}
                                     height={15}
                                   />
-                                </button>
+                                </button> */}
+
+
+<button
+  className="message-action-btn"
+  disabled={aiStreaming}
+  onClick={() => {
+    if (aiStreaming) return;
+    const textContent = cleanTextForCopy(aiMessages[idx]);
+    navigator.clipboard
+      .writeText(textContent)
+      .then(() => {
+        console.log("AI message copied to clipboard");
+        // Show copy feedback
+        setCopyFeedback(prev => ({ ...prev, [`ai-${idx}`]: true }));
+        // Hide feedback after 2 seconds
+        setTimeout(() => {
+          setCopyFeedback(prev => ({ ...prev, [`ai-${idx}`]: false }));
+        }, 2000);
+      })
+      .catch((err) => {
+        console.error("Failed to copy AI message: ", err);
+      });
+  }}
+>
+  {copyFeedback[`ai-${idx}`] ? (
+    <span style={{ fontSize: '12px', color: 'orange', fontWeight: 'bold' }}>
+      Copied!
+    </span>
+  ) : (
+    <Image
+      src={ChatbotOrangeCopy}
+      alt="Copy Message Icon"
+      width={15}
+      height={15}
+    />
+  )}
+</button>
 
                                 <button
                                   className="message-action-btn"
@@ -4523,20 +5007,22 @@ const [dynamicCuriosityQuestions, setDynamicCuriosityQuestions] = useState([]);
                   placeholder="Enter share link"
                 />
                 <button
-                  onClick={handleCopyShare}
-                  style={{
-                    padding: "10px 15px",
-                    backgroundColor: "#535353",
-                    color: "white",
-                    border: "none",
-                    borderRadius: "5px",
-                    cursor: "pointer",
-                    fontSize: "14px",
-                    fontWeight: "500",
-                  }}
-                >
-                  Copy
-                </button>
+  onClick={handleCopyShare}
+  style={{
+    padding: "10px 15px",
+    backgroundColor: shareCopyFeedback ? "#4CAF50" : "#535353",
+    color: "white",
+    border: "none",
+    borderRadius: "5px",
+    cursor: "pointer",
+    fontSize: "14px",
+    fontWeight: "500",
+    minWidth: "70px",
+    transition: "background-color 0.2s ease",
+  }}
+>
+  {shareCopyFeedback ? "Copied!" : "Copy"}
+</button>
               </div>
             </div>
             <div className="popup-footer">
