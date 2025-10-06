@@ -1368,8 +1368,7 @@ const Progress = ({
                   <Image
                     src={ProgressPopupTree}
                     alt="Boost Icon"
-                    width={180}
-                    height={180}
+                    className="progress-popup-trees-icon"
                   />
                 </div>
                 <div className="progressPopupContent">
@@ -1377,9 +1376,8 @@ const Progress = ({
                   <div className="progressConceptBox">
                     <Image
                       src={ProgressConcept}
-                      alt="Boost Icon"
-                      width={20}
-                      height={20}
+                      alt="progress Concept Icon"
+                      className="concept-spark-icon"
                     />
                     <p>Concepts that need practice:</p>
                   </div>
@@ -1650,8 +1648,7 @@ const Progress = ({
                         : feedback1 // Default fallback
                     }
                     alt="Boost Icon"
-                    width={180}
-                    height={180}
+                    className="progress-popup-trees-icon"
                   />
                 </div>
                 <div className="progressPopupContent">
@@ -1676,8 +1673,7 @@ const Progress = ({
                           <Image
                             src={ProgressConcept}
                             alt="Boost Icon"
-                            width={20}
-                            height={20}
+                            className="concept-spark-icon"
                           />
                           <p>
                             <Typewriter
@@ -1807,7 +1803,7 @@ const Progress = ({
                   </div>
                 </div>
 
-                <div className="progressPopupContent" style={{ margin: "20px" }}>
+                <div className="progressPopupContent1">
                   <h3>
                     <Typewriter
                       onInit={(typewriter) => {
@@ -1829,8 +1825,7 @@ const Progress = ({
                           <Image
                             src={ProgressConcept}
                             alt="Boost Icon"
-                            width={20}
-                            height={20}
+                            className="concept-spark-icon"
                           />
                           <p>
                             <Typewriter

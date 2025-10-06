@@ -160,7 +160,7 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
                 </button>
                 <button 
                     onClick={() => handleLinkClick('resourcelibrary')} 
-                    className={`tch-navink ${pathname.startsWith('/teacher/resource_library') || pathname.includes('/revisionquestion') || pathname.includes('/revision_report') || pathname.includes('/generate-revision') ? 'tch-active' : ''}`}
+                    className={`tch-navink ${pathname.startsWith('/teacher/resource_library') ? 'tch-active' : ''}`}
                     disabled={isNavigating.current}
                 >
                     <Image src={ResourceLibraury} alt="resource library" className="hover-image8" width={24} height={24} />

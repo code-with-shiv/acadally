@@ -434,8 +434,7 @@ const ReviewQuestion = () => {
                     <Image
                       src={reviewmyicon}
                       alt="Coin Icon"
-                      width={40}
-                      height={40}
+                      className="quizQuestion-icon"
                     />
                   </span>
                   <span>{responseData[currentQuestionIndex]?.name}</span>

@@ -3586,6 +3586,7 @@ mjx-container {
     margin-bottom: 30px;
 }
 
+.progressPopupContent1,
 .progressPopupContent {
     padding: 15px;
     border: 1px solid #ff8A00;
@@ -3593,7 +3594,11 @@ mjx-container {
     text-align: left;
     border-radius: 10px;
 }
+.progressPopupContent1{
+    margin: 20px;
+}
 
+.progressPopupContent1 h3,
 .progressPopupContent h3 {
     font-size: 20px;
     font-weight: 700;
@@ -4457,11 +4462,17 @@ input[type=file] {
     align-items: center;
     padding: 0;
     margin: 0;
+    width: 75px;
+    height: 75px;
 }
 
 .emojiItem img {
     display: block;
     /* Prevent extra bottom space */
+}
+.profileEmoji{
+    width: 75px;
+    height: 75px;
 }
 
 .blurredEmoji {
@@ -7109,14 +7120,21 @@ input[type=file] {
 .b2c-half-yearly-card .per-month {
     color: #0BA0AA;
 }
-
 .b2c-quarterly-card .per-month {
     color: #0BA0AA;
 }
-
 .b2c-confirmblue-card .per-month {
     color: #0BA0AA;
 }
+
+
+.b2b-elite-card .per-month ,
+.b2b-smart-card .per-month ,
+.b2b-pro-card .per-month {
+    color: #1755DD;
+}
+
+
 
 .subscription-card {
     display: flex;
@@ -7153,7 +7171,6 @@ input[type=file] {
     background-image: url('../images/studentimg/quarterly-card-bg.png');
 }
 
-
 .b2c-yearly-card {
     background-image: url('../images/studentimg/b2cyearlyplanbg.png');
 }
@@ -7169,6 +7186,25 @@ input[type=file] {
 .b2c-confirmblue-card {
     background-image: url('../images/studentimg/b2cplanconfirmbg.png');
 }
+
+
+.b2b-elite-card {
+    background-image: url('../images/studentimg/b2bElitebg.png');
+}
+.b2b-smart-card {
+    background-image: url('../images/studentimg/b2bSmartbg.png');
+}
+.b2b-pro-card {
+    background-image: url('../images/studentimg/b2bProbg.png');
+}
+
+
+
+
+
+
+
+
 
 
 
@@ -8379,12 +8415,30 @@ input[type=file] {
     max-height: 95vh;
 }
 
+.progress-popup-icon,
 .popupquizeimage {
     width: 250px;
     height: 250px;
-    margin-bottom: 20px;
+    /* margin-bottom: 20px; */
 }
 
+.progress-popup-trees-icon{
+    width: 180px;
+    height: 180px;
+}
+
+.concept-spark-icon{
+    width: 25px;
+    height: 25px;
+}
+/* .progress-show{
+    width: 30px;
+    height: 30px;
+} */
+.quizQuestion-icon{
+    width: 40px;
+    height: 40px;
+}
 
 
 
@@ -8779,7 +8833,7 @@ mjx-msqrt * {
 /* ========================================= */
 
 
-.message-content table {
+/* .message-content table {
   border-collapse: collapse;
   border: 1px solid #ddd;
   margin: 10px 0;
@@ -8795,7 +8849,7 @@ mjx-msqrt * {
 .message-content th {
   background-color: #f5f5f5;
   font-weight: bold;
-}
+} */
 
 .ai-widget {
     position: fixed;
@@ -10444,6 +10498,265 @@ mjx-msqrt * {
     align-items: center;
     gap: 5px;
 }
+.select-plan-btn{
+    background-color: #FFF4E6;
+    border: none;
+    border-radius: 5px;
+    padding: 5px 10px;
+    color: #ff8A00;
+    font-size: 14px;
+    font-weight: 700;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+}
+
+
+/* 58% Off Discount Banner Styles */
+.pricing-box {
+  position: relative;
+  overflow: hidden;
+}
+
+.discount-banner {
+  position: absolute;
+    right: -25px;
+  top: 10px;
+  background: #24AD60;
+  color: white;
+  padding: 2px 5px;
+  transform: rotate(40deg);
+  transform-origin: center;
+  width: 110px;
+  text-align: center;
+  box-shadow: 0 2px 8px rgba(40, 167, 69, 0.3);
+  z-index: 10;
+}
+
+.discount-text {
+  font-size: 11px;
+  font-weight:700;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  white-space: nowrap;
+}
+
+
+
+
+
+
+
+
+.b2b-features-container {
+    /* background: #FFEACC; */
+    /* border: 1px solid #FF8A00; */
+    border-radius: 16px;
+    padding: 15px;
+    margin-bottom: 20px;
+    text-align: left;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.b2b-features-title {
+    color: #383838;
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.b2b-feature-item {
+    display: flex;
+    align-items: flex-start;
+    margin-bottom: 6px;
+    gap: 10px;
+}
+
+.b2b-feature-item:last-of-type {
+    margin-bottom: 10px;
+}
+
+.b2b-feature-content {
+    width: 70%;
+    border-bottom: 1px solid rgba(148, 148, 148, 0.2);
+    padding-bottom: 5px;
+}
+
+.b2b-feature-title {
+    color: #535353;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.b2b-feature-description {
+    color: #949494;
+    font-size: 14px;
+    margin: 0;
+    line-height: 1.4;
+}
+
+.terms-text {
+    color: #383838;
+    font-size: 12px;
+    text-align: left;
+}
+
+.terms-link {
+    color: #FF8A00;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.b2b-feature-prohighlight,
+.b2b-feature-smarthighlight,
+.b2b-feature-elitehighlight{
+    text-decoration: underline;
+    color: #494CC7;
+    font-weight: 700;
+    margin: 0 5px;
+}
+
+.b2b-feature-smarthighlight{
+    color: #EF5255;
+}
+
+.b2b-feature-prohighlight{
+    color: #31B188;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.b2b-subscription-footer{
+    display: flex;
+    flex-direction: column;
+    /* justify-content: space-between; */
+    align-items: center;
+    gap: 5px;
+    background-color: #fff;
+    padding: 20px;
+    box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.1);
+}
+
+
+.b2b-pro-amount-section,
+.b2b-smart-amount-section,
+.b2b-elite-amount-section{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.b2b-pro-amount-section p,
+.b2b-smart-amount-section p,
+.b2b-elite-amount-section p{
+    margin: 0px;
+    font-size: 20px;
+    font-weight: 600;
+    color: #493FD2;
+}
+
+.b2b-smart-amount-section p{
+    color: #953EFF;
+}
+
+.b2b-pro-amount-section p{
+    color: #44A881;
+}
+
+.b2b-elite-paynow-btn,
+.b2b-smart-paynow-btn,
+.b2b-pro-paynow-btn{
+    background-image: linear-gradient(to right, #9D54F8 0%, #4664DF 100%);
+    border: 1px solid #493FD2;
+    border-bottom: 3px solid #493FD2;
+    border-radius: 5px;
+    padding: 10px 20px;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+}
+
+.b2b-smart-paynow-btn{
+    background-image: linear-gradient(to right, #E67DA6 0%, #A87AFD 100%);
+    border: 1px solid #CB6089;
+    border-bottom: 3px solid #CB6089;
+}
+
+.b2b-pro-paynow-btn{
+    background-image: linear-gradient(to right, #45CBAD 0%, #AAD349 100%);
+    border: 1px solid #44A881;
+    border-bottom: 3px solid #44A881;
+}
+
+
+.b2b-elite-terms-text,
+.b2b-smart-terms-text,
+.b2b-pro-terms-text{
+    color: #666666;
+    font-size: 14px;
+    text-align: center;
+    max-width: 400px;
+    margin: 0px;
+}
+
+
+
+.b2b-pro-terms-text a,
+.b2b-smart-terms-text a,
+.b2b-elite-terms-text a{
+    text-decoration: underline;
+    font-weight: 700;
+    color: #4565DE;
+}
+
+.b2b-pro-terms-text a{
+    color: #7BCF78;
+}
+.b2b-smart-terms-text a{
+    color: #BF7BDD;
+}
+
+
+
+.amount-payable-section p{
+    margin: 0px;
+    font-size: 12px;
+    font-weight: 500;
+    color: #666666;
+    text-align: left;
+}
+
+.b2c-currentplan-price h4{
+    font-size: 22px;
+    font-weight: 500;
+    color: #FFFFFF;
+    text-align: left;
+    margin-bottom: 15px;
+}
+
+
+
 
 
 
@@ -10706,7 +11019,7 @@ mjx-msqrt * {
 
     .main-right-container {
         position: fixed;
-        top: 90px;
+        top: 75px;
         bottom: 80px;
         left: 0;
         overflow-y: auto;
@@ -10723,7 +11036,7 @@ mjx-msqrt * {
         flex-direction: row;
         background-color: #FF8A00;
         padding: 10px;
-        height: 90px;
+        height: 75px;
         width: 100%;
         z-index: 0;
         gap: 10px;
@@ -10738,7 +11051,7 @@ mjx-msqrt * {
         flex-direction: row;
         width: 100%;
         left: 0px;
-        height: 80px;
+        height: 75px;
     }
 
     .boostmainContent,
@@ -10814,7 +11127,7 @@ mjx-msqrt * {
         flex-direction: row;
         gap: 5px;
         width: 100%;
-        margin-top: 100px;
+        margin-top: 80px;
         justify-content: space-between;
     }
 
@@ -10967,10 +11280,15 @@ mjx-msqrt * {
     .question-no-section,
     .question-section-report {
         width: 100%;
+        font-size: 11px;
     }
 
     .question-section-report {
         flex-direction: column;
+    }
+    .question-section-report svg {
+    font-size: 15px;
+    margin-right: 1px;
     }
 
     .button-section {
@@ -11133,7 +11451,7 @@ mjx-msqrt * {
 
     .profile-back-arrow h4,
     .achievements-back-arrow h4 {
-        font-size: 21px;
+        font-size: 18px;
     }
 
     .profile-back-arrow,
@@ -11187,8 +11505,8 @@ mjx-msqrt * {
     .nav-btn,
     .orange,
     .light-orange {
-        width: 35px;
-        height: 35px;
+        width: 30px;
+        height: 30px;
     }
 
     .topic-name-box {
@@ -11240,7 +11558,8 @@ mjx-msqrt * {
     .yes-btn,
     .cancel-btn,
     .continue-btn {
-        font-size: 14px;
+        font-size: 12px;
+        padding: 8px;
     }
 
     .popup-box {
@@ -11265,6 +11584,7 @@ mjx-msqrt * {
     .test-completed-box {
         max-height: 64vh;
         width: 95%;
+        padding: 10px;
     }
 
     .acdallyProUpgrade-img {
@@ -11615,12 +11935,12 @@ mjx-msqrt * {
     }
 
     .selectedEmoji {
-        width: 150px;
-        height: 150px;
+        width: 120px;
+        height: 120px;
     }
 
     .popup-header h2 {
-        font-size: 20px;
+        font-size: 16px;
     }
 
     .profile-setting-icon {
@@ -11710,10 +12030,11 @@ mjx-msqrt * {
         font-size: 12px;
     }
 
+    .progress-popup-icon,
     .popupquizeimage {
         width: 150px;
         height: 150px;
-        margin-bottom: 20px;
+        /* margin-bottom: 20px; */
     }
 
     .progress-chapter-static-content h3,
@@ -11733,9 +12054,145 @@ mjx-msqrt * {
         left: 70px;
     }
 
+    .popup-header-left span {
+        font-size: 12px;
+    }
+    .progress-p-icon {
+        margin-right: 5px;
+    }
 
+    .popup-header {
+        margin-bottom: 10px;
+    }
+
+    .profile-update-btn, 
+    .claim-btn ,
+    .b2cStart-btn, 
+    .understood-btn {
+        padding: 8px;
+        border-radius: 5px;
+        font-size: 14px;
+    }
+
+    .profile-update-btn, .claim-btn {
+    background-color: #FF8A00;
+    color: white;
+    border: none;
+    padding: 8px 0px;
+    border-radius: 4px;
+    font-weight: bold;
+    width: 95%;
+    }
+    .accuracy-card {
+        border-radius: 10px;
+        padding: 5px 10px;
+        margin-top: 10px;
+    }
+
+    .popup-footer {
+        margin-top: 15px;
+    }
+    .booster-container, .v2-booster-container, .quiz-container {
+        padding: 10px;
+    }
+
+    .quest-multibox span {
+        font-size: 9px;
+    }
+    .quest-multibox p {
+        font-size: 9px;
+    }
+    .quest-multibox {
+        gap: 10px;
+    }
+    .progress-modal-content-progressbar h2, .progress-modal-content h2 {
+        font-size: 16px;
+        margin-bottom: 10px;
+    }
+    .progress-popup-trees-icon{
+        width: 120px;
+        height: 120px;
+    }
+    .progressPopupContent1,
+    .progressPopupContent {
+        padding: 10px;
+    }
+    .progressPopupContent1{
+        margin: 10px;
+    }
+
+    .progressPopupContent1 h3 ,
+    .progressPopupContent h3 {
+        font-size: 14px;
+    }
+    .progressConceptList p {
+        padding: 5px 0px;
+        font-size: 12px;
+    }
+    .concept-spark-icon{
+        width: 15px;
+        height: 15px;
+    }
+
+    /* .progress-show{
+        width: 25px;
+        height: 25px;
+    } */
+    .boosterQuestion, .question {
+        padding: 10px;
+    }
+    .quest-multibox img {
+        margin-bottom: 10px;
+        width: 30px;
+        height: 30px;
+    }
+    .quizQuestion-icon{
+        width: 30px;
+        height: 30px;
+    }
+    .review-chatbot-action-btn {
+        padding: 10px;
+        font-size: 10px;
+    }
+    .ai-fab {
+        width: 50px;
+        height: 50px;
+    }
+    .popup-img {
+        width: 230px;
+        margin: 20px 0;
+        height: 150px;
+    }
+    .responsive-img2 {
+        width: 40px;
+        height: 40px;
+    }
+    .quiz-popup-red {
+        margin: 20px 0;
+    }
+
+    .emojiItem {
+        width: 45px;
+        height: 45px;
+    }
+
+    .blurredEmoji,
+    .profileEmoji{
+        width: 45px;
+        height: 45px;
+    }
+    .tooltiphead {
+        width: 100%;
+    }
+    .tooltiphead h3{
+        font-size: 14px;
+    }
+
+    .revision-tab {
+        padding: 10px 15px;
+        font-size: 11px;
+    }
 
 
 }
-
 

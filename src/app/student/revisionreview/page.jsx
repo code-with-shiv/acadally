@@ -495,8 +495,7 @@ const Quiz = () => {
                   <span className="question-segment-img">
                     <Image
                       src={reviewmyicon}
-                      width={40}
-                      height={40}
+                      className="quizQuestion-icon"
                       alt="Coin Icon"
                     />
                   </span>

@@ -1415,8 +1415,7 @@ const Quiz = () => {
                         : feedback1 // Default fallback
                     }
                     alt="Boost Icon"
-                    width={180}
-                    height={180}
+                    className="progress-popup-trees-icon"
                   />
                 </div>
                 <div className="progressPopupContent">
@@ -1442,8 +1441,7 @@ const Quiz = () => {
                           <Image
                             src={ProgressConcept}
                             alt="Boost Icon"
-                            width={30}
-                            height={30}
+                            className="concept-spark-icon"
                           />
                           <p>
                             <Typewriter
@@ -1559,8 +1557,7 @@ const Quiz = () => {
                 </div>
 
                 <div
-                  className="progressPopupContent"
-                  style={{ margin: "20px" }}
+                  className="progressPopupContent1"
                 >
                   <h3>
                     <Typewriter
@@ -1585,8 +1582,7 @@ const Quiz = () => {
                           <Image
                             src={ProgressConcept}
                             alt="Boost Icon"
-                            width={20}
-                            height={20}
+                            className="concept-spark-icon"
                           />
                           <p>
                             <Typewriter
