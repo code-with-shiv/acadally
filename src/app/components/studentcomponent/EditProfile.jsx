@@ -1092,7 +1092,7 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
                       alt={`Emoji ${index + 1}`}
                       width={75}
                       height={75}
-                      className={emoji.locked_icons ? "blurredEmoji" : ""}
+                      className={emoji.locked_icons ? "blurredEmoji" : " profileEmoji"}
                     />
                     {emoji.locked_icons && (
                       <>

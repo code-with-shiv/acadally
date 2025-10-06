@@ -5,6 +5,7 @@ import Loader from "../../components/teacher/Loader";
 import Ai_button from "../../../../public/images/teacher/Ai_Blue_Button.svg";
 import Ai_circle from "../../../../public/images/teacher/Ai_circle_button.svg";
 import RightBlueArrow from "../../../../public/images/teacher/rightBlueArrow.svg";
+import RevisionEdit from "../../../../public/images/teacher/revisionEdit.svg";
 import { MathJax, MathJaxContext } from "better-react-mathjax";
 import { fetchGradeSubjects, fetchSubjectChapters, generateRevisionTest, fetchRevisionStudents, assignRevisionTest } from "../../api/teacherAPI";
 import Select from "react-select";
@@ -638,13 +639,21 @@ const GenerateRevision = () => {
                     }`}
                     onClick={() => handleChapterSelection(chapter.chapter_id)}
                   >
-                    <input
-                      type="checkbox"
-                      checked={selectedChapters.includes(chapter.chapter_id)}
-                      onChange={() => handleChapterSelection(chapter.chapter_id)}
-                      onClick={(e) => e.stopPropagation()}
-                    />
+                    <div className="chapters-grid-customTopic">                    
+                      <input
+                        type="checkbox"
+                        checked={selectedChapters.includes(chapter.chapter_id)}
+                        onChange={() => handleChapterSelection(chapter.chapter_id)}
+                        onClick={(e) => e.stopPropagation()}
+                      />
+                      <button>
+                        <Image src={RevisionEdit} alt="Edit Icon" width={15} height={15} />
+                        Customize Topics
+                      </button>
+                    </div>
+
                     <span>{chapter.chapter_name}</span>
+                    <p>{chapter.topics ? chapter.topics.length : 0} topics</p>
                   </div>
                 ))
               ) : (
@@ -656,42 +665,92 @@ const GenerateRevision = () => {
           </div>
         );
 
-      case 3:
-        const selectedChapterNames = chapters
-          .filter(chapter => selectedChapters.includes(chapter.chapter_id))
-          .map(chapter => chapter.chapter_name);
-        return (
-          <div className="generate-revision-content">
-            <div className="test-generation-header">
-              <div className="magic-icon">
-                <Image src={Ai_circle} alt="Back Icon" width={35} height={35} />{" "}
-                <span>Test Generation</span>
-              </div>
-              <p>Selected Chapters:</p>
-              <div className="selected-chapters">
-                {selectedChapterNames.map((chapterName, index) => (
-                  <span key={index} className="chapter-tag">{chapterName}</span>
-                ))}
+
+           case 3:
+          return (
+            <div className="generate-revision-content">
+              <h2>Assign</h2>
+              <div className="assign-form">
+                <div className="form-row">
+                  <div className="form-group">
+                    <label>Test Name</label>
+                    <input
+                      type="text"
+                      placeholder="Math Revision Test 1"
+                      value={modalData.testName}
+                      onChange={(e) => setModalData({...modalData, testName: e.target.value})}
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label>Assign To</label>
+                    <select>
+                      <option>Classes</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="classes-section">
+                  <h3>Classes 09</h3>
+                  <div className="classes-grid">
+                    {/* {classes.map((classItem) => (
+                      <div key={classItem.id} className="class-card-assign">
+                        <input type="checkbox" />
+                        <div>
+                          <h4>{classItem.name}</h4>
+                          <p>{classItem.students} Students</p>
+                        </div>
+                      </div>
+                    ))} */}
+                  </div>
+                </div>
               </div>
             </div>
-            <div className="generation-status">
-              <div className="magic-icon-large">
-                <Image src={Ai_button} alt="Back Icon" width={50} height={50} />{" "}
-                <span>Generating your Test!</span>
-              </div>
-              <p>
-                Analyzing curriculum and creating questions based on Bloom&apos;s
-                Taxonomy
-              </p>
-              <div className="gen-progress-bar">
-                <div 
-                  className="gen-progress-fill"
-                  style={{ width: `${progressPercent}%` }}
-                ></div>
-              </div>
-            </div>
-          </div>
-        );
+          );
+
+
+
+
+
+
+
+
+
+      // case 3:
+      //   const selectedChapterNames = chapters
+      //     .filter(chapter => selectedChapters.includes(chapter.chapter_id))
+      //     .map(chapter => chapter.chapter_name);
+      //   return (
+      //     <div className="generate-revision-content">
+      //       <div className="test-generation-header">
+      //         <div className="magic-icon">
+      //           <Image src={Ai_circle} alt="Back Icon" width={35} height={35} />{" "}
+      //           <span>Test Generation</span>
+      //         </div>
+      //         <p>Selected Chapters:</p>
+      //         <div className="selected-chapters">
+      //           {selectedChapterNames.map((chapterName, index) => (
+      //             <span key={index} className="chapter-tag">{chapterName}</span>
+      //           ))}
+      //         </div>
+      //       </div>
+      //       <div className="generation-status">
+      //         <div className="magic-icon-large">
+      //           <Image src={Ai_button} alt="Back Icon" width={50} height={50} />{" "}
+      //           <span>Generating your Test!</span>
+      //         </div>
+      //         <p>
+      //           Analyzing curriculum and creating questions based on Bloom&apos;s
+      //           Taxonomy
+      //         </p>
+      //         <div className="gen-progress-bar">
+      //           <div 
+      //             className="gen-progress-fill"
+      //             style={{ width: `${progressPercent}%` }}
+      //           ></div>
+      //         </div>
+      //       </div>
+      //     </div>
+      //   );
 
       case 4:
         if (!generatedTestData) {
@@ -869,47 +928,6 @@ const GenerateRevision = () => {
 
           </div>
         );
-
-      //   case 5:
-      //     return (
-      //       <div className="generate-revision-content">
-      //         <h2>Assign</h2>
-      //         <div className="assign-form">
-      //           <div className="form-row">
-      //             <div className="form-group">
-      //               <label>Test Name</label>
-      //               <input
-      //                 type="text"
-      //                 placeholder="Math Revision Test 1"
-      //                 value={modalData.testName}
-      //                 onChange={(e) => setModalData({...modalData, testName: e.target.value})}
-      //               />
-      //             </div>
-      //             <div className="form-group">
-      //               <label>Assign To</label>
-      //               <select>
-      //                 <option>Classes</option>
-      //               </select>
-      //             </div>
-      //           </div>
-
-      //           <div className="classes-section">
-      //             <h3>Classes 09</h3>
-      //             <div className="classes-grid">
-      //               {classes.map((classItem) => (
-      //                 <div key={classItem.id} className="class-card-assign">
-      //                   <input type="checkbox" />
-      //                   <div>
-      //                     <h4>{classItem.name}</h4>
-      //                     <p>{classItem.students} Students</p>
-      //                   </div>
-      //                 </div>
-      //               ))}
-      //             </div>
-      //           </div>
-      //         </div>
-      //       </div>
-      //     );
 
       case 5:
         const selectedChapterNamesForSummary = chapters
@@ -1147,7 +1165,7 @@ const GenerateRevision = () => {
               }, 500);
             }}
           >
-            Create Test
+            Next
           </button>
         )}
         {currentStep === 4 && (

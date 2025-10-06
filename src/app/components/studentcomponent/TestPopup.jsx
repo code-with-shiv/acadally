@@ -5,6 +5,14 @@ import B2cSubscriptionPopup from "./modal/B2cSubscriptionPopup";
 import SettingsPopup from "./modal/SettingsPopup";
 import PlanConfirmPopup from "./modal/PlanConfirmPopup";
 import UpgradePlanPopup from "./modal/UpgradePlanPopup";
+import B2bUpgradePopup from "./modal/B2bUpgradePopup";
+import B2bUpgradeCurrentPopup from "./modal/B2bUpgradeCurrentPopop";
+import EliteSmartProUpgradePopup from "./modal/EliteSmartProUpgradePopup";
+
+
+
+
+
 
 const TestPopup = () => {
   const [activePopup, setActivePopup] = useState(null);
@@ -87,6 +95,73 @@ const TestPopup = () => {
             >
               Open Upgrader Popup
             </button>
+
+
+
+            <button
+              className="btn btn-warning"
+              onClick={() => openPopup('b2bupgrade')}
+              style={{
+                padding: '10px 20px',
+                borderRadius: '8px',
+                border: 'none',
+                backgroundColor: 'pink',
+                color: 'black',
+                cursor: 'pointer'
+              }}
+            >
+              B2B Upgrader Popup
+            </button>
+
+
+
+
+
+            <button
+              className="btn btn-warning"
+              onClick={() => openPopup('b2bupgradecurrent')}
+              style={{
+                padding: '10px 20px',
+                borderRadius: '8px',
+                border: 'none',
+                backgroundColor: 'orange',
+                color: 'black',
+                cursor: 'pointer'
+              }}
+            >
+              B2B Upgrader Current Popup
+            </button>
+
+
+
+
+
+
+
+
+
+            <button
+              className="btn btn-warning"
+              onClick={() => openPopup('elitesmartproupgrade')}
+              style={{
+                padding: '10px 20px',
+                borderRadius: '8px',
+                border: 'none',
+                backgroundColor: 'green',
+                color: 'black',
+                cursor: 'pointer'
+              }}
+            >
+              Elite Upgrader Popup
+            </button>
+
+
+
+
+
+
+
+
           </div>
 
           
@@ -96,10 +171,11 @@ const TestPopup = () => {
       {/* Render active popup */}
       {activePopup === 'b2csubscription' && <B2cSubscriptionPopup onClose={closePopup} />}
       {activePopup === 'settings' && <SettingsPopup onClose={closePopup} />}
-    {activePopup === 'confirmplan' && <PlanConfirmPopup onClose={closePopup} />}
-    {activePopup === 'upgrade' && <UpgradePlanPopup onClose={closePopup} />}
-
-
+      {activePopup === 'confirmplan' && <PlanConfirmPopup onClose={closePopup} />}
+      {activePopup === 'upgrade' && <UpgradePlanPopup onClose={closePopup} />}
+      {activePopup === 'b2bupgrade' && <B2bUpgradePopup onClose={closePopup} />}
+      {activePopup === 'b2bupgradecurrent' && <B2bUpgradeCurrentPopup onClose={closePopup} />}
+      {activePopup === 'elitesmartproupgrade' && <EliteSmartProUpgradePopup onClose={closePopup} />}
 
 
 

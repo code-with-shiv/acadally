@@ -2672,128 +2672,309 @@ marked.setOptions(markedOptions);
 function MarkdownWithMath({ content }) {
   const containerRef = useRef(null);
 
-  useEffect(() => {
-    if (containerRef.current) {
-      const ulElements = containerRef.current.querySelectorAll("ul");
-      ulElements.forEach((ul) => {
-        ul.style.marginLeft = "22px";
-        ul.style.paddingLeft = "0";
-      });
+  // useEffect(() => {
+  //   if (containerRef.current) {
+  //     const ulElements = containerRef.current.querySelectorAll("ul");
+  //     ulElements.forEach((ul) => {
+  //       ul.style.marginLeft = "22px";
+  //       ul.style.paddingLeft = "0";
+  //     });
 
-      const olElements = containerRef.current.querySelectorAll("ol");
-      olElements.forEach((ol) => {
-        ol.style.marginLeft = "22px";
-        ol.style.paddingLeft = "0";
-      });
+  //     const olElements = containerRef.current.querySelectorAll("ol");
+  //     olElements.forEach((ol) => {
+  //       ol.style.marginLeft = "22px";
+  //       ol.style.paddingLeft = "0";
+  //     });
 
-      // Add minimal table styling for borders only
-      const tableElements = containerRef.current.querySelectorAll("table");
-      tableElements.forEach((table) => {
-        table.style.borderCollapse = "collapse";
-        table.style.border = "1px solid #ddd";
-        table.style.margin = "10px 0";
-      });
+  //     // Add minimal table styling for borders only
+  //     const tableElements = containerRef.current.querySelectorAll("table");
+  //     tableElements.forEach((table) => {
+  //       table.style.borderCollapse = "collapse";
+  //       table.style.border = "1px solid #ddd";
+  //       table.style.margin = "10px 0";
+  //     });
 
-      const thElements = containerRef.current.querySelectorAll("th");
-      thElements.forEach((th) => {
-        th.style.border = "1px solid #ddd";
-        th.style.padding = "8px";
-        th.style.textAlign = "left";
-        th.style.backgroundColor = "#f5f5f5";
-        th.style.fontWeight = "bold";
-      });
+  //     const thElements = containerRef.current.querySelectorAll("th");
+  //     thElements.forEach((th) => {
+  //       th.style.border = "1px solid #ddd";
+  //       th.style.padding = "5px";
+  //       th.style.textAlign = "left";
+  //       th.style.backgroundColor = "#f5f5f5";
+  //       th.style.fontWeight = "bold";
+  //       th.style.fontSize = "12px";
+  //     });
 
-      const tdElements = containerRef.current.querySelectorAll("td");
-      tdElements.forEach((td) => {
-        td.style.border = "1px solid #ddd";
-        td.style.padding = "8px";
-        td.style.textAlign = "left";
-      });
-    }
+  //     const tdElements = containerRef.current.querySelectorAll("td");
+  //     tdElements.forEach((td) => {
+  //       td.style.border = "1px solid #ddd";
+  //       td.style.padding = "5px";
+  //       td.style.textAlign = "left";
+  //       td.style.fontSize = "12px";
+  //     });
+  //   }
 
-    const timer = setTimeout(() => {
-      if (containerRef.current && window.MathJax) {
-        try {
-          window.MathJax.typesetPromise([containerRef.current]).catch(
-            (err) => console.warn("MathJax typesetting failed:", err)
-          );
-        } catch (error) {
-          console.warn("MathJax error:", error);
-        }
-      }
-    }, 100);
+  //   const timer = setTimeout(() => {
+  //     if (containerRef.current && window.MathJax) {
+  //       try {
+  //         window.MathJax.typesetPromise([containerRef.current]).catch(
+  //           (err) => console.warn("MathJax typesetting failed:", err)
+  //         );
+  //       } catch (error) {
+  //         console.warn("MathJax error:", error);
+  //       }
+  //     }
+  //   }, 100);
 
-    return () => clearTimeout(timer);
-  }, [content]);
+  //   return () => clearTimeout(timer);
+  // }, [content]);
 
   // Function to manually convert tables if marked fails
-  const processContent = (text) => {
-    // Check if content has table-like structure
-    const hasTable = text.includes('|') && (text.includes(':---') || text.includes('---'));
+  // const processContent = (text) => {
+  //   // Check if content has table-like structure
+  //   const hasTable = text.includes('|') && (text.includes(':---') || text.includes('---'));
     
-    if (hasTable) {
-      console.log("Processing table content:", text);
+  //   if (hasTable) {
+  //     console.log("Processing table content:", text);
       
-      // Try marked first
-      let processed = marked.parse(text);
+  //     // Try marked first
+  //     let processed = marked.parse(text);
       
-      // If marked didn't create table tags, try manual processing
-      if (!processed.includes('<table>')) {
-        console.log("Marked didn't create table, trying manual conversion");
+  //     // If marked didn't create table tags, try manual processing
+  //     if (!processed.includes('<table>')) {
+  //       console.log("Marked didn't create table, trying manual conversion");
         
-        // Simple table regex for the specific format in your response
-        const tableRegex = /(\|[^|\n]*\|[\s]*\n)(\|[\s]*:?-+:?[\s]*\|[\s]*:?-+:?[\s]*\|[\s]*:?-+:?[\s]*\|[\s]*\n)((\|[^|\n]*\|[\s]*\n)*)/g;
+  //       // Simple table regex for the specific format in your response
+  //       const tableRegex = /(\|[^|\n]*\|[\s]*\n)(\|[\s]*:?-+:?[\s]*\|[\s]*:?-+:?[\s]*\|[\s]*:?-+:?[\s]*\|[\s]*\n)((\|[^|\n]*\|[\s]*\n)*)/g;
         
-        processed = text.replace(tableRegex, (match, header, separator, rows) => {
-          console.log("Converting table:", { header, separator, rows });
+  //       processed = text.replace(tableRegex, (match, header, separator, rows) => {
+  //         console.log("Converting table:", { header, separator, rows });
           
-          // Parse header
-          const headerCells = header.trim()
-            .replace(/^\||\|$/g, '') // Remove leading/trailing |
-            .split('|')
-            .map(cell => cell.trim());
+  //         // Parse header
+  //         const headerCells = header.trim()
+  //           .replace(/^\||\|$/g, '') // Remove leading/trailing |
+  //           .split('|')
+  //           .map(cell => cell.trim());
           
-          // Parse rows
-          const rowsData = rows.trim().split('\n')
-            .filter(row => row.trim())
-            .map(row => 
-              row.trim()
-                .replace(/^\||\|$/g, '') // Remove leading/trailing |
-                .split('|')
-                .map(cell => cell.trim())
-            );
+  //         // Parse rows
+  //         const rowsData = rows.trim().split('\n')
+  //           .filter(row => row.trim())
+  //           .map(row => 
+  //             row.trim()
+  //               .replace(/^\||\|$/g, '') // Remove leading/trailing |
+  //               .split('|')
+  //               .map(cell => cell.trim())
+  //           );
           
-          // Generate HTML table
-          let tableHtml = '<table>\n<thead>\n<tr>\n';
-          headerCells.forEach(cell => {
-            tableHtml += `<th>${cell}</th>\n`;
-          });
-          tableHtml += '</tr>\n</thead>\n<tbody>\n';
+  //         // Generate HTML table
+  //         let tableHtml = '<table>\n<thead>\n<tr>\n';
+  //         headerCells.forEach(cell => {
+  //           tableHtml += `<th>${cell}</th>\n`;
+  //         });
+  //         tableHtml += '</tr>\n</thead>\n<tbody>\n';
           
-          rowsData.forEach(row => {
-            tableHtml += '<tr>\n';
-            row.forEach(cell => {
-              tableHtml += `<td>${cell}</td>\n`;
-            });
-            tableHtml += '</tr>\n';
-          });
+  //         rowsData.forEach(row => {
+  //           tableHtml += '<tr>\n';
+  //           row.forEach(cell => {
+  //             tableHtml += `<td>${cell}</td>\n`;
+  //           });
+  //           tableHtml += '</tr>\n';
+  //         });
           
-          tableHtml += '</tbody>\n</table>\n';
+  //         tableHtml += '</tbody>\n</table>\n';
           
-          console.log("Generated table HTML:", tableHtml);
-          return tableHtml;
-        });
+  //         console.log("Generated table HTML:", tableHtml);
+  //         return tableHtml;
+  //       });
         
-        // Parse the rest with marked
-        processed = marked.parse(processed);
+  //       // Parse the rest with marked
+  //       processed = marked.parse(processed);
+  //     }
+      
+  //     return processed;
+  //   }
+    
+  //   // For non-table content, use marked normally
+  //   return marked.parse(text);
+  // };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  useEffect(() => {
+  if (containerRef.current) {
+    const ulElements = containerRef.current.querySelectorAll("ul");
+    ulElements.forEach((ul) => {
+      ul.style.marginLeft = "22px";
+      ul.style.paddingLeft = "0";
+    });
+    const olElements = containerRef.current.querySelectorAll("ol");
+    olElements.forEach((ol) => {
+      ol.style.marginLeft = "22px";
+      ol.style.paddingLeft = "0";
+    });
+    // Style table wrapper divs for better control
+    const tableWrappers = containerRef.current.querySelectorAll(".table-wrapper");
+    tableWrappers.forEach((wrapper) => {
+      wrapper.style.overflowX = "auto";
+      wrapper.style.margin = "15px 0";
+      wrapper.style.borderRadius = "8px";
+      wrapper.style.border = "1px solid #E0E0E0";
+      wrapper.style.backgroundColor = "#fff";
+    });
+    // Add minimal table styling for borders only
+    const tableElements = containerRef.current.querySelectorAll("table");
+    tableElements.forEach((table) => {
+      table.style.borderCollapse = "collapse";
+      table.style.border = "none"; // Remove border since wrapper has it
+      table.style.margin = "0";
+      table.style.width = "100%";
+      table.style.minWidth = "400px"; // Ensure minimum width for readability
+    });
+    const thElements = containerRef.current.querySelectorAll("th");
+    thElements.forEach((th) => {
+      th.style.border = "1px solid #ddd";
+      th.style.padding = "12px 8px";
+      th.style.textAlign = "left";
+      th.style.backgroundColor = "#F8F9FA";
+      th.style.fontWeight = "bold";
+      th.style.fontSize = "14px";
+      th.style.color = "#495057";
+    });
+    const tdElements = containerRef.current.querySelectorAll("td");
+    tdElements.forEach((td) => {
+      td.style.border = "1px solid #ddd";
+      td.style.padding = "10px 8px";
+      td.style.textAlign = "left";
+      td.style.fontSize = "14px";
+      td.style.color = "#333";
+    });
+    // Add hover effect for table rows
+    const trElements = containerRef.current.querySelectorAll("tbody tr");
+    trElements.forEach((tr) => {
+      tr.addEventListener('mouseenter', () => {
+        tr.style.backgroundColor = '#F5F5F5';
+      });
+      tr.addEventListener('mouseleave', () => {
+        tr.style.backgroundColor = 'transparent';
+      });
+    });
+  }
+  const timer = setTimeout(() => {
+    if (containerRef.current && window.MathJax) {
+      try {
+        window.MathJax.typesetPromise([containerRef.current]).catch(
+          (err) => console.warn("MathJax typesetting failed:", err)
+        );
+      } catch (error) {
+        console.warn("MathJax error:", error);
       }
-      
-      return processed;
     }
-    
-    // For non-table content, use marked normally
-    return marked.parse(text);
-  };
+  }, 100);
+  return () => clearTimeout(timer);
+}, [content]);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  const processContent = (text) => {
+  // Check if content has table-like structure
+  const hasTable = text.includes('|') && (text.includes(':---') || text.includes('---'));
+  if (hasTable) {
+    console.log("Processing table content:", text);
+    // Try marked first
+    let processed = marked.parse(text);
+    // If marked didn't create table tags, try manual processing
+    if (!processed.includes('<table>')) {
+      console.log("Marked didn't create table, trying manual conversion");
+      // Simple table regex for the specific format in your response
+      const tableRegex = /(\|[^|\n]*\|[\s]*\n)(\|[\s]*:?-+:?[\s]*\|[\s]*:?-+:?[\s]*\|[\s]*:?-+:?[\s]*\|[\s]*\n)((\|[^|\n]*\|[\s]*\n)*)/g;
+      processed = text.replace(tableRegex, (match, header, separator, rows) => {
+        console.log("Converting table:", { header, separator, rows });
+        // Parse header
+        const headerCells = header.trim()
+          .replace(/^\||\|$/g, '') // Remove leading/trailing |
+          .split('|')
+          .map(cell => cell.trim());
+        // Parse rows
+        const rowsData = rows.trim().split('\n')
+          .filter(row => row.trim())
+          .map(row =>
+            row.trim()
+              .replace(/^\||\|$/g, '') // Remove leading/trailing |
+              .split('|')
+              .map(cell => cell.trim())
+          );
+        // Generate HTML table wrapped in a div
+        let tableHtml = '<div class="table-wrapper">\n<table>\n<thead>\n<tr>\n';
+        headerCells.forEach(cell => {
+          tableHtml += `<th>${cell}</th>\n`;
+        });
+        tableHtml += '</tr>\n</thead>\n<tbody>\n';
+        rowsData.forEach(row => {
+          tableHtml += '<tr>\n';
+          row.forEach(cell => {
+            tableHtml += `<td>${cell}</td>\n`;
+          });
+          tableHtml += '</tr>\n';
+        });
+        tableHtml += '</tbody>\n</table>\n</div>\n';
+        console.log("Generated wrapped table HTML:", tableHtml);
+        return tableHtml;
+      });
+      // Parse the rest with marked
+      processed = marked.parse(processed);
+    } else {
+      // If marked created tables, wrap them in divs
+      processed = processed.replace(/<table>/g, '<div class="table-wrapper"><table>');
+      processed = processed.replace(/<\/table>/g, '</table></div>');
+    }
+    return processed;
+  }
+  // For non-table content, use marked normally
+  return marked.parse(text);
+};
+
+
+
+
 
   const html = processContent(content);
 

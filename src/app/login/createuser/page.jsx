@@ -838,9 +838,9 @@ useEffect(() => {
                             onClick={() => router.push("/login/student")}
                             className="back-button"
                           >
-                            <div className="back-button">
+                            {/* <div className="back-button"> */}
                               <Image src={backArrowImg} alt="Back" />
-                            </div>
+                            {/* </div> */}
                           </div>
                         ) : currentStep !== 8 ? (
                           <div
@@ -1315,7 +1315,7 @@ useEffect(() => {
                                     {" "}
                                     Privacy Policy
                                   </Link>{" "}
-                                  and
+                                  and{" "}
                                   <Link
                                     href={"/login/term?id=1"}
                                     className="policy-link"
