@@ -5002,7 +5002,7 @@ function MarkdownWithMath({ content }) {
                       </div>
                     )}
 
-                    <div className="chat-input-container">
+                    {/* <div className="chat-input-container">
                       <div className="chat-input-wrapper">
                         <input
                           type="text"
@@ -5215,8 +5215,287 @@ function MarkdownWithMath({ content }) {
                           }
                         />
                       </div>
-                    </div>
+                    </div> */}
 
+<div className="chat-input-container">
+  <div className="attachment-container">
+    <button
+      className="chat-send-btn"
+      disabled={
+        aiStreaming ||
+        (isReviewButtonAttemptText &&
+          chatMessage.length === 0) ||
+        (isReviewButtonAttemptText &&
+          lwaOptionSelected &&
+          aiStreaming)
+      }
+      style={{
+        cursor: (
+          aiStreaming ||
+          (isReviewButtonAttemptText && chatMessage.length === 0) ||
+          (isReviewButtonAttemptText && lwaOptionSelected && aiStreaming)
+        ) ? "not-allowed" : "pointer"
+      }}
+      onClick={() => {
+        if (
+          aiStreaming ||
+          (isReviewButtonAttemptText &&
+            chatMessage.length === 0) ||
+          (isReviewButtonAttemptText &&
+            lwaOptionSelected &&
+            aiStreaming)
+        )
+          return;
+        setShowAttachmentMenu(!showAttachmentMenu);
+      }}
+    >
+      <Image
+        src={ChatbotAttachment}
+        alt="Attachment Icon"
+        width={20}
+        height={20}
+      />
+    </button>
+    {showAttachmentMenu && (
+      <div className="attachment-menu">
+        <button
+          className="attachment-option"
+          disabled={
+            aiStreaming ||
+            (isReviewButtonAttemptText &&
+              chatMessage.length === 0) ||
+            (isReviewButtonAttemptText &&
+              lwaOptionSelected &&
+              aiStreaming)
+          }
+          style={{
+            cursor: (
+              aiStreaming ||
+              (isReviewButtonAttemptText && chatMessage.length === 0) ||
+              (isReviewButtonAttemptText && lwaOptionSelected && aiStreaming)
+            ) ? "not-allowed" : "pointer"
+          }}
+          onClick={() => {
+            if (
+              aiStreaming ||
+              (isReviewButtonAttemptText &&
+                chatMessage.length === 0) ||
+              (isReviewButtonAttemptText &&
+                lwaOptionSelected &&
+                aiStreaming)
+            )
+              return;
+            fileInputRef.current?.click();
+            setShowAttachmentMenu(false);
+          }}
+        >
+          <Image
+            src={ChatbotImages}
+            alt="Add Image Icon"
+            width={20}
+            height={20}
+          />
+          <span className="attachment-option-text">
+            Add Image
+          </span>
+        </button>
+      </div>
+    )}
+    <input
+      ref={fileInputRef}
+      type="file"
+      id="file-input"
+      style={{ display: "none" }}
+      onChange={handleImageChange}
+      accept="image/jpg, image/jpeg, image/png"
+      disabled={
+        aiStreaming ||
+        (isReviewButtonAttemptText &&
+          chatMessage.length === 0) ||
+        (isReviewButtonAttemptText &&
+          lwaOptionSelected &&
+          aiStreaming)
+      }
+    />
+  </div>
+
+  <div className="chat-input-wrapper">
+    <input
+      type="text"
+      placeholder={
+        isReviewButtonAttemptText &&
+        chatMessage.length === 0
+          ? "Please select an option above first..."
+          : "Type Message..."
+      }
+      className={`chat-input ${
+        chatInputError ? "chat-input-error" : ""
+      }`}
+      value={chatMessageInput}
+      disabled={
+        aiStreaming ||
+        (isReviewButtonAttemptText &&
+          chatMessage.length === 0) ||
+        (isReviewButtonAttemptText &&
+          lwaOptionSelected &&
+          aiStreaming)
+      }
+      style={{
+        cursor: (
+          aiStreaming ||
+          (isReviewButtonAttemptText && chatMessage.length === 0) ||
+          (isReviewButtonAttemptText && lwaOptionSelected && aiStreaming)
+        ) ? "not-allowed" : "text"
+      }}
+      onChange={(e) => {
+        if (
+          aiStreaming ||
+          (isReviewButtonAttemptText &&
+            chatMessage.length === 0) ||
+          (isReviewButtonAttemptText &&
+            lwaOptionSelected &&
+            aiStreaming)
+        )
+          return;
+        const value = e.target.value;
+        setChatMessageInput(value);
+        if (
+          chatInputError &&
+          value.length <= MAX_CHARACTERS
+        ) {
+          setChatInputError("");
+        }
+        if (value.length > MAX_CHARACTERS) {
+          setChatInputError(
+            `Message too long! Maximum ${MAX_CHARACTERS} characters allowed. Current: ${value.length}`
+          );
+        }
+      }}
+      onKeyDown={(e) => {
+        if (
+          aiStreaming ||
+          (isReviewButtonAttemptText &&
+            chatMessage.length === 0) ||
+          (isReviewButtonAttemptText &&
+            lwaOptionSelected &&
+            aiStreaming)
+        )
+          return;
+        if (e.key === "Enter" && chatMessageInput.trim()) {
+          if (chatMessageInput.length > MAX_CHARACTERS) {
+            setChatInputError(
+              `Cannot send message! Maximum ${MAX_CHARACTERS} characters allowed. Please shorten your message.`
+            );
+            return;
+          }
+          setChatInputError("");
+          setChatMessage((prev) => [
+            ...prev,
+            chatMessageInput,
+          ]);
+          setMessageCounters((prev) => [...prev, null]);
+          setMessageImages((prev) => [
+            ...prev,
+            selectedImage || null,
+          ]);
+          fetchAiStream(
+            chatMessageInput,
+            chatId,
+            currentChatMode
+          );
+          setChatMessageInput("");
+          clearImageAfterSending();
+        }
+      }}
+    />
+
+    <div
+      className="character-counter"
+      style={{
+        position: "absolute",
+        right: "50px", // Adjusted to make room for send button
+        bottom: "5px",
+        fontSize: "12px",
+        color:
+          chatMessageInput.length > MAX_CHARACTERS
+            ? "#ff6b6b"
+            : "#888",
+        pointerEvents: "none",
+      }}
+    >
+      {chatMessageInput.length}/{MAX_CHARACTERS}
+    </div>
+  </div>
+
+  {/* New Send Button */}
+  <button
+    className="chat-send-arrow-btn"
+    disabled={
+      aiStreaming ||
+      !chatMessageInput.trim() ||
+      chatMessageInput.length > MAX_CHARACTERS ||
+      (isReviewButtonAttemptText &&
+        chatMessage.length === 0) ||
+      (isReviewButtonAttemptText &&
+        lwaOptionSelected &&
+        aiStreaming)
+    }
+    style={{
+      cursor: (
+        aiStreaming ||
+        !chatMessageInput.trim() ||
+        chatMessageInput.length > MAX_CHARACTERS ||
+        (isReviewButtonAttemptText && chatMessage.length === 0) ||
+        (isReviewButtonAttemptText && lwaOptionSelected && aiStreaming)
+      ) ? "not-allowed" : "pointer"
+    }}
+    onClick={() => {
+      if (
+        aiStreaming ||
+        !chatMessageInput.trim() ||
+        chatMessageInput.length > MAX_CHARACTERS ||
+        (isReviewButtonAttemptText &&
+          chatMessage.length === 0) ||
+        (isReviewButtonAttemptText &&
+          lwaOptionSelected &&
+          aiStreaming)
+      )
+        return;
+      
+      setChatInputError("");
+      setChatMessage((prev) => [
+        ...prev,
+        chatMessageInput,
+      ]);
+      setMessageCounters((prev) => [...prev, null]);
+      setMessageImages((prev) => [
+        ...prev,
+        selectedImage || null,
+      ]);
+      fetchAiStream(
+        chatMessageInput,
+        chatId,
+        currentChatMode
+      );
+      setChatMessageInput("");
+      clearImageAfterSending();
+    }}
+  >
+    {/* Arrow Icon - You can use an SVG or import an arrow icon */}
+    <svg 
+      width="20" 
+      height="20" 
+      viewBox="0 0 24 24" 
+      fill="none" 
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path 
+        d="M2 21L23 12L2 3V10L17 12L2 14V21Z" 
+        fill="currentColor"
+      />
+    </svg>
+  </button>
+</div>
                     <div className="chat-disclaimer">{disclaimerText}</div>
                   </div>
                 </div>
