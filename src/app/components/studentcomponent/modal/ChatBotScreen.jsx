@@ -132,8 +132,8 @@ const ChatBotScreen = ({
   const [showFeedbackModal, setShowFeedbackModal] = useState(false);
   const [selectedFeedbackOptions, setSelectedFeedbackOptions] = useState([]);
   const [additionalFeedback, setAdditionalFeedback] = useState("");
-const [copyFeedback, setCopyFeedback] = useState({});
-const [shareCopyFeedback, setShareCopyFeedback] = useState(false);
+  const [copyFeedback, setCopyFeedback] = useState({});
+  const [shareCopyFeedback, setShareCopyFeedback] = useState(false);
 
   const [aiMessages, setAiMessages] = useState([]);
   const [aiStreaming, setAiStreaming] = useState(false);
@@ -158,7 +158,11 @@ const [shareCopyFeedback, setShareCopyFeedback] = useState(false);
   const chatMessagesRef = useRef(null);
   const [showLimitReachedScreen, setShowLimitReachedScreen] = useState(false); // Add this new state
   const [hideActionButtons, setHideActionButtons] = useState({}); // Add this new state to track hidden buttons per message
-const [dynamicCuriosityQuestions, setDynamicCuriosityQuestions] = useState([]);
+  const [hideActionButtonsValue, setHideActionButtonsValue] = useState(false);
+  const [showBackButton, setShowBackButton] = useState(false);
+  const [dynamicCuriosityQuestions, setDynamicCuriosityQuestions] = useState(
+    []
+  );
   const [loadingMessageIndex, setLoadingMessageIndex] = useState(0);
   const [loadingMessages] = useState([
     "Thinking",
@@ -170,24 +174,21 @@ const [dynamicCuriosityQuestions, setDynamicCuriosityQuestions] = useState([]);
     "Compiling thoughts",
   ]);
 
-
   const markedOptions = {
-  breaks: true,
-  gfm: true, // GitHub Flavored Markdown (enables tables)
-  tables: true,
-  sanitize: false,
-  smartypants: false,
-};
-marked.setOptions(markedOptions);
+    breaks: true,
+    gfm: true, // GitHub Flavored Markdown (enables tables)
+    tables: true,
+    sanitize: false,
+    smartypants: false,
+  };
+  marked.setOptions(markedOptions);
   // Add this function at the top of your component, after the state declarations
   const getPageType = () => {
-
-
-      // If we have a stored page type from loaded chat history, use it
-  if (currentPageType) {
-    console.log("Using stored page type from chat history:", currentPageType);
-    return currentPageType;
-  }
+    // If we have a stored page type from loaded chat history, use it
+    if (currentPageType) {
+      console.log("Using stored page type from chat history:", currentPageType);
+      return currentPageType;
+    }
 
     let pageType = "explore_knowledge"; // default
 
@@ -219,10 +220,12 @@ marked.setOptions(markedOptions);
       setShowLimitReachedScreen(false);
       setHideActionButtons({});
       setChatMessage([]);
+      setHideActionButtonsValue(false);
+      setShowBackButton(false);
       setAiMessages([]);
       setCopyFeedback({}); // Add this line
-  setShareCopyFeedback(false); // Add this line
-  
+      setShareCopyFeedback(false); // Add this line
+
       setAiStreamContent("");
       setAiStreaming(false);
       setChatMessageInput("");
@@ -341,136 +344,8 @@ marked.setOptions(markedOptions);
     isLatex,
   ]);
 
-  // useEffect(() => {
-  //   if (isOpen) {
-  //     // Fetch student counter
-  //     // Fetch student counter
-  //     fetchStudentCounter();
-
-  //     // Clear all chat-related states when component opens
-  //     setChatMessage([]);
-  //     setAiMessages([]);
-  //     setAiStreamContent("");
-  //     setAiStreaming(false);
-  //     setChatMessageInput("");
-  //     setShowAttachmentMenu(false);
-  //     setShowFeedbackModal(false);
-  //     setSelectedFeedbackOptions([]);
-  //     setAdditionalFeedback("");
-  //     setMessageImages([]);
-  //     setMessageFeedback({});
-  //     setMessageCounters([]);
-  //     SetExploreKnowledge(false);
-  //     setChatId(null);
-  //     clearImageAfterSending();
-  //     setMessageOptions([]);
-
-  //     // Clear image-related states
-  //     setImageError("");
-  //     setSelectedImage(null);
-  //     setImageUrl("");
-  //     setIsImageLoading(false);
-
-  //     // Clear feedback-related states
-  //     setShowFeedbackScreen(false);
-  //     setFeedbackMessageIndex(null);
-  //     setIsSubmittingFeedback(false);
-
-  //     // Clear editing states
-  //     setEditingMessageIndex(null);
-  //     setEditedMessageText("");
-
-  //     // Clear UI states
-  //     setAiSettingsOpen(false);
-  //     setChatInputError("");
-  //     setIsLoader(false);
-
-  //     // Clear chat history and sharing states
-  //     setChatHistory([]);
-  //     setIsLoadingChatHistory(false);
-  //     setShowDeletePopup(false);
-  //     setShowSharePopup(false);
-  //     setChatIdToDelete(null);
-  //     setShareInput("");
-
-  //     // Clear chat rename states
-  //     setIsEditingChatName(null);
-  //     setEditChatName("");
-
-  //     // Clear review-specific states
-  //     setReviewQuestionAsked(false);
-
-  //     // Clear loading message state
-  //     setLoadingMessageIndex(0);
-
-  //     // Clear file input if it exists
-  //     if (fileInputRef.current) {
-  //       fileInputRef.current.value = "";
-  //     }
-
-  //     // Close any existing EventSource connections
-  //     if (eventSourceRef.current) {
-  //       eventSourceRef.current.close();
-  //       eventSourceRef.current = null;
-  //     }
-
-  //     // Reset refs
-  //     currentQuestionIdxRef.current = 0;
-
-  //     // Handle review_my_attempt specific logic
-  //     if (review_my_attempt) {
-  //       setReviewQuestionAsked(true);
-  //       console.log("Opening ChatBot in Review My Attempt mode");
-  //       console.log("isReviewButtonAttemptText:", isReviewButtonAttemptText);
-  //       console.log("currentQuestionId:", currentQuestionId);
-  //       console.log("currentQuestionText:", currentQuestionText);
-  //       console.log("isLatex:", isLatex);
-  //       console.log("reviewQuestionAsked:", reviewQuestionAsked);
-
-  //       // Skip first screen and go directly to chat interface
-  //       SetExploreKnowledge(true);
-
-  //       // Set chat mode to direct for review mode
-  //       setCurrentChatMode("guided");
-  //       setIsFromSolveDoubts(false);
-  //       console.log("Chat mode set to: direct");
-
-  //       // Automatically trigger the first API call with question_id
-  //       if (currentQuestionId) {
-  //         // Add a default greeting message to show in UI
-  //         const defaultMessage = "Help me solve this question.";
-  //         setChatMessage([defaultMessage]);
-
-  //         setMessageCounters([null]);
-  //         setMessageImages([null]);
-
-  //         // Call fetchAiStream directly with the question_id
-  //         setTimeout(() => {
-  //           fetchAiStream(null, null, "guided");
-  //         }, 100); // Small delay to ensure state is set
-  //         // Set the flag to true after triggering the question
-  //       }
-  //     } else {
-  //       // Normal mode - start with first screen
-  //       setCurrentChatMode("direct");
-  //       setIsFromSolveDoubts(false);
-  //       console.log("Normal mode - starting with first screen");
-  //     }
-
-  //     console.log("ChatBotScreen opened - all states cleared");
-  //   }
-  // }, [
-  //   isOpen,
-  //   review_my_attempt,
-  //   isReviewButtonAttemptText,
-  //   currentQuestionId,
-  //   currentQuestionText,
-  //   isLatex,
-  // ]);
-
   const loadAllChats = async () => {
     try {
-      
       const response = await getChatHistory(null);
       console.log("All chat history:", response);
 
@@ -524,7 +399,6 @@ marked.setOptions(markedOptions);
     try {
       setIsLoader(true); // Show loading indicator
 
-
       const response = await getChatHistory(selectedChatId);
       console.log("Specific chat history:", response);
 
@@ -535,12 +409,12 @@ marked.setOptions(markedOptions);
       ) {
         const chatData = response.data[0];
 
-          // Extract and store page_type from the chat data
-      const chatPageType = chatData.page_type || "explore_knowledge";
-      console.log("Chat page_type from history:", chatPageType);
-      
-      // Store the page_type for future API calls
-      setCurrentPageType(chatPageType);
+        // Extract and store page_type from the chat data
+        const chatPageType = chatData.page_type || "explore_knowledge";
+        console.log("Chat page_type from history:", chatPageType);
+
+        // Store the page_type for future API calls
+        setCurrentPageType(chatPageType);
 
         if (chatData && chatData.responses && chatData.responses.length > 0) {
           setHideActionButtons({});
@@ -549,6 +423,8 @@ marked.setOptions(markedOptions);
 
           // Clear current chat state first
           setChatMessage([]);
+          setHideActionButtonsValue(false);
+          setShowBackButton(false);
           setAiMessages([]);
           setMessageCounters([]);
           setMessageImages([]);
@@ -796,14 +672,22 @@ marked.setOptions(markedOptions);
           maxUsage: maxUsage,
         });
 
-        if (counterData.data.explore_random_questions && Array.isArray(counterData.data.explore_random_questions)) {
-        setDynamicCuriosityQuestions(counterData.data.explore_random_questions);
-        console.log("Dynamic curiosity questions loaded:", counterData.data.explore_random_questions);
-      } else {
-        // Fallback to default questions if API doesn't provide them
-        setDynamicCuriosityQuestions(curiosityQuestions);
-        console.log("Using fallback curiosity questions");
-      }
+        if (
+          counterData.data.explore_random_questions &&
+          Array.isArray(counterData.data.explore_random_questions)
+        ) {
+          setDynamicCuriosityQuestions(
+            counterData.data.explore_random_questions
+          );
+          console.log(
+            "Dynamic curiosity questions loaded:",
+            counterData.data.explore_random_questions
+          );
+        } else {
+          // Fallback to default questions if API doesn't provide them
+          setDynamicCuriosityQuestions(curiosityQuestions);
+          console.log("Using fallback curiosity questions");
+        }
 
         // Check if user has reached their daily limit
         if (currentUsage >= maxUsage) {
@@ -891,6 +775,8 @@ marked.setOptions(markedOptions);
         setAiMessages([]);
         setAiStreamContent("");
         setAiStreaming(false);
+        setHideActionButtonsValue(false);
+        setShowBackButton(false);
         setChatMessageInput("");
         setMessageCounters([]);
         setMessageImages([]);
@@ -966,47 +852,29 @@ marked.setOptions(markedOptions);
   const handleShareClose = () => {
     setShowSharePopup(false);
   };
-  // const handleCopyShare = async () => {
-  //   try {
-  //     await navigator.clipboard.writeText(shareInput);
-  //     // alert("Link copied to clipboard!");
-  //   } catch (err) {
-  //     console.error("Failed to copy: ", err);
-  //     // Fallback for older browsers
-  //     const textArea = document.createElement("textarea");
-  //     textArea.value = shareInput;
-  //     document.body.appendChild(textArea);
-  //     textArea.select();
-  //     document.execCommand("copy");
-  //     document.body.removeChild(textArea);
-  //     // alert("Link copied to clipboard!");
-  //   }
-  // };
-
 
   const handleCopyShare = async () => {
-  try {
-    await navigator.clipboard.writeText(shareInput);
-    setShareCopyFeedback(true);
-    setTimeout(() => {
-      setShareCopyFeedback(false);
-    }, 2000);
-  } catch (err) {
-    console.error("Failed to copy: ", err);
-    // Fallback for older browsers
-    const textArea = document.createElement("textarea");
-    textArea.value = shareInput;
-    document.body.appendChild(textArea);
-    textArea.select();
-    document.execCommand("copy");
-    document.body.removeChild(textArea);
-    setShareCopyFeedback(true);
-    setTimeout(() => {
-      setShareCopyFeedback(false);
-    }, 2000);
-  }
-};
-
+    try {
+      await navigator.clipboard.writeText(shareInput);
+      setShareCopyFeedback(true);
+      setTimeout(() => {
+        setShareCopyFeedback(false);
+      }, 2000);
+    } catch (err) {
+      console.error("Failed to copy: ", err);
+      // Fallback for older browsers
+      const textArea = document.createElement("textarea");
+      textArea.value = shareInput;
+      document.body.appendChild(textArea);
+      textArea.select();
+      document.execCommand("copy");
+      document.body.removeChild(textArea);
+      setShareCopyFeedback(true);
+      setTimeout(() => {
+        setShareCopyFeedback(false);
+      }, 2000);
+    }
+  };
 
   const handleChatFeedback = async (
     liked,
@@ -1117,88 +985,42 @@ marked.setOptions(markedOptions);
     }
   }, [aiStreamContent]);
 
-  // Add this function to clean options from the response text
-  // const cleanResponseText = (text) => {
-  //   // Remove the options section from the response
-  //   // This regex matches patterns like "- **A.** option text" through the end
-  //   const cleanedText = text.replace(
-  //     /(?:\n)?(?:- \*\*[A-Z]\.\*\* .+?(?=\n- \*\*[A-Z]\.\*\*|\n---|$))+/gs,
-  //     ""
-  //   );
+  const cleanResponseText = (text) => {
+    // Check if text contains HTML tables (already processed)
+    if (text.includes("<table>")) {
+      console.log("Text contains HTML tables, preserving structure");
+      // Only remove options section and HTML comments, preserve everything else including tables
+      return text
+        .replace(
+          /(?:\n)?(?:- \*\*[A-Z]\.\*\* .+?(?=\n- \*\*[A-Z]\.\*\*|\n---|$))+/gs,
+          ""
+        )
+        .replace(
+          /(?:\n)?(?:Choose the correct option:|Select the right answer:|Options:|Choose one:)(?:\n)?/gi,
+          ""
+        )
+        .replace(
+          /<!--[\s\S]*?-->/g, // Remove HTML comments
+          ""
+        )
+        .trim();
+    }
 
-  //   // Also remove common option section headers
-  //   return cleanedText
-  //     .replace(
-  //       /(?:\n)?(?:Choose the correct option:|Select the right answer:|Options:|Choose one:)(?:\n)?/gi,
-  //       ""
-  //     )
-  //     .replace(/(?:\n)?(?:---+)(?:\n)?/g, "") // Remove separator lines
-  //     .trim(); // Remove extra whitespace
-  // };
-
-
-//   const cleanResponseText = (text) => {
-//   // Check if text contains HTML tables (already processed)
-//   if (text.includes('<table>')) {
-//     console.log("Text contains HTML tables, preserving structure");
-//     // Only remove options section, preserve everything else including tables
-//     return text.replace(
-//       /(?:\n)?(?:- \*\*[A-Z]\.\*\* .+?(?=\n- \*\*[A-Z]\.\*\*|\n---|$))+/gs,
-//       ""
-//     ).replace(
-//       /(?:\n)?(?:Choose the correct option:|Select the right answer:|Options:|Choose one:)(?:\n)?/gi,
-//       ""
-//     ).trim();
-//   }
-  
-//   // Original cleaning logic for non-table content
-//   const cleanedText = text.replace(
-//     /(?:\n)?(?:- \*\*[A-Z]\.\*\* .+?(?=\n- \*\*[A-Z]\.\*\*|\n---|$))+/gs,
-//     ""
-//   );
-
-//   return cleanedText
-//     .replace(
-//       /(?:\n)?(?:Choose the correct option:|Select the right answer:|Options:|Choose one:)(?:\n)?/gi,
-//       ""
-//     )
-//     .replace(/(?:\n)?(?:---+)(?:\n)?/g, "")
-//     .trim();
-// };
-
-
-const cleanResponseText = (text) => {
-  // Check if text contains HTML tables (already processed)
-  if (text.includes('<table>')) {
-    console.log("Text contains HTML tables, preserving structure");
-    // Only remove options section and HTML comments, preserve everything else including tables
-    return text.replace(
+    // Original cleaning logic for non-table content
+    const cleanedText = text.replace(
       /(?:\n)?(?:- \*\*[A-Z]\.\*\* .+?(?=\n- \*\*[A-Z]\.\*\*|\n---|$))+/gs,
       ""
-    ).replace(
-      /(?:\n)?(?:Choose the correct option:|Select the right answer:|Options:|Choose one:)(?:\n)?/gi,
-      ""
-    ).replace(
-      /<!--[\s\S]*?-->/g, // Remove HTML comments
-      ""
-    ).trim();
-  }
-  
-  // Original cleaning logic for non-table content
-  const cleanedText = text.replace(
-    /(?:\n)?(?:- \*\*[A-Z]\.\*\* .+?(?=\n- \*\*[A-Z]\.\*\*|\n---|$))+/gs,
-    ""
-  );
+    );
 
-  return cleanedText
-    .replace(
-      /(?:\n)?(?:Choose the correct option:|Select the right answer:|Options:|Choose one:)(?:\n)?/gi,
-      ""
-    )
-    .replace(/(?:\n)?(?:---+)(?:\n)?/g, "")
-    .replace(/<!--[\s\S]*?-->/g, "") // Remove HTML comments
-    .trim();
-};
+    return cleanedText
+      .replace(
+        /(?:\n)?(?:Choose the correct option:|Select the right answer:|Options:|Choose one:)(?:\n)?/gi,
+        ""
+      )
+      .replace(/(?:\n)?(?:---+)(?:\n)?/g, "")
+      .replace(/<!--[\s\S]*?-->/g, "") // Remove HTML comments
+      .trim();
+  };
 
   // Add function to parse options from AI response
   const parseOptionsFromMessage = (message) => {
@@ -1343,99 +1165,6 @@ const cleanResponseText = (text) => {
     }
   };
 
-  // const fetchAiStreamForEdit = (
-  //   question,
-  //   incomingChatId = null,
-  //   chatMode = "direct",
-  //   edited = true,
-  //   counterNum = null,
-  //   messageIndex = null
-  // ) => {
-  //   setAiStreaming(true);
-  //   setAiStreamContent("");
-
-  //   if (eventSourceRef.current) {
-  //     eventSourceRef.current.close();
-  //   }
-
-  //   let url = `${OnboardingApiUrl}allyapi/get_stream_data?question=${encodeURIComponent(
-  //     question
-  //   )}&chat_mode=${chatMode}&edited=${edited}`;
-
-  //   if (incomingChatId) {
-  //     url += `&chat_id=${encodeURIComponent(incomingChatId)}`;
-  //   }
-
-  //   // Only add counter_num if it's not null
-  //   if (counterNum !== null && counterNum !== undefined) {
-  //     url += `&counter_num=${counterNum}`;
-  //   } else {
-  //     console.warn(
-  //       "Editing message with null counter, skipping counter_num parameter"
-  //     );
-  //   }
-
-  //   const es = new window.EventSource(url);
-  //   eventSourceRef.current = es;
-
-  //   es.addEventListener("done", (event) => {
-  //     try {
-  //       const dataObj = JSON.parse(event.data);
-  //       if (dataObj.chat_id) {
-  //         setChatId(dataObj.chat_id);
-  //       }
-  //       if (dataObj.event_status == "inTransit" && dataObj.message) {
-  //         setAiStreamContent((prev) => prev + dataObj.message);
-  //       }
-  //       if (dataObj.event_status == "StreamCompleted") {
-  //         const oldCounter = dataObj.msg_counter;
-  //         const newCounter = dataObj.new_counter;
-
-  //         setStudentCounter((prev) => ({
-  //           ...prev,
-  //           currentUsage: newCounter,
-  //         }));
-
-  //         setMessageCounters((prev) => {
-  //           const updated = [...prev];
-  //           updated[messageIndex] = oldCounter ?? null; // Instead of oldCounter || null
-  //           return updated;
-  //         });
-  //         es.close();
-  //         setAiStreaming(false);
-
-  //         // Replace the AI response at the specific index
-  //         setAiStreamContent((latestContent) => {
-  //           setAiMessages((prev) => {
-  //             const updated = [...prev];
-  //             updated[messageIndex] = latestContent;
-  //             return updated;
-  //           });
-  //           return "";
-  //         });
-  //       }
-  //     } catch (err) {
-  //       setAiStreamContent((prev) => prev + event.data);
-  //     }
-  //   });
-
-  //   es.onerror = (error) => {
-  //     console.error("Edit SSE Error:", error);
-  //     es.close();
-  //     setAiStreaming(false);
-  //     setAiStreamContent("");
-
-  //     // Handle error in edit - keep the counter as null
-  //     setMessageCounters((prev) => {
-  //       const updated = [...prev];
-  //       updated[messageIndex] = null;
-  //       return updated;
-  //     });
-  //   };
-
-  //   es.onopen = () => {};
-  // };
-
   const fetchAiStreamForEdit = async (
     question,
     incomingChatId = null,
@@ -1501,215 +1230,123 @@ const cleanResponseText = (text) => {
 
     const es = new window.EventSource(url);
     eventSourceRef.current = es;
-
-//     es.addEventListener("done", (event) => {
-//       try {
-//         const dataObj = JSON.parse(event.data);
-//         if (dataObj.chat_id) {
-//           setChatId(dataObj.chat_id);
-//         }
-//         if (dataObj.event_status == "inTransit" && dataObj.message) {
-//            // Clean HTML comments from streaming content
-//       const cleanedMessage = dataObj.message.replace(/<!--[\s\S]*?-->/g, "");
-//       setAiStreamContent((prev) => prev + cleanedMessage);
-//         }
-//         if (dataObj.event_status == "StreamCompleted") {
-//           const oldCounter = dataObj.msg_counter;
-//           const newCounter = dataObj.new_counter;
-
-//           setStudentCounter((prev) => ({
-//             ...prev,
-//             currentUsage: newCounter,
-//           }));
-
-//           setMessageCounters((prev) => {
-//             const updated = [...prev];
-//             updated[messageIndex] = oldCounter ?? null;
-//             return updated;
-//           });
-//           es.close();
-//           setAiStreaming(false);
-
-//           // setAiStreamContent((latestContent) => {
-//           //   // Parse options and clean content for edited messages too
-//           //   const options = parseOptionsFromMessage(latestContent);
-//           //   const cleanedContent = cleanResponseText(latestContent);
-
-//           //   setAiMessages((prev) => {
-//           //     const updated = [...prev];
-//           //     updated[messageIndex] = cleanedContent; // Use cleaned content
-//           //     return updated;
-//           //   });
-
-//           //   // Update options if any
-//           //   if (options.length > 0) {
-//           //     setMessageOptions((prev) => {
-//           //       const updated = [...prev];
-//           //       updated[messageIndex] = options;
-//           //       return updated;
-//           //     });
-//           //   }
-
-//           //   return "";
-//           // });
-//   //     setAiStreamContent((latestContent) => {
-//   //   // Check if content contains tables before processing
-//   //   const hasTable = latestContent.includes('<table>') || 
-//   //                   (latestContent.includes('|') && (latestContent.includes(':---') || latestContent.includes('---')));
-    
-//   //   let finalContent = latestContent;
-//   //   let options = [];
-    
-//   //   if (hasTable) {
-//   //     console.log("Edit content has tables, preserving table structure");
-//   //     options = parseOptionsFromMessage(latestContent);
-//   //     finalContent = latestContent.replace(
-//   //       /(?:\n)?(?:- \*\*[A-Z]\.\*\* .+?(?=\n- \*\*[A-Z]\.\*\*|\n---|$))+/gs,
-//   //       ""
-//   //     ).trim();
-//   //   } else {
-//   //     options = parseOptionsFromMessage(latestContent);
-//   //     finalContent = cleanResponseText(latestContent);
-//   //   }
-
-//   //   setAiMessages((prev) => {
-//   //     const updated = [...prev];
-//   //     updated[messageIndex] = finalContent; // Use preserved content
-//   //     return updated;
-//   //   });
-
-//   //   if (options.length > 0) {
-//   //     setMessageOptions((prev) => {
-//   //       const updated = [...prev];
-//   //       updated[messageIndex] = options;
-//   //       return updated;
-//   //     });
-//   //   }
-
-//   //   return "";
-//   // });
-
-//   setAiStreamContent((latestContent) => {
-//   // Check if content contains tables before processing
-//   const hasTable = latestContent.includes('<table>') || 
-//                   (latestContent.includes('|') && (latestContent.includes(':---') || latestContent.includes('---')));
-  
-//   let finalContent = latestContent;
-//   let options = [];
-  
-//   if (hasTable) {
-//     console.log("Edit content has tables, preserving table structure");
-//     options = parseOptionsFromMessage(latestContent);
-//     finalContent = latestContent.replace(
-//       /(?:\n)?(?:- \*\*[A-Z]\.\*\* .+?(?=\n- \*\*[A-Z]\.\*\*|\n---|$))+/gs,
-//       ""
-//     ).replace(
-//       /<!--[\s\S]*?-->/g, // Remove HTML comments
-//       ""
-//     ).trim();
-//   } else {
-//     options = parseOptionsFromMessage(latestContent);
-//     finalContent = cleanResponseText(latestContent);
-//   }
-
-//   setAiMessages((prev) => {
-//     const updated = [...prev];
-//     updated[messageIndex] = finalContent; // Use preserved content
-//     return updated;
-//   });
-
-//   if (options.length > 0) {
-//     setMessageOptions((prev) => {
-//       const updated = [...prev];
-//       updated[messageIndex] = options;
-//       return updated;
-//     });
-//   }
-
-//   return "";
-// });
-      
-//         }
-//       } catch (err) {
-//         setAiStreamContent((prev) => prev + event.data);
-//       }
-//     });
-
-
-es.addEventListener("done", (event) => {
-  try {
-    const dataObj = JSON.parse(event.data);
-    if (dataObj.chat_id) {
-      setChatId(dataObj.chat_id);
-    }
-    if (dataObj.event_status == "inTransit" && dataObj.message) {
-      // Clean HTML comments from streaming content during edit
-      const cleanedMessage = dataObj.message.replace(/<!--[\s\S]*?-->/g, "");
-      setAiStreamContent((prev) => prev + cleanedMessage);
-    }
-    if (dataObj.event_status == "StreamCompleted") {
-      const oldCounter = dataObj.msg_counter;
-      const newCounter = dataObj.new_counter;
-
-      setStudentCounter((prev) => ({
-        ...prev,
-        currentUsage: newCounter,
-      }));
-
-      setMessageCounters((prev) => {
-        const updated = [...prev];
-        updated[messageIndex] = oldCounter ?? null;
-        return updated;
-      });
-      es.close();
-      setAiStreaming(false);
-
-      setAiStreamContent((latestContent) => {
-        // Check if content contains tables before processing
-        const hasTable = latestContent.includes('<table>') || 
-                        (latestContent.includes('|') && (latestContent.includes(':---') || latestContent.includes('---')));
-        
-        let finalContent = latestContent;
-        let options = [];
-        
-        if (hasTable) {
-          console.log("Edit content has tables, preserving table structure");
-          options = parseOptionsFromMessage(latestContent);
-          finalContent = latestContent.replace(
-            /(?:\n)?(?:- \*\*[A-Z]\.\*\* .+?(?=\n- \*\*[A-Z]\.\*\*|\n---|$))+/gs,
-            ""
-          ).replace(
-            /<!--[\s\S]*?-->/g, // Remove HTML comments
-            ""
-          ).trim();
-        } else {
-          options = parseOptionsFromMessage(latestContent);
-          finalContent = cleanResponseText(latestContent);
+    es.addEventListener("done", (event) => {
+      try {
+        const dataObj = JSON.parse(event.data);
+        if (dataObj.chat_id) {
+          setChatId(dataObj.chat_id);
         }
+        if (dataObj.event_status == "inTransit" && dataObj.message) {
+          // Clean HTML comments from streaming content during edit
+          const cleanedMessage = dataObj.message;
+          setAiStreamContent((prev) => prev + cleanedMessage);
+        }
+        if (dataObj.event_status == "StreamCompleted") {
+          const oldCounter = dataObj.msg_counter;
+          const newCounter = dataObj.new_counter;
+          const currentModeEdit = dataObj?.chat_mode || "guided";
+          setCurrentChatMode(currentModeEdit);
+          setStudentCounter((prev) => ({
+            ...prev,
+            currentUsage: newCounter,
+          }));
 
-        setAiMessages((prev) => {
-          const updated = [...prev];
-          updated[messageIndex] = finalContent; // Use preserved content
-          return updated;
-        });
-
-        if (options.length > 0) {
-          setMessageOptions((prev) => {
+          setMessageCounters((prev) => {
             const updated = [...prev];
-            updated[messageIndex] = options;
+            updated[messageIndex] = oldCounter ?? null;
             return updated;
           });
-        }
+          es.close();
+          setAiStreaming(false);
 
-        return "";
-      });
-    }
-  } catch (err) {
-    // Also clean HTML comments from raw event data during edit
-    const cleanedEventData = event.data.replace(/<!--[\s\S]*?-->/g, "");
-    setAiStreamContent((prev) => prev + cleanedEventData);
-  }
-});
+          setAiStreamContent((latestContent) => {
+            const showHelpOptsMatch = latestContent.match(
+              /<!--\s*show_help_opts:\s*(true|false)\s*-->/
+            );
+            const shouldHideActionButtons =
+              showHelpOptsMatch && showHelpOptsMatch[1] === "true";
+
+            const sessionEndMatch = latestContent.match(
+              /<!--\s*session_end:\s*(true|false)\s*-->/
+            );
+            const isSessionEnd =
+              sessionEndMatch && sessionEndMatch[1] === "true";
+
+            if (shouldHideActionButtons) {
+              console.log("Hiding action buttons");
+              console.log("Match found:", showHelpOptsMatch);
+              console.log("Raw content:", latestContent);
+            } else {
+              console.log("Not hiding action buttons");
+              console.log("Match result:", showHelpOptsMatch);
+            }
+
+            // If session_end is true, show back button
+            if (isSessionEnd) {
+              setShowBackButton(true);
+              setAiStreaming(true);
+            }
+
+            // If show_help_opts is true, hide the action buttons for this message
+            if (shouldHideActionButtons) {
+              setHideActionButtonsValue(true);
+            } else {
+              setHideActionButtonsValue(false);
+            }
+
+            // Check if content contains tables before processing
+            const hasTable =
+              latestContent.includes("<table>") ||
+              (latestContent.includes("|") &&
+                (latestContent.includes(":---") ||
+                  latestContent.includes("---")));
+
+            let finalContent = latestContent;
+            let options = [];
+
+            if (hasTable) {
+              console.log(
+                "Edit content has tables, preserving table structure"
+              );
+              options = parseOptionsFromMessage(latestContent);
+              finalContent = latestContent
+                .replace(
+                  /(?:\n)?(?:- \*\*[A-Z]\.\*\* .+?(?=\n- \*\*[A-Z]\.\*\*|\n---|$))+/gs,
+                  ""
+                )
+                .replace(
+                  /<!--[\s\S]*?-->/g, // Remove HTML comments
+                  ""
+                )
+                .trim();
+            } else {
+              options = parseOptionsFromMessage(latestContent);
+              finalContent = cleanResponseText(latestContent);
+            }
+
+            setAiMessages((prev) => {
+              const updated = [...prev];
+              updated[messageIndex] = finalContent; // Use preserved content
+              return updated;
+            });
+
+            if (options.length > 0) {
+              setMessageOptions((prev) => {
+                const updated = [...prev];
+                updated[messageIndex] = options;
+                return updated;
+              });
+            }
+
+            return "";
+          });
+        }
+      } catch (err) {
+        // Also clean HTML comments from raw event data during edit
+        const cleanedEventData = event.data.replace(/<!--[\s\S]*?-->/g, "");
+        setAiStreamContent((prev) => prev + cleanedEventData);
+      }
+    });
     es.onerror = (error) => {
       console.error("Edit SSE Error:", error);
       es.close();
@@ -1751,15 +1388,17 @@ es.addEventListener("done", (event) => {
     // Clear all chat-related states to start fresh
     console.log("Clearing all ChatBot states");
 
-     setCurrentPageType(null);
+    setCurrentPageType(null);
     setHideActionButtons({});
     // Clear all chat-related states
     setShowLimitReachedScreen(false);
     setCopyFeedback({}); // Add this line
-  setShareCopyFeedback(false); // Add this line
-  
+    setShareCopyFeedback(false); // Add this line
+
     setChatMessage([]);
     setAiMessages([]);
+    setHideActionButtonsValue(false);
+    setShowBackButton(false);
     setAiStreamContent("");
     setAiStreaming(false);
     setChatMessageInput("");
@@ -1856,17 +1495,6 @@ es.addEventListener("done", (event) => {
     }
   };
 
-  //   useEffect(() => {
-  //   // Scroll to bottom when LWA clone data is loaded
-  //   if (lwaCloneData && isReviewButtonAttemptText) {
-  //     setTimeout(() => {
-  //       requestAnimationFrame(() => {
-  //         setTimeout(() => scrollToBottom(), 150);
-  //       });
-  //     }, 300);
-  //   }
-  // }, [lwaCloneData, isReviewButtonAttemptText]);
-
   const handleLwaOptionSelect = (optionIndex, optionText) => {
     // Prevent selection if already selected or AI is streaming
     if (lwaOptionSelected || aiStreaming) {
@@ -1915,7 +1543,8 @@ es.addEventListener("done", (event) => {
 
     // Build URL with the specific parameters for LWA option selection
     let url = `${OnboardingApiUrl}allyapi/get_stream_data?review_question_id=${encodeURIComponent(
-      lwaCloneData?.question_id)}&chat_mode=guided&page_type=similar_question&option_selected=${selectedOptionIndex}`;
+      lwaCloneData?.question_id
+    )}&chat_mode=guided&page_type=similar_question&option_selected=${selectedOptionIndex}`;
 
     // Add chat_id if available
     if (chatId) {
@@ -1946,14 +1575,17 @@ es.addEventListener("done", (event) => {
         }
         if (dataObj.event_status == "inTransit" && dataObj.message) {
           setAiStreamContent((prev) => {
-        // Clean HTML comments from streaming content
-        const cleanedMessage = dataObj.message.replace(/<!--[\s\S]*?-->/g, "");
-        const newContent = prev + cleanedMessage;
-        requestAnimationFrame(() => {
-          setTimeout(() => scrollToBottom(), 150);
-        });
-        return newContent;
-      });
+            // Clean HTML comments from streaming content
+            const cleanedMessage = dataObj.message.replace(
+              /<!--[\s\S]*?-->/g,
+              ""
+            );
+            const newContent = prev + cleanedMessage;
+            requestAnimationFrame(() => {
+              setTimeout(() => scrollToBottom(), 150);
+            });
+            return newContent;
+          });
         }
         if (dataObj.event_status == "StreamCompleted") {
           const oldCounter = dataObj.msg_counter;
@@ -2039,200 +1671,6 @@ es.addEventListener("done", (event) => {
 
     es.onopen = () => {};
   };
-
-  //   const fetchAiStream = (
-  //   question = null,
-  //   incomingChatId = null,
-  //   chatMode = "direct"
-  // ) => {
-  //   setAiStreaming(true);
-  //   setAiStreamContent("");
-  //   currentQuestionIdxRef.current = chatMessage.length;
-  //   console.log("Current question index:", currentQuestionIdxRef.current);
-  //   console.log("Message counters length before:", messageCounters.length);
-
-  //   if (eventSourceRef.current) {
-  //     eventSourceRef.current.close();
-  //   }
-
-  //   let url = "";
-
-  //   // Use props directly instead of state to avoid timing issues
-  //   const isInitialReviewCall =
-  //     review_my_attempt &&
-  //     currentQuestionId &&
-  //     !question &&
-  //     chatMessage.length < 1;
-
-  //   console.log("Review check:", {
-  //     review_my_attempt,
-  //     currentQuestionId,
-  //     question,
-  //     chatMessageLength: chatMessage.length,
-  //     isInitialReviewCall,
-  //     reviewQuestionAsked,
-  //   });
-
-  //   // Check if coming from review mode
-  //   if (isInitialReviewCall) {
-  //     // Use question_id for review mode with direct chat mode
-  //     console.log("In review mode, using question_id:", currentQuestionId);
-  //     url = `${OnboardingApiUrl}allyapi/get_stream_data?review_question_id=${encodeURIComponent(
-  //       currentQuestionId
-  //     )}&chat_mode=guided`;
-  //     console.log("Review mode URL:", url);
-  //   } else {
-  //     console.log("In review mode, dddd using question_id:", currentQuestionId);
-  //     // Normal mode - use question text
-  //     url = `${OnboardingApiUrl}allyapi/get_stream_data?question=${encodeURIComponent(
-  //       question
-  //     )}&chat_mode=${chatMode}`;
-
-  //     // Add page_type based on the current mode/screen
-  //     let pageType = 'explore_knowledge'; // default
-  //     if (review_my_attempt) {
-  //       pageType = 'review_attempt';
-  //     } else if (isReviewButtonAttemptText == true){
-  //       pageType = 'similar_question';
-  //     } if (chatMode === 'solve_doubt' || isFromSolveDoubts) {
-  //       pageType = 'solve_doubts';
-  //     } else if (chatMode === 'guided') {
-  //       pageType = 'explore_knowledge';
-  //     } else if (chatMode === 'direct') {
-  //       pageType = 'explore_knowledge';
-  //     }
-
-  //     url += `&page_type=${pageType}`;
-
-  //     console.log("Normal mode URL:", url);
-  //   }
-
-  //   if (incomingChatId) {
-  //     url += `&chat_id=${encodeURIComponent(incomingChatId)}`;
-  //   }
-
-  //   // Add image URL to the request if available
-  //   if (imageUrl) {
-  //     url += `&image_url=${encodeURIComponent(imageUrl)}`;
-  //   }
-
-  //   // Add additional review mode parameters
-  //   if (isInitialReviewCall) {
-  //     if (selectedOption !== null && selectedOption !== undefined) {
-  //       url += `&option_selected=${selectedOption}`;
-  //     }
-  //   }
-
-  //   console.log("Final API URL:", url);
-
-  //   const es = new window.EventSource(url);
-  //   eventSourceRef.current = es;
-
-  //   es.addEventListener("done", (event) => {
-  //     try {
-  //       const dataObj = JSON.parse(event.data);
-  //       if (dataObj.chat_id) {
-  //         setChatId(dataObj.chat_id);
-  //       }
-  //       if (dataObj.event_status == "inTransit" && dataObj.message) {
-  //         setAiStreamContent((prev) => {
-  //           const newContent = prev + dataObj.message;
-  //           requestAnimationFrame(() => {
-  //             setTimeout(() => scrollToBottom(), 150);
-  //           });
-  //           return newContent;
-  //         });
-  //       }
-  //       if (dataObj.event_status == "StreamCompleted") {
-  //         setReviewQuestionAsked(false); // Reset after completion
-  //         const oldCounter = dataObj.msg_counter;
-  //         const newCounter = dataObj.new_counter;
-
-  //         setStudentCounter((prev) => ({
-  //           ...prev,
-  //           currentUsage: newCounter,
-  //         }));
-
-  //         setMessageCounters((prev) => {
-  //           const updated = [...prev];
-  //           const targetIndex = currentQuestionIdxRef.current;
-  //           console.log(
-  //             "Updating counter at index:",
-  //             targetIndex,
-  //             "with value:",
-  //             oldCounter
-  //           );
-  //           updated[targetIndex] = oldCounter ?? null;
-  //           return updated;
-  //         });
-
-  //         es.close();
-  //         setAiStreaming(false);
-
-  //         // Reset LWA option selection after AI response is complete
-  //         if (isReviewButtonAttemptText && lwaOptionSelected) {
-  //           setLwaOptionSelected(false);
-  //         }
-
-  //         setAiStreamContent((latestContent) => {
-  //           const options = parseOptionsFromMessage(latestContent);
-  //           const cleanedContent = cleanResponseText(latestContent);
-
-  //           setAiMessages((prev) => {
-  //             const updated = [...prev];
-  //             updated[currentQuestionIdxRef.current] = cleanedContent;
-  //             return updated;
-  //           });
-
-  //           if (options.length > 0) {
-  //             setMessageOptions((prev) => {
-  //               const updated = [...prev];
-  //               updated[currentQuestionIdxRef.current] = options;
-  //               return updated;
-  //             });
-  //           }
-
-  //           requestAnimationFrame(() => {
-  //             setTimeout(() => scrollToBottom(), 150);
-  //           });
-  //           return "";
-  //         });
-
-  //         clearImageAfterSending();
-  //       }
-  //     } catch (err) {
-  //       setAiStreamContent((prev) => prev + event.data);
-  //     }
-  //   });
-
-  //   es.onerror = (error) => {
-  //     console.error("SSE Error:", error);
-  //     es.close();
-  //     setAiStreaming(false);
-
-  //     // Reset LWA option selection on error
-  //     if (isReviewButtonAttemptText && lwaOptionSelected) {
-  //       setLwaOptionSelected(false);
-  //     }
-
-  //     setMessageCounters((prev) => {
-  //       const updated = [...prev];
-  //       updated[currentQuestionIdxRef.current] = null;
-  //       return updated;
-  //     });
-  //     setAiMessages((prev) => {
-  //       const updated = [...prev];
-  //       updated[currentQuestionIdxRef.current] = "";
-  //       return updated;
-  //     });
-  //     setAiStreamContent("");
-
-  //     console.log("Error occurred while fetching AI response");
-  //   };
-
-  //   es.onopen = () => {};
-  // };
-
   const fetchAiStream = async (
     question = null,
     incomingChatId = null,
@@ -2347,14 +1785,15 @@ es.addEventListener("done", (event) => {
         }
         if (dataObj.event_status == "inTransit" && dataObj.message) {
           setAiStreamContent((prev) => {
-        // Clean the incoming message chunk of HTML comments
-        const cleanedMessage = dataObj.message.replace(/<!--[\s\S]*?-->/g, "");
-        const newContent = prev + cleanedMessage;
-        requestAnimationFrame(() => {
-          setTimeout(() => scrollToBottom(), 150);
-        });
-        return newContent;
-      });
+            // Clean the incoming message chunk of HTML comments
+            // const cleanedMessage = dataObj.message.replace(/<!--[\s\S]*?-->/g, "");
+            const cleanedMessage = dataObj.message;
+            const newContent = prev + cleanedMessage;
+            requestAnimationFrame(() => {
+              setTimeout(() => scrollToBottom(), 150);
+            });
+            return newContent;
+          });
         }
         if (dataObj.event_status == "StreamCompleted") {
           setReviewQuestionAsked(false); // Reset after completion
@@ -2381,75 +1820,90 @@ es.addEventListener("done", (event) => {
 
           es.close();
           setAiStreaming(false);
-
-          // setAiStreamContent((latestContent) => {
-          //   const options = parseOptionsFromMessage(latestContent);
-          //   const cleanedContent = cleanResponseText(latestContent);
-
-          //   setAiMessages((prev) => {
-          //     const updated = [...prev];
-          //     updated[currentQuestionIdxRef.current] = cleanedContent;
-          //     return updated;
-          //   });
-
-          //   if (options.length > 0) {
-          //     setMessageOptions((prev) => {
-          //       const updated = [...prev];
-          //       updated[currentQuestionIdxRef.current] = options;
-          //       return updated;
-          //     });
-          //   }
-
-          //   requestAnimationFrame(() => {
-          //     setTimeout(() => scrollToBottom(), 150);
-          //   });
-          //   return "";
-          // });
-
-
           setAiStreamContent((latestContent) => {
-    // Check if content contains tables before processing
-    const hasTable = latestContent.includes('<table>') || 
-                    (latestContent.includes('|') && (latestContent.includes(':---') || latestContent.includes('---')));
-    
-    let finalContent = latestContent;
-    let options = [];
-    
-    if (hasTable) {
-      console.log("Content has tables, preserving table structure");
-      // For content with tables, only parse options but don't clean the response
-      options = parseOptionsFromMessage(latestContent);
-      
-      // Only remove options section, but preserve tables
-      finalContent = latestContent.replace(
-        /(?:\n)?(?:- \*\*[A-Z]\.\*\* .+?(?=\n- \*\*[A-Z]\.\*\*|\n---|$))+/gs,
-        ""
-      ).trim();
-    } else {
-      // For content without tables, use normal processing
-      options = parseOptionsFromMessage(latestContent);
-      finalContent = cleanResponseText(latestContent);
-    }
+            // IMPORTANT: Check for flags in the RAW content BEFORE any cleaning
+            const showHelpOptsMatch = latestContent.match(
+              /<!--\s*show_help_opts:\s*(true|false)\s*-->/
+            );
+            const shouldHideActionButtons =
+              showHelpOptsMatch && showHelpOptsMatch[1] === "true";
 
-    setAiMessages((prev) => {
-      const updated = [...prev];
-      updated[currentQuestionIdxRef.current] = finalContent;
-      return updated;
-    });
+            const sessionEndMatch = latestContent.match(
+              /<!--\s*session_end:\s*(true|false)\s*-->/
+            );
+            const isSessionEnd =
+              sessionEndMatch && sessionEndMatch[1] === "true";
 
-    if (options.length > 0) {
-      setMessageOptions((prev) => {
-        const updated = [...prev];
-        updated[currentQuestionIdxRef.current] = options;
-        return updated;
-      });
-    }
+            if (shouldHideActionButtons) {
+              console.log("Hiding action buttons");
+              console.log("Match found:", showHelpOptsMatch);
+              console.log("Raw content:", latestContent);
+            } else {
+              console.log("Not hiding action buttons");
+              console.log("Match result:", showHelpOptsMatch);
+            }
 
-    requestAnimationFrame(() => {
-      setTimeout(() => scrollToBottom(), 150);
-    });
-    return "";
-  });
+            // If session_end is true, show back button
+            if (isSessionEnd) {
+              setShowBackButton(true);
+              setAiStreaming(true);
+            }
+
+            // If show_help_opts is true, show the action buttons for this message
+            if (shouldHideActionButtons) {
+              setHideActionButtonsValue(true);
+            } else {
+              setHideActionButtonsValue(false);
+            }
+
+            // Check if content contains tables before processing
+            const hasTable =
+              latestContent.includes("<table>") ||
+              (latestContent.includes("|") &&
+                (latestContent.includes(":---") ||
+                  latestContent.includes("---")));
+
+            let finalContent = latestContent;
+            let options = [];
+
+            if (hasTable) {
+              console.log("Content has tables, preserving table structure");
+              // For content with tables, only parse options but don't clean the response
+              options = parseOptionsFromMessage(latestContent);
+
+              // Only remove options section, but preserve tables
+              finalContent = latestContent
+                .replace(
+                  /(?:\n)?(?:- \*\*[A-Z]\.\*\* .+?(?=\n- \*\*[A-Z]\.\*\*|\n---|$))+/gs,
+                  ""
+                )
+                .trim();
+            } else {
+              // For content without tables, use normal processing
+              options = parseOptionsFromMessage(latestContent);
+              finalContent = cleanResponseText(latestContent);
+            }
+
+            setAiMessages((prev) => {
+              const updated = [...prev];
+              updated[currentQuestionIdxRef.current] = finalContent;
+              return updated;
+            });
+
+            if (options.length > 0) {
+              setMessageOptions((prev) => {
+                const updated = [...prev];
+                updated[currentQuestionIdxRef.current] = options;
+                return updated;
+              });
+            }
+
+            requestAnimationFrame(() => {
+              setTimeout(() => scrollToBottom(), 150);
+            });
+            clearImageAfterSending();
+            return "";
+          });
 
           clearImageAfterSending();
         }
@@ -2496,6 +1950,13 @@ es.addEventListener("done", (event) => {
     // const selectedText = `${option.letter}. ${option.text}`;
     const selectedText = option.text;
     setChatMessage((prev) => [...prev, selectedText]);
+
+    setMessageCounters((prev) => [...prev, null]);
+    setMessageImages((prev) => [...prev, null]); // This should be null for option selections
+
+    // Clear image state when selecting an option since it's text-only
+    clearImageAfterSending();
+
     fetchAiStream(selectedText, chatId, currentChatMode);
   };
 
@@ -2503,6 +1964,7 @@ es.addEventListener("done", (event) => {
     setSelectedImage(null);
     setImageUrl("");
     setImageError("");
+    setIsImageLoading(false);
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
     }
@@ -2621,528 +2083,166 @@ es.addEventListener("done", (event) => {
     },
   };
 
-  // function MarkdownWithMath({ content }) {
-  //   const containerRef = useRef(null);
-
-  //   useEffect(() => {
-  //     // Small delay to ensure DOM is ready before MathJax processes
-  //     const timer = setTimeout(() => {
-  //       if (containerRef.current && window.MathJax) {
-  //         try {
-  //           window.MathJax.typesetPromise([containerRef.current]).catch(
-  //             (err) => {
-  //               console.warn("MathJax typesetting failed:", err);
-  //             }
-  //           );
-  //         } catch (error) {
-  //           console.warn("MathJax error:", error);
-  //         }
-  //       }
-  //     }, 100);
-
-  //     return () => clearTimeout(timer);
-  //   }, [content]);
-
-  //   const html = marked.parse(content);
-
-  //   return (
-  //     <MathJaxContext config={mathJaxConfig}>
-  //       <div
-  //         ref={containerRef}
-  //         className="message-content"
-  //         dangerouslySetInnerHTML={{ __html: html }}
-  //       />
-  //     </MathJaxContext>
-  //   );
-  // }
-
-  // function MarkdownWithMath({ content }) {
-  //   const containerRef = useRef(null);
-
-  //   useEffect(() => {
-  //     // Apply custom styles to list elements
-  //     if (containerRef.current) {
-  //       // Style unordered lists
-  //       const ulElements = containerRef.current.querySelectorAll("ul");
-  //       ulElements.forEach((ul) => {
-  //         ul.style.marginLeft = "22px";
-  //         ul.style.paddingLeft = "0";
-  //       });
-
-  //       // Style ordered lists
-  //       const olElements = containerRef.current.querySelectorAll("ol");
-  //       olElements.forEach((ol) => {
-  //         ol.style.marginLeft = "22px";
-  //         ol.style.paddingLeft = "0";
-  //       });
-  //     }
-
-  //     // Small delay to ensure DOM is ready before MathJax processes
-  //     const timer = setTimeout(() => {
-  //       if (containerRef.current && window.MathJax) {
-  //         try {
-  //           window.MathJax.typesetPromise([containerRef.current]).catch(
-  //             (err) => {
-  //               console.warn("MathJax typesetting failed:", err);
-  //             }
-  //           );
-  //         } catch (error) {
-  //           console.warn("MathJax error:", error);
-  //         }
-  //       }
-  //     }, 100);
-
-  //     return () => clearTimeout(timer);
-  //   }, [content]);
-
-  //   const html = marked.parse(content);
-
-  //   return (
-  //     <MathJaxContext config={mathJaxConfig}>
-  //       <div
-  //         ref={containerRef}
-  //         className="message-content"
-  //         dangerouslySetInnerHTML={{ __html: html }}
-  //       />
-  //     </MathJaxContext>
-  //   );
-  // }
-
-// function MarkdownWithMath({ content }) {
-//   const containerRef = useRef(null);
-
-//   useEffect(() => {
-//     if (containerRef.current) {
-//       const ulElements = containerRef.current.querySelectorAll("ul");
-//       ulElements.forEach((ul) => {
-//         ul.style.marginLeft = "22px";
-//         ul.style.paddingLeft = "0";
-//       });
-
-//       const olElements = containerRef.current.querySelectorAll("ol");
-//       olElements.forEach((ol) => {
-//         ol.style.marginLeft = "22px";
-//         ol.style.paddingLeft = "0";
-//       });
-//     }
-
-//     const timer = setTimeout(() => {
-//       if (containerRef.current && window.MathJax) {
-//         try {
-//           window.MathJax.typesetPromise([containerRef.current]).catch(
-//             (err) => console.warn("MathJax typesetting failed:", err)
-//           );
-//         } catch (error) {
-//           console.warn("MathJax error:", error);
-//         }
-//       }
-//     }, 100);
-
-//     return () => clearTimeout(timer);
-//   }, [content]);
-
-//   // Function to manually convert tables if marked fails
-//   const processContent = (text) => {
-//     // Check if content has table-like structure
-//     const hasTable = text.includes('|') && (text.includes(':---') || text.includes('---'));
-    
-//     if (hasTable) {
-//       console.log("Processing table content:", text);
-      
-//       // Try marked first
-//       let processed = marked.parse(text);
-      
-//       // If marked didn't create table tags, try manual processing
-//       if (!processed.includes('<table>')) {
-//         console.log("Marked didn't create table, trying manual conversion");
-        
-//         // Simple table regex for the specific format in your response
-//         const tableRegex = /(\|[^|\n]*\|[\s]*\n)(\|[\s]*:?-+:?[\s]*\|[\s]*:?-+:?[\s]*\|[\s]*:?-+:?[\s]*\|[\s]*\n)((\|[^|\n]*\|[\s]*\n)*)/g;
-        
-//         processed = text.replace(tableRegex, (match, header, separator, rows) => {
-//           console.log("Converting table:", { header, separator, rows });
-          
-//           // Parse header
-//           const headerCells = header.trim()
-//             .replace(/^\||\|$/g, '') // Remove leading/trailing |
-//             .split('|')
-//             .map(cell => cell.trim());
-          
-//           // Parse rows
-//           const rowsData = rows.trim().split('\n')
-//             .filter(row => row.trim())
-//             .map(row => 
-//               row.trim()
-//                 .replace(/^\||\|$/g, '') // Remove leading/trailing |
-//                 .split('|')
-//                 .map(cell => cell.trim())
-//             );
-          
-//           // Generate HTML table
-//           let tableHtml = '<table>\n<thead>\n<tr>\n';
-//           headerCells.forEach(cell => {
-//             tableHtml += `<th>${cell}</th>\n`;
-//           });
-//           tableHtml += '</tr>\n</thead>\n<tbody>\n';
-          
-//           rowsData.forEach(row => {
-//             tableHtml += '<tr>\n';
-//             row.forEach(cell => {
-//               tableHtml += `<td>${cell}</td>\n`;
-//             });
-//             tableHtml += '</tr>\n';
-//           });
-          
-//           tableHtml += '</tbody>\n</table>\n';
-          
-//           console.log("Generated table HTML:", tableHtml);
-//           return tableHtml;
-//         });
-        
-//         // Parse the rest with marked
-//         processed = marked.parse(processed);
-//       }
-      
-//       return processed;
-//     }
-    
-//     // For non-table content, use marked normally
-//     return marked.parse(text);
-//   };
-
-//   const html = processContent(content);
-
-//   return (
-//     <MathJaxContext config={mathJaxConfig}>
-//       <div
-//         ref={containerRef}
-//         className="message-content"
-//         dangerouslySetInnerHTML={{ __html: html }}
-//       />
-//     </MathJaxContext>
-//   );
-// }
-
-
-function MarkdownWithMath({ content }) {
-  const containerRef = useRef(null);
-
-  // useEffect(() => {
-  //   if (containerRef.current) {
-  //     const ulElements = containerRef.current.querySelectorAll("ul");
-  //     ulElements.forEach((ul) => {
-  //       ul.style.marginLeft = "22px";
-  //       ul.style.paddingLeft = "0";
-  //     });
-
-  //     const olElements = containerRef.current.querySelectorAll("ol");
-  //     olElements.forEach((ol) => {
-  //       ol.style.marginLeft = "22px";
-  //       ol.style.paddingLeft = "0";
-  //     });
-
-  //     // Add minimal table styling for borders only
-  //     const tableElements = containerRef.current.querySelectorAll("table");
-  //     tableElements.forEach((table) => {
-  //       table.style.borderCollapse = "collapse";
-  //       table.style.border = "1px solid #ddd";
-  //       table.style.margin = "10px 0";
-  //     });
-
-  //     const thElements = containerRef.current.querySelectorAll("th");
-  //     thElements.forEach((th) => {
-  //       th.style.border = "1px solid #ddd";
-  //       th.style.padding = "5px";
-  //       th.style.textAlign = "left";
-  //       th.style.backgroundColor = "#f5f5f5";
-  //       th.style.fontWeight = "bold";
-  //       th.style.fontSize = "12px";
-  //     });
-
-  //     const tdElements = containerRef.current.querySelectorAll("td");
-  //     tdElements.forEach((td) => {
-  //       td.style.border = "1px solid #ddd";
-  //       td.style.padding = "5px";
-  //       td.style.textAlign = "left";
-  //       td.style.fontSize = "12px";
-  //     });
-  //   }
-
-  //   const timer = setTimeout(() => {
-  //     if (containerRef.current && window.MathJax) {
-  //       try {
-  //         window.MathJax.typesetPromise([containerRef.current]).catch(
-  //           (err) => console.warn("MathJax typesetting failed:", err)
-  //         );
-  //       } catch (error) {
-  //         console.warn("MathJax error:", error);
-  //       }
-  //     }
-  //   }, 100);
-
-  //   return () => clearTimeout(timer);
-  // }, [content]);
-
-  // Function to manually convert tables if marked fails
-  // const processContent = (text) => {
-  //   // Check if content has table-like structure
-  //   const hasTable = text.includes('|') && (text.includes(':---') || text.includes('---'));
-    
-  //   if (hasTable) {
-  //     console.log("Processing table content:", text);
-      
-  //     // Try marked first
-  //     let processed = marked.parse(text);
-      
-  //     // If marked didn't create table tags, try manual processing
-  //     if (!processed.includes('<table>')) {
-  //       console.log("Marked didn't create table, trying manual conversion");
-        
-  //       // Simple table regex for the specific format in your response
-  //       const tableRegex = /(\|[^|\n]*\|[\s]*\n)(\|[\s]*:?-+:?[\s]*\|[\s]*:?-+:?[\s]*\|[\s]*:?-+:?[\s]*\|[\s]*\n)((\|[^|\n]*\|[\s]*\n)*)/g;
-        
-  //       processed = text.replace(tableRegex, (match, header, separator, rows) => {
-  //         console.log("Converting table:", { header, separator, rows });
-          
-  //         // Parse header
-  //         const headerCells = header.trim()
-  //           .replace(/^\||\|$/g, '') // Remove leading/trailing |
-  //           .split('|')
-  //           .map(cell => cell.trim());
-          
-  //         // Parse rows
-  //         const rowsData = rows.trim().split('\n')
-  //           .filter(row => row.trim())
-  //           .map(row => 
-  //             row.trim()
-  //               .replace(/^\||\|$/g, '') // Remove leading/trailing |
-  //               .split('|')
-  //               .map(cell => cell.trim())
-  //           );
-          
-  //         // Generate HTML table
-  //         let tableHtml = '<table>\n<thead>\n<tr>\n';
-  //         headerCells.forEach(cell => {
-  //           tableHtml += `<th>${cell}</th>\n`;
-  //         });
-  //         tableHtml += '</tr>\n</thead>\n<tbody>\n';
-          
-  //         rowsData.forEach(row => {
-  //           tableHtml += '<tr>\n';
-  //           row.forEach(cell => {
-  //             tableHtml += `<td>${cell}</td>\n`;
-  //           });
-  //           tableHtml += '</tr>\n';
-  //         });
-          
-  //         tableHtml += '</tbody>\n</table>\n';
-          
-  //         console.log("Generated table HTML:", tableHtml);
-  //         return tableHtml;
-  //       });
-        
-  //       // Parse the rest with marked
-  //       processed = marked.parse(processed);
-  //     }
-      
-  //     return processed;
-  //   }
-    
-  //   // For non-table content, use marked normally
-  //   return marked.parse(text);
-  // };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  useEffect(() => {
-  if (containerRef.current) {
-    const ulElements = containerRef.current.querySelectorAll("ul");
-    ulElements.forEach((ul) => {
-      ul.style.marginLeft = "22px";
-      ul.style.paddingLeft = "0";
-    });
-    const olElements = containerRef.current.querySelectorAll("ol");
-    olElements.forEach((ol) => {
-      ol.style.marginLeft = "22px";
-      ol.style.paddingLeft = "0";
-    });
-    // Style table wrapper divs for better control
-    const tableWrappers = containerRef.current.querySelectorAll(".table-wrapper");
-    tableWrappers.forEach((wrapper) => {
-      wrapper.style.overflowX = "auto";
-      wrapper.style.margin = "15px 0";
-      wrapper.style.borderRadius = "8px";
-      wrapper.style.border = "1px solid #E0E0E0";
-      wrapper.style.backgroundColor = "#fff";
-    });
-    // Add minimal table styling for borders only
-    const tableElements = containerRef.current.querySelectorAll("table");
-    tableElements.forEach((table) => {
-      table.style.borderCollapse = "collapse";
-      table.style.border = "none"; // Remove border since wrapper has it
-      table.style.margin = "0";
-      table.style.width = "100%";
-      table.style.minWidth = "400px"; // Ensure minimum width for readability
-    });
-    const thElements = containerRef.current.querySelectorAll("th");
-    thElements.forEach((th) => {
-      th.style.border = "1px solid #ddd";
-      th.style.padding = "12px 8px";
-      th.style.textAlign = "left";
-      th.style.backgroundColor = "#F8F9FA";
-      th.style.fontWeight = "bold";
-      th.style.fontSize = "14px";
-      th.style.color = "#495057";
-    });
-    const tdElements = containerRef.current.querySelectorAll("td");
-    tdElements.forEach((td) => {
-      td.style.border = "1px solid #ddd";
-      td.style.padding = "10px 8px";
-      td.style.textAlign = "left";
-      td.style.fontSize = "14px";
-      td.style.color = "#333";
-    });
-    // Add hover effect for table rows
-    const trElements = containerRef.current.querySelectorAll("tbody tr");
-    trElements.forEach((tr) => {
-      tr.addEventListener('mouseenter', () => {
-        tr.style.backgroundColor = '#F5F5F5';
-      });
-      tr.addEventListener('mouseleave', () => {
-        tr.style.backgroundColor = 'transparent';
-      });
-    });
-  }
-  const timer = setTimeout(() => {
-    if (containerRef.current && window.MathJax) {
-      try {
-        window.MathJax.typesetPromise([containerRef.current]).catch(
-          (err) => console.warn("MathJax typesetting failed:", err)
-        );
-      } catch (error) {
-        console.warn("MathJax error:", error);
-      }
-    }
-  }, 100);
-  return () => clearTimeout(timer);
-}, [content]);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  const processContent = (text) => {
-  // Check if content has table-like structure
-  const hasTable = text.includes('|') && (text.includes(':---') || text.includes('---'));
-  if (hasTable) {
-    console.log("Processing table content:", text);
-    // Try marked first
-    let processed = marked.parse(text);
-    // If marked didn't create table tags, try manual processing
-    if (!processed.includes('<table>')) {
-      console.log("Marked didn't create table, trying manual conversion");
-      // Simple table regex for the specific format in your response
-      const tableRegex = /(\|[^|\n]*\|[\s]*\n)(\|[\s]*:?-+:?[\s]*\|[\s]*:?-+:?[\s]*\|[\s]*:?-+:?[\s]*\|[\s]*\n)((\|[^|\n]*\|[\s]*\n)*)/g;
-      processed = text.replace(tableRegex, (match, header, separator, rows) => {
-        console.log("Converting table:", { header, separator, rows });
-        // Parse header
-        const headerCells = header.trim()
-          .replace(/^\||\|$/g, '') // Remove leading/trailing |
-          .split('|')
-          .map(cell => cell.trim());
-        // Parse rows
-        const rowsData = rows.trim().split('\n')
-          .filter(row => row.trim())
-          .map(row =>
-            row.trim()
-              .replace(/^\||\|$/g, '') // Remove leading/trailing |
-              .split('|')
-              .map(cell => cell.trim())
-          );
-        // Generate HTML table wrapped in a div
-        let tableHtml = '<div class="table-wrapper">\n<table>\n<thead>\n<tr>\n';
-        headerCells.forEach(cell => {
-          tableHtml += `<th>${cell}</th>\n`;
+  function MarkdownWithMath({ content }) {
+    const containerRef = useRef(null);
+    useEffect(() => {
+      if (containerRef.current) {
+        const ulElements = containerRef.current.querySelectorAll("ul");
+        ulElements.forEach((ul) => {
+          ul.style.marginLeft = "22px";
+          ul.style.paddingLeft = "0";
         });
-        tableHtml += '</tr>\n</thead>\n<tbody>\n';
-        rowsData.forEach(row => {
-          tableHtml += '<tr>\n';
-          row.forEach(cell => {
-            tableHtml += `<td>${cell}</td>\n`;
+        const olElements = containerRef.current.querySelectorAll("ol");
+        olElements.forEach((ol) => {
+          ol.style.marginLeft = "22px";
+          ol.style.paddingLeft = "0";
+        });
+        // Style table wrapper divs for better control
+        const tableWrappers =
+          containerRef.current.querySelectorAll(".table-wrapper");
+        tableWrappers.forEach((wrapper) => {
+          wrapper.style.overflowX = "auto";
+          wrapper.style.margin = "15px 0";
+          wrapper.style.borderRadius = "8px";
+          wrapper.style.border = "1px solid #E0E0E0";
+          wrapper.style.backgroundColor = "#fff";
+        });
+        // Add minimal table styling for borders only
+        const tableElements = containerRef.current.querySelectorAll("table");
+        tableElements.forEach((table) => {
+          table.style.borderCollapse = "collapse";
+          table.style.border = "none"; // Remove border since wrapper has it
+          table.style.margin = "0";
+          table.style.width = "100%";
+          table.style.minWidth = "400px"; // Ensure minimum width for readability
+        });
+        const thElements = containerRef.current.querySelectorAll("th");
+        thElements.forEach((th) => {
+          th.style.border = "1px solid #ddd";
+          th.style.padding = "12px 8px";
+          th.style.textAlign = "left";
+          th.style.backgroundColor = "#F8F9FA";
+          th.style.fontWeight = "bold";
+          th.style.fontSize = "14px";
+          th.style.color = "#495057";
+        });
+        const tdElements = containerRef.current.querySelectorAll("td");
+        tdElements.forEach((td) => {
+          td.style.border = "1px solid #ddd";
+          td.style.padding = "10px 8px";
+          td.style.textAlign = "left";
+          td.style.fontSize = "14px";
+          td.style.color = "#333";
+        });
+        // Add hover effect for table rows
+        const trElements = containerRef.current.querySelectorAll("tbody tr");
+        trElements.forEach((tr) => {
+          tr.addEventListener("mouseenter", () => {
+            tr.style.backgroundColor = "#F5F5F5";
           });
-          tableHtml += '</tr>\n';
+          tr.addEventListener("mouseleave", () => {
+            tr.style.backgroundColor = "transparent";
+          });
         });
-        tableHtml += '</tbody>\n</table>\n</div>\n';
-        console.log("Generated wrapped table HTML:", tableHtml);
-        return tableHtml;
-      });
-      // Parse the rest with marked
-      processed = marked.parse(processed);
-    } else {
-      // If marked created tables, wrap them in divs
-      processed = processed.replace(/<table>/g, '<div class="table-wrapper"><table>');
-      processed = processed.replace(/<\/table>/g, '</table></div>');
-    }
-    return processed;
+      }
+      const timer = setTimeout(() => {
+        if (containerRef.current && window.MathJax) {
+          try {
+            window.MathJax.typesetPromise([containerRef.current]).catch((err) =>
+              console.warn("MathJax typesetting failed:", err)
+            );
+          } catch (error) {
+            console.warn("MathJax error:", error);
+          }
+        }
+      }, 100);
+      return () => clearTimeout(timer);
+    }, [content]);
+
+    // Function to process content and handle tables
+    const processContent = (text) => {
+      // Check if content has table-like structure
+      const hasTable =
+        text.includes("|") && (text.includes(":---") || text.includes("---"));
+      if (hasTable) {
+        console.log("Processing table content:", text);
+        // Try marked first
+        let processed = marked.parse(text);
+        // If marked didn't create table tags, try manual processing
+        if (!processed.includes("<table>")) {
+          console.log("Marked didn't create table, trying manual conversion");
+          // Simple table regex for the specific format in your response
+          const tableRegex =
+            /(\|[^|\n]*\|[\s]*\n)(\|[\s]*:?-+:?[\s]*\|[\s]*:?-+:?[\s]*\|[\s]*:?-+:?[\s]*\|[\s]*\n)((\|[^|\n]*\|[\s]*\n)*)/g;
+          processed = text.replace(
+            tableRegex,
+            (match, header, separator, rows) => {
+              console.log("Converting table:", { header, separator, rows });
+              // Parse header
+              const headerCells = header
+                .trim()
+                .replace(/^\||\|$/g, "") // Remove leading/trailing |
+                .split("|")
+                .map((cell) => cell.trim());
+              // Parse rows
+              const rowsData = rows
+                .trim()
+                .split("\n")
+                .filter((row) => row.trim())
+                .map((row) =>
+                  row
+                    .trim()
+                    .replace(/^\||\|$/g, "") // Remove leading/trailing |
+                    .split("|")
+                    .map((cell) => cell.trim())
+                );
+              // Generate HTML table wrapped in a div
+              let tableHtml =
+                '<div class="table-wrapper">\n<table>\n<thead>\n<tr>\n';
+              headerCells.forEach((cell) => {
+                tableHtml += `<th>${cell}</th>\n`;
+              });
+              tableHtml += "</tr>\n</thead>\n<tbody>\n";
+              rowsData.forEach((row) => {
+                tableHtml += "<tr>\n";
+                row.forEach((cell) => {
+                  tableHtml += `<td>${cell}</td>\n`;
+                });
+                tableHtml += "</tr>\n";
+              });
+              tableHtml += "</tbody>\n</table>\n</div>\n";
+              console.log("Generated wrapped table HTML:", tableHtml);
+              return tableHtml;
+            }
+          );
+          // Parse the rest with marked
+          processed = marked.parse(processed);
+        } else {
+          // If marked created tables, wrap them in divs
+          processed = processed.replace(
+            /<table>/g,
+            '<div class="table-wrapper"><table>'
+          );
+          processed = processed.replace(/<\/table>/g, "</table></div>");
+        }
+        return processed;
+      }
+      // For non-table content, use marked normally
+      return marked.parse(text);
+    };
+
+    const html = processContent(content);
+
+    return (
+      <MathJaxContext config={mathJaxConfig}>
+        <div
+          ref={containerRef}
+          className="message-content"
+          dangerouslySetInnerHTML={{ __html: html }}
+        />
+      </MathJaxContext>
+    );
   }
-  // For non-table content, use marked normally
-  return marked.parse(text);
-};
-
-
-
-
-
-  const html = processContent(content);
-
-  return (
-    <MathJaxContext config={mathJaxConfig}>
-      <div
-        ref={containerRef}
-        className="message-content"
-        dangerouslySetInnerHTML={{ __html: html }}
-      />
-    </MathJaxContext>
-  );
-}
   const cleanTextForCopy = (text) => {
     return text
       .replace(/[#*_`]/g, "") // Remove markdown formatting
@@ -3215,9 +2315,9 @@ function MarkdownWithMath({ content }) {
                   <button
                     className="ai-settings"
                     disabled={aiStreaming}
-                     style={{
-    cursor: aiStreaming ? "not-allowed" : "pointer"
-  }}
+                    style={{
+                      cursor: aiStreaming ? "not-allowed" : "pointer",
+                    }}
                     onClick={() => {
                       if (aiStreaming) return;
                       toggleAiSettings();
@@ -3225,16 +2325,7 @@ function MarkdownWithMath({ content }) {
                     }}
                     aria-label="Open AI settings"
                   >
-                    
                     <IoReorderThree />
-                    {/* <Image
-                      src={Sliders}
-                      alt="Settings Icon"
-                      width={20}
-                      height={20}
-                    /> */}
-
-
                   </button>
 
                   {aiSettingsOpen && (
@@ -3244,8 +2335,8 @@ function MarkdownWithMath({ content }) {
                           className="ai-newchat-option"
                           disabled={aiStreaming}
                           style={{
-    cursor: aiStreaming ? "not-allowed" : "pointer"
-  }}
+                            cursor: aiStreaming ? "not-allowed" : "pointer",
+                          }}
                           onClick={() => {
                             if (aiStreaming) return;
                             handleNewChat();
@@ -3270,8 +2361,10 @@ function MarkdownWithMath({ content }) {
                                 className="ai-settings-option chat-history-item"
                                 disabled={aiStreaming}
                                 style={{
-    cursor: aiStreaming ? "not-allowed" : "pointer"
-  }}
+                                  cursor: aiStreaming
+                                    ? "not-allowed"
+                                    : "pointer",
+                                }}
                               >
                                 {isEditingChatName === chat.chat_id ? (
                                   <div
@@ -4154,19 +3247,24 @@ function MarkdownWithMath({ content }) {
                               </button>
                             ))} */}
 
-                            {(dynamicCuriosityQuestions.length > 0 ? dynamicCuriosityQuestions : curiosityQuestions).map((question, index) => (
-          <button
-            key={index}
-            className="chatbot-curiosity-button"
-            disabled={aiStreaming}
-            style={{
-              cursor: aiStreaming ? "not-allowed" : "pointer"
-            }}
-            onClick={() => handleCuriosityClick(question)}
-          >
-            {question}
-          </button>
-        ))}
+                            {(dynamicCuriosityQuestions.length > 0
+                              ? dynamicCuriosityQuestions
+                              : curiosityQuestions
+                            ).map((question, index) => (
+                              <button
+                                key={index}
+                                className="chatbot-curiosity-button"
+                                disabled={aiStreaming}
+                                style={{
+                                  cursor: aiStreaming
+                                    ? "not-allowed"
+                                    : "pointer",
+                                }}
+                                onClick={() => handleCuriosityClick(question)}
+                              >
+                                {question}
+                              </button>
+                            ))}
                           </div>
                         </>
                       )}
@@ -4270,83 +3368,92 @@ function MarkdownWithMath({ content }) {
                             )} */}
 
                             {editingMessageIndex === idx &&
-!(review_my_attempt && idx === 0) ? (
-  <div className="edit-message-container">
-    <textarea
-      value={editedMessageText}
-      onChange={(e) =>
-        setEditedMessageText(e.target.value)
-      }
-      className="edit-message-input"
-      disabled={aiStreaming}
-      style={{
-        cursor: aiStreaming ? "not-allowed" : "text",
-        minHeight: "80px", // Set minimum height
-        resize: "vertical", // Allow vertical resizing
-        fontFamily: "inherit", // Use same font as other inputs
-        padding: "8px 12px", // Add proper padding
-        border: "1px solid #ddd",
-        borderRadius: "8px",
-        width: "100%",
-        fontSize: "14px",
-        lineHeight: "1.4",
-      }}
-      rows="3" // Default to 3 rows
-      autoFocus
-      onKeyDown={(e) => {
-        if (aiStreaming) return;
-        // Use Ctrl+Enter or Cmd+Enter to save instead of just Enter
-        if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
-          handleEditMessage(idx);
-        } else if (e.key === "Escape") {
-          setEditingMessageIndex(null);
-          setEditedMessageText("");
-        }
-      }}
-      placeholder="Edit your message... (Ctrl+Enter to save, Escape to cancel)"
-    />
-    <div className="edit-message-buttons">
-      <button
-        className="edit-save-btn"
-        disabled={aiStreaming}
-        style={{
-          cursor: aiStreaming ? "not-allowed" : "pointer"
-        }}
-        onClick={() => {
-          if (aiStreaming) return;
-          handleEditMessage(idx);
-        }}
-      >
-        Save
-      </button>
-      <button
-        className="edit-cancel-btn"
-        disabled={aiStreaming}
-        style={{
-          cursor: aiStreaming ? "not-allowed" : "pointer"
-        }}
-        onClick={() => {
-          if (aiStreaming) return;
-          setEditingMessageIndex(null);
-          setEditedMessageText("");
-        }}
-      >
-        Cancel
-      </button>
-    </div>
-    <div className="edit-message-help-text" style={{
-      fontSize: "12px",
-      color: "#666",
-      marginTop: "5px",
-      fontStyle: "italic"
-    }}>
-      
-    </div>
-  </div>
-) : (
-  <MarkdownWithMath content={msg} />
-)}
-
+                            !(review_my_attempt && idx === 0) ? (
+                              <div className="edit-message-container">
+                                <textarea
+                                  value={editedMessageText}
+                                  onChange={(e) =>
+                                    setEditedMessageText(e.target.value)
+                                  }
+                                  className="edit-message-input"
+                                  disabled={aiStreaming}
+                                  style={{
+                                    cursor: aiStreaming
+                                      ? "not-allowed"
+                                      : "text",
+                                    minHeight: "80px", // Set minimum height
+                                    resize: "vertical", // Allow vertical resizing
+                                    fontFamily: "inherit", // Use same font as other inputs
+                                    padding: "8px 12px", // Add proper padding
+                                    border: "1px solid #ddd",
+                                    borderRadius: "8px",
+                                    width: "100%",
+                                    fontSize: "14px",
+                                    lineHeight: "1.4",
+                                  }}
+                                  rows="3" // Default to 3 rows
+                                  autoFocus
+                                  onKeyDown={(e) => {
+                                    if (aiStreaming) return;
+                                    // Use Ctrl+Enter or Cmd+Enter to save instead of just Enter
+                                    if (
+                                      (e.ctrlKey || e.metaKey) &&
+                                      e.key === "Enter"
+                                    ) {
+                                      handleEditMessage(idx);
+                                    } else if (e.key === "Escape") {
+                                      setEditingMessageIndex(null);
+                                      setEditedMessageText("");
+                                    }
+                                  }}
+                                  placeholder="Edit your message... (Ctrl+Enter to save, Escape to cancel)"
+                                />
+                                <div className="edit-message-buttons">
+                                  <button
+                                    className="edit-save-btn"
+                                    disabled={aiStreaming}
+                                    style={{
+                                      cursor: aiStreaming
+                                        ? "not-allowed"
+                                        : "pointer",
+                                    }}
+                                    onClick={() => {
+                                      if (aiStreaming) return;
+                                      handleEditMessage(idx);
+                                    }}
+                                  >
+                                    Save
+                                  </button>
+                                  <button
+                                    className="edit-cancel-btn"
+                                    disabled={aiStreaming}
+                                    style={{
+                                      cursor: aiStreaming
+                                        ? "not-allowed"
+                                        : "pointer",
+                                    }}
+                                    onClick={() => {
+                                      if (aiStreaming) return;
+                                      setEditingMessageIndex(null);
+                                      setEditedMessageText("");
+                                    }}
+                                  >
+                                    Cancel
+                                  </button>
+                                </div>
+                                <div
+                                  className="edit-message-help-text"
+                                  style={{
+                                    fontSize: "12px",
+                                    color: "#666",
+                                    marginTop: "5px",
+                                    fontStyle: "italic",
+                                  }}
+                                ></div>
+                              </div>
+                            ) : (
+                              <MarkdownWithMath content={msg} />
+                            )}
                           </div>
 
                           <div className="message-actions">
@@ -4376,44 +3483,55 @@ function MarkdownWithMath({ content }) {
                               />
                             </button> */}
 
-
-<button
-  className="message-action-btn"
-  disabled={aiStreaming}
-  style={{
-    cursor: aiStreaming ? "not-allowed" : "pointer"
-  }}
-  onClick={() => {
-    if (aiStreaming) return;
-    navigator.clipboard
-      .writeText(msg)
-      .then(() => {
-        console.log("Message copied to clipboard");
-        // Show copy feedback
-        setCopyFeedback(prev => ({ ...prev, [`user-${idx}`]: true }));
-        // Hide feedback after 2 seconds
-        setTimeout(() => {
-          setCopyFeedback(prev => ({ ...prev, [`user-${idx}`]: false }));
-        }, 2000);
-      })
-      .catch((err) => {
-        console.error("Failed to copy: ", err);
-      });
-  }}
->
-  {copyFeedback[`user-${idx}`] ? (
-    <span style={{ fontSize: '12px', color: 'white', fontWeight: 'bold' }}>
-      Copied!
-    </span>
-  ) : (
-    <Image
-      src={ChatbotCopy}
-      alt="Copy Message Icon"
-      width={15}
-      height={15}
-    />
-  )}
-</button>
+                            <button
+                              className="message-action-btn"
+                              disabled={aiStreaming}
+                              style={{
+                                cursor: aiStreaming ? "not-allowed" : "pointer",
+                              }}
+                              onClick={() => {
+                                if (aiStreaming) return;
+                                navigator.clipboard
+                                  .writeText(msg)
+                                  .then(() => {
+                                    console.log("Message copied to clipboard");
+                                    // Show copy feedback
+                                    setCopyFeedback((prev) => ({
+                                      ...prev,
+                                      [`user-${idx}`]: true,
+                                    }));
+                                    // Hide feedback after 2 seconds
+                                    setTimeout(() => {
+                                      setCopyFeedback((prev) => ({
+                                        ...prev,
+                                        [`user-${idx}`]: false,
+                                      }));
+                                    }, 2000);
+                                  })
+                                  .catch((err) => {
+                                    console.error("Failed to copy: ", err);
+                                  });
+                              }}
+                            >
+                              {copyFeedback[`user-${idx}`] ? (
+                                <span
+                                  style={{
+                                    fontSize: "12px",
+                                    color: "white",
+                                    fontWeight: "bold",
+                                  }}
+                                >
+                                  Copied!
+                                </span>
+                              ) : (
+                                <Image
+                                  src={ChatbotCopy}
+                                  alt="Copy Message Icon"
+                                  width={15}
+                                  height={15}
+                                />
+                              )}
+                            </button>
 
                             {/* Only show edit button if it's not an image message AND not the first message in review mode */}
                             {!messageImages[idx] &&
@@ -4422,8 +3540,10 @@ function MarkdownWithMath({ content }) {
                                   className="message-action-btn"
                                   disabled={aiStreaming}
                                   style={{
-        cursor: aiStreaming ? "not-allowed" : "pointer"
-      }}
+                                    cursor: aiStreaming
+                                      ? "not-allowed"
+                                      : "pointer",
+                                  }}
                                   onClick={() => {
                                     if (aiStreaming) return;
                                     setEditingMessageIndex(idx);
@@ -4478,46 +3598,74 @@ function MarkdownWithMath({ content }) {
                                   />
                                 </button> */}
 
-
-<button
-  className="message-action-btn"
-  disabled={aiStreaming}
-  onClick={() => {
-    if (aiStreaming) return;
-    const textContent = cleanTextForCopy(aiMessages[idx]);
-    navigator.clipboard
-      .writeText(textContent)
-      .then(() => {
-        console.log("AI message copied to clipboard");
-        // Show copy feedback
-        setCopyFeedback(prev => ({ ...prev, [`ai-${idx}`]: true }));
-        // Hide feedback after 2 seconds
-        setTimeout(() => {
-          setCopyFeedback(prev => ({ ...prev, [`ai-${idx}`]: false }));
-        }, 2000);
-      })
-      .catch((err) => {
-        console.error("Failed to copy AI message: ", err);
-      });
-  }}
->
-  {copyFeedback[`ai-${idx}`] ? (
-    <span style={{ fontSize: '12px', color: 'orange', fontWeight: 'bold' }}>
-      Copied!
-    </span>
-  ) : (
-    <Image
-      src={ChatbotOrangeCopy}
-      alt="Copy Message Icon"
-      width={15}
-      height={15}
-    />
-  )}
-</button>
+                                <button
+                                  className="message-action-btn"
+                                  disabled={aiStreaming}
+                                  style={
+                                    aiStreaming
+                                      ? { cursor: "not-allowed" }
+                                      : { cursor: "pointer" }
+                                  }
+                                  onClick={() => {
+                                    if (aiStreaming) return;
+                                    const textContent = cleanTextForCopy(
+                                      aiMessages[idx]
+                                    );
+                                    navigator.clipboard
+                                      .writeText(textContent)
+                                      .then(() => {
+                                        console.log(
+                                          "AI message copied to clipboard"
+                                        );
+                                        // Show copy feedback
+                                        setCopyFeedback((prev) => ({
+                                          ...prev,
+                                          [`ai-${idx}`]: true,
+                                        }));
+                                        // Hide feedback after 2 seconds
+                                        setTimeout(() => {
+                                          setCopyFeedback((prev) => ({
+                                            ...prev,
+                                            [`ai-${idx}`]: false,
+                                          }));
+                                        }, 2000);
+                                      })
+                                      .catch((err) => {
+                                        console.error(
+                                          "Failed to copy AI message: ",
+                                          err
+                                        );
+                                      });
+                                  }}
+                                >
+                                  {copyFeedback[`ai-${idx}`] ? (
+                                    <span
+                                      style={{
+                                        fontSize: "12px",
+                                        color: "orange",
+                                        fontWeight: "bold",
+                                      }}
+                                    >
+                                      Copied!
+                                    </span>
+                                  ) : (
+                                    <Image
+                                      src={ChatbotOrangeCopy}
+                                      alt="Copy Message Icon"
+                                      width={15}
+                                      height={15}
+                                    />
+                                  )}
+                                </button>
 
                                 <button
                                   className="message-action-btn"
                                   disabled={aiStreaming}
+                                  style={
+                                    aiStreaming
+                                      ? { cursor: "not-allowed" }
+                                      : { cursor: "pointer" }
+                                  }
                                   onClick={() => {
                                     if (aiStreaming) return;
                                     handleLikeClick(idx);
@@ -4538,6 +3686,11 @@ function MarkdownWithMath({ content }) {
                                 <button
                                   className="message-action-btn"
                                   disabled={aiStreaming}
+                                  style={
+                                    aiStreaming
+                                      ? { cursor: "not-allowed" }
+                                      : { cursor: "pointer" }
+                                  }
                                   onClick={() => {
                                     if (aiStreaming) return;
                                     handleDislikeClick(idx);
@@ -4589,141 +3742,167 @@ function MarkdownWithMath({ content }) {
                                       </div>
                                     )}
 
-                                  <div className="chatbot-button-container">
-                                    <div className="chatbot-button-row">
-                                      <button
-                                        className="chatbot-action-button"
-                                        disabled={aiStreaming}
-                                         style={{
-    cursor: aiStreaming ? "not-allowed" : "pointer"
-  }}
-                                        onClick={() => {
-                                          if (aiStreaming) return;
-                                          // Hide buttons immediately
-                                          setHideActionButtons((prev) => ({
-                                            ...prev,
-                                            [idx]: true,
-                                          }));
-                                          const helpPrompt =
-                                            currentChatMode === "solve_doubt"
-                                              ? "Help me solve it."
-                                              : "I don’t know";
+                                  {/* Show action buttons when show_help_opts is true */}
 
-                                          if (
-                                            currentChatMode === "solve_doubt"
-                                          ) {
-                                            setCurrentChatMode("guided");
-                                            setChatMessage((prev) => [
+                                  {hideActionButtonsValue == true && (
+                                    <div className="chatbot-button-container">
+                                      <div className="chatbot-button-row">
+                                        <button
+                                          className="chatbot-action-button"
+                                          disabled={aiStreaming}
+                                          style={{
+                                            cursor: aiStreaming
+                                              ? "not-allowed"
+                                              : "pointer",
+                                          }}
+                                          onClick={() => {
+                                            if (aiStreaming) return;
+                                            // Hide buttons immediately after click
+                                            setHideActionButtons((prev) => ({
                                               ...prev,
-                                              helpPrompt,
-                                            ]);
-                                            setMessageCounters((prev) => [
-                                              ...prev,
-                                              null,
-                                            ]);
-                                            setMessageImages((prev) => [
-                                              ...prev,
-                                              null,
-                                            ]);
-                                            fetchAiStream(
-                                              helpPrompt,
-                                              chatId,
-                                              "guided"
-                                            );
-                                          } else {
-                                            setChatMessage((prev) => [
-                                              ...prev,
-                                              helpPrompt,
-                                            ]);
-                                            setMessageCounters((prev) => [
-                                              ...prev,
-                                              null,
-                                            ]);
-                                            setMessageImages((prev) => [
-                                              ...prev,
-                                              null,
-                                            ]);
-                                            fetchAiStream(
-                                              helpPrompt,
-                                              chatId,
-                                              currentChatMode
-                                            );
-                                          }
-                                        }}
-                                      >
-                                        {currentChatMode === "solve_doubt"
-                                          ? "Help me solve it"
-                                          : "I don’t know"}
-                                      </button>
+                                              [idx]: true,
+                                            }));
+                                            const helpPrompt =
+                                              currentChatMode === "solve_doubt"
+                                                ? "Help me solve it."
+                                                : "I don't know";
 
-                                      <button
-                                        className="chatbot-action-button"
-                                        disabled={aiStreaming}
-                                         style={{
-    cursor: aiStreaming ? "not-allowed" : "pointer"
-  }}
-                                        onClick={() => {
-                                          if (aiStreaming) return;
-                                          // Hide buttons immediately
-                                          setHideActionButtons((prev) => ({
-                                            ...prev,
-                                            [idx]: true,
-                                          }));
-                                          const solutionPrompt =
-                                            currentChatMode === "solve_doubt"
-                                              ? "Give me the solution."
-                                              : "Need Hint.";
+                                            if (
+                                              currentChatMode === "solve_doubt"
+                                            ) {
+                                              setCurrentChatMode("guided");
+                                              setChatMessage((prev) => [
+                                                ...prev,
+                                                helpPrompt,
+                                              ]);
+                                              setMessageCounters((prev) => [
+                                                ...prev,
+                                                null,
+                                              ]);
+                                              setMessageImages((prev) => [
+                                                ...prev,
+                                                null,
+                                              ]);
+                                              fetchAiStream(
+                                                helpPrompt,
+                                                chatId,
+                                                "guided"
+                                              );
+                                            } else {
+                                              setChatMessage((prev) => [
+                                                ...prev,
+                                                helpPrompt,
+                                              ]);
+                                              setMessageCounters((prev) => [
+                                                ...prev,
+                                                null,
+                                              ]);
+                                              setMessageImages((prev) => [
+                                                ...prev,
+                                                null,
+                                              ]);
+                                              fetchAiStream(
+                                                helpPrompt,
+                                                chatId,
+                                                currentChatMode
+                                              );
+                                            }
+                                          }}
+                                        >
+                                          {currentChatMode === "solve_doubt"
+                                            ? "Help me solve it"
+                                            : "I don't know"}
+                                        </button>
 
-                                          if (
-                                            currentChatMode === "solve_doubt"
-                                          ) {
-                                            setCurrentChatMode("direct");
-                                            setChatMessage((prev) => [
+                                        <button
+                                          className="chatbot-action-button"
+                                          disabled={aiStreaming}
+                                          style={{
+                                            cursor: aiStreaming
+                                              ? "not-allowed"
+                                              : "pointer",
+                                          }}
+                                          onClick={() => {
+                                            if (aiStreaming) return;
+                                            // Hide buttons immediately after click
+                                            setHideActionButtons((prev) => ({
                                               ...prev,
-                                              solutionPrompt,
-                                            ]);
-                                            setMessageCounters((prev) => [
-                                              ...prev,
-                                              null,
-                                            ]);
-                                            setMessageImages((prev) => [
-                                              ...prev,
-                                              null,
-                                            ]);
-                                            fetchAiStream(
-                                              solutionPrompt,
-                                              chatId,
-                                              "direct"
-                                            );
-                                          } else {
-                                            setChatMessage((prev) => [
-                                              ...prev,
-                                              solutionPrompt,
-                                            ]);
-                                            setMessageCounters((prev) => [
-                                              ...prev,
-                                              null,
-                                            ]);
-                                            setMessageImages((prev) => [
-                                              ...prev,
-                                              null,
-                                            ]);
-                                            fetchAiStream(
-                                              solutionPrompt,
-                                              chatId,
-                                              currentChatMode
-                                            );
-                                          }
-                                        }}
-                                      >
-                                        {currentChatMode === "solve_doubt"
-                                          ? "Give me the solution"
-                                          : "Need Hint."}
-                                      </button>
+                                              [idx]: true,
+                                            }));
+                                            const solutionPrompt =
+                                              currentChatMode === "solve_doubt"
+                                                ? "Give me the solution."
+                                                : "Need hint.";
+
+                                            if (
+                                              currentChatMode === "solve_doubt"
+                                            ) {
+                                              setCurrentChatMode("direct");
+                                              setChatMessage((prev) => [
+                                                ...prev,
+                                                solutionPrompt,
+                                              ]);
+                                              setMessageCounters((prev) => [
+                                                ...prev,
+                                                null,
+                                              ]);
+                                              setMessageImages((prev) => [
+                                                ...prev,
+                                                null,
+                                              ]);
+                                              fetchAiStream(
+                                                solutionPrompt,
+                                                chatId,
+                                                "direct"
+                                              );
+                                            } else {
+                                              setChatMessage((prev) => [
+                                                ...prev,
+                                                solutionPrompt,
+                                              ]);
+                                              setMessageCounters((prev) => [
+                                                ...prev,
+                                                null,
+                                              ]);
+                                              setMessageImages((prev) => [
+                                                ...prev,
+                                                null,
+                                              ]);
+                                              fetchAiStream(
+                                                solutionPrompt,
+                                                chatId,
+                                                currentChatMode
+                                              );
+                                            }
+                                          }}
+                                        >
+                                          {currentChatMode === "solve_doubt"
+                                            ? "Give me the solution"
+                                            : "Need hint."}
+                                        </button>
+                                      </div>
                                     </div>
-                                  </div>
+                                  )}
                                 </>
                               )}
+
+                            {showBackButton && (
+                              <button
+                                className="chatbot-action-button go-home-btn"
+                                style={{
+                                  cursor: "pointer",
+                                  backgroundColor: "#ff8a00",
+                                  color: "white",
+                                  width: "100%",
+                                }}
+                                onClick={() => {
+                                  onToggle();
+                                  handleNewChat();
+                                }}
+                              >
+                                Go to Home
+                              </button>
+                            )}
                           </>
                         )}
 
@@ -4747,7 +3926,12 @@ function MarkdownWithMath({ content }) {
                           idx === chatMessage.length - 1 &&
                           aiStreamContent && (
                             <div className="chatbot-message ai-message">
-                              <MarkdownWithMath content={aiStreamContent} />
+                              <MarkdownWithMath
+                                content={aiStreamContent.replace(
+                                  /<!--[\s\S]*?-->/g,
+                                  ""
+                                )}
+                              />
                             </div>
                           )}
 
@@ -4770,179 +3954,6 @@ function MarkdownWithMath({ content }) {
                       </React.Fragment>
                     ))}
                   </div>
-
-                  {/* Chat Input Section */}
-                  {/* <div className="chat-input-section">
-                  {imageError && (
-                    <div
-                      className="image-error"
-                      style={{ color: "red", marginBottom: "10px" }}
-                    >
-                      {imageError}
-                    </div>
-                  )}
-                  {chatInputError && (
-                    <div
-                      className="chat-input-error"
-                      style={{
-                        color: "red",
-                        marginBottom: "10px",
-                        fontSize: "14px",
-                      }}
-                    >
-                      {chatInputError}
-                    </div>
-                  )}
-
-                  {selectedImage && !isImageLoading && (
-                    <div className="chatbot-image-container">
-                      <Image
-                        src={selectedImage}
-                        alt="Selected"
-                        className="selected-image-preview"
-                        width={80}
-                        height={80}
-                      />
-                      <button
-                        className="chatbotremove-image-btn"
-                        disabled={aiStreaming}
-                        onClick={() => {
-                          if (aiStreaming) return;
-                          clearImageAfterSending();
-                        }}
-                      >
-                        <RxCross2 />
-                      </button>
-                    </div>
-                  )}
-
-                  <div className="chat-input-container">
-                    <div className="chat-input-wrapper">
-                      <input
-                        type="text"
-                        placeholder="Type Message..."
-                        className={`chat-input ${
-                          chatInputError ? "chat-input-error" : ""
-                        }`}
-                        value={chatMessageInput}
-                        disabled={aiStreaming}
-                        onChange={(e) => {
-                          if (aiStreaming) return;
-                          const value = e.target.value;
-                          setChatMessageInput(value);
-                          if (
-                            chatInputError &&
-                            value.length <= MAX_CHARACTERS
-                          ) {
-                            setChatInputError("");
-                          }
-                          if (value.length > MAX_CHARACTERS) {
-                            setChatInputError(
-                              `Message too long! Maximum ${MAX_CHARACTERS} characters allowed. Current: ${value.length}`
-                            );
-                          }
-                        }}
-                        onKeyDown={(e) => {
-                          if (aiStreaming) return;
-                          if (e.key === "Enter" && chatMessageInput.trim()) {
-                            if (chatMessageInput.length > MAX_CHARACTERS) {
-                              setChatInputError(
-                                `Cannot send message! Maximum ${MAX_CHARACTERS} characters allowed. Please shorten your message.`
-                              );
-                              return;
-                            }
-                            setChatInputError("");
-                            setChatMessage((prev) => [
-                              ...prev,
-                              chatMessageInput,
-                            ]);
-                            setMessageCounters((prev) => [...prev, null]);
-                            setMessageImages((prev) => [
-                              ...prev,
-                              selectedImage || null,
-                            ]);
-                            fetchAiStream(
-                              chatMessageInput,
-                              chatId,
-                              currentChatMode
-                            );
-                            setChatMessageInput("");
-                            clearImageAfterSending();
-                          }
-                        }}
-                      />
-
-                      <div
-                        className="character-counter"
-                        style={{
-                          position: "absolute",
-                          right: "10px",
-                          bottom: "5px",
-                          fontSize: "12px",
-                          color:
-                            chatMessageInput.length > MAX_CHARACTERS
-                              ? "#ff6b6b"
-                              : "#888",
-                          pointerEvents: "none",
-                        }}
-                      >
-                        {chatMessageInput.length}/{MAX_CHARACTERS}
-                      </div>
-                    </div>
-
-                    <div className="attachment-container">
-                      <button
-                        className="chat-send-btn"
-                        disabled={aiStreaming}
-                        onClick={() => {
-                          if (aiStreaming) return;
-                          setShowAttachmentMenu(!showAttachmentMenu);
-                        }}
-                      >
-                        <Image
-                          src={ChatbotAttachment}
-                          alt="Attachment Icon"
-                          width={20}
-                          height={20}
-                        />
-                      </button>
-                      {showAttachmentMenu && (
-                        <div className="attachment-menu">
-                          <button
-                            className="attachment-option"
-                            disabled={aiStreaming}
-                            onClick={() => {
-                              if (aiStreaming) return;
-                              fileInputRef.current?.click();
-                              setShowAttachmentMenu(false);
-                            }}
-                          >
-                            <Image
-                              src={ChatbotImages}
-                              alt="Add Image Icon"
-                              width={20}
-                              height={20}
-                            />
-                            <span className="attachment-option-text">
-                              Add Image
-                            </span>
-                          </button>
-                        </div>
-                      )}
-                      <input
-                        ref={fileInputRef}
-                        type="file"
-                        id="file-input"
-                        style={{ display: "none" }}
-                        onChange={handleImageChange}
-                        accept="image/jpg, image/jpeg, image/png"
-                        disabled={aiStreaming}
-                      />
-                    </div>
-                  </div>
-
-                  <div className="chat-disclaimer">{disclaimerText}</div>
-                </div> */}
 
                   <div className="chat-input-section">
                     {imageError && (
@@ -4981,13 +3992,13 @@ function MarkdownWithMath({ content }) {
                             aiStreaming ||
                             (isReviewButtonAttemptText && lwaOptionSelected)
                           }
-
                           style={{
-                          cursor: (
-                            aiStreaming ||
-                            (isReviewButtonAttemptText && lwaOptionSelected)
-                          ) ? "not-allowed" : "pointer"
-                        }}
+                            cursor:
+                              aiStreaming ||
+                              (isReviewButtonAttemptText && lwaOptionSelected)
+                                ? "not-allowed"
+                                : "pointer",
+                          }}
                           onClick={() => {
                             if (
                               aiStreaming ||
@@ -5001,118 +4012,7 @@ function MarkdownWithMath({ content }) {
                         </button>
                       </div>
                     )}
-
-                    {/* <div className="chat-input-container">
-                      <div className="chat-input-wrapper">
-                        <input
-                          type="text"
-                          placeholder={
-                            isReviewButtonAttemptText &&
-                            chatMessage.length === 0
-                              ? "Please select an option above first..."
-                              : "Type Message..."
-                          }
-                          className={`chat-input ${
-                            chatInputError ? "chat-input-error" : ""
-                          }`}
-                          value={chatMessageInput}
-                          disabled={
-                            aiStreaming ||
-                            (isReviewButtonAttemptText &&
-                              chatMessage.length === 0) ||
-                            (isReviewButtonAttemptText &&
-                              lwaOptionSelected &&
-                              aiStreaming)
-                          }
-
-                          style={{
-    cursor: (
-      aiStreaming ||
-      (isReviewButtonAttemptText && chatMessage.length === 0) ||
-      (isReviewButtonAttemptText && lwaOptionSelected && aiStreaming)
-    ) ? "not-allowed" : "text"
-  }}
-
-                          onChange={(e) => {
-                            if (
-                              aiStreaming ||
-                              (isReviewButtonAttemptText &&
-                                chatMessage.length === 0) ||
-                              (isReviewButtonAttemptText &&
-                                lwaOptionSelected &&
-                                aiStreaming)
-                            )
-                              return;
-                            const value = e.target.value;
-                            setChatMessageInput(value);
-                            if (
-                              chatInputError &&
-                              value.length <= MAX_CHARACTERS
-                            ) {
-                              setChatInputError("");
-                            }
-                            if (value.length > MAX_CHARACTERS) {
-                              setChatInputError(
-                                `Message too long! Maximum ${MAX_CHARACTERS} characters allowed. Current: ${value.length}`
-                              );
-                            }
-                          }}
-                          onKeyDown={(e) => {
-                            if (
-                              aiStreaming ||
-                              (isReviewButtonAttemptText &&
-                                chatMessage.length === 0) ||
-                              (isReviewButtonAttemptText &&
-                                lwaOptionSelected &&
-                                aiStreaming)
-                            )
-                              return;
-                            if (e.key === "Enter" && chatMessageInput.trim()) {
-                              if (chatMessageInput.length > MAX_CHARACTERS) {
-                                setChatInputError(
-                                  `Cannot send message! Maximum ${MAX_CHARACTERS} characters allowed. Please shorten your message.`
-                                );
-                                return;
-                              }
-                              setChatInputError("");
-                              setChatMessage((prev) => [
-                                ...prev,
-                                chatMessageInput,
-                              ]);
-                              setMessageCounters((prev) => [...prev, null]);
-                              setMessageImages((prev) => [
-                                ...prev,
-                                selectedImage || null,
-                              ]);
-                              fetchAiStream(
-                                chatMessageInput,
-                                chatId,
-                                currentChatMode
-                              );
-                              setChatMessageInput("");
-                              clearImageAfterSending();
-                            }
-                          }}
-                        />
-
-                        <div
-                          className="character-counter"
-                          style={{
-                            position: "absolute",
-                            right: "10px",
-                            bottom: "5px",
-                            fontSize: "12px",
-                            color:
-                              chatMessageInput.length > MAX_CHARACTERS
-                                ? "#ff6b6b"
-                                : "#888",
-                            pointerEvents: "none",
-                          }}
-                        >
-                          {chatMessageInput.length}/{MAX_CHARACTERS}
-                        </div>
-                      </div>
-
+                    <div className="chat-input-container">
                       <div className="attachment-container">
                         <button
                           className="chat-send-btn"
@@ -5124,14 +4024,17 @@ function MarkdownWithMath({ content }) {
                               lwaOptionSelected &&
                               aiStreaming)
                           }
-
-                                            style={{
-                      cursor: (
-                        aiStreaming ||
-                        (isReviewButtonAttemptText && chatMessage.length === 0) ||
-                        (isReviewButtonAttemptText && lwaOptionSelected && aiStreaming)
-                      ) ? "not-allowed" : "pointer"
-                    }}
+                          style={{
+                            cursor:
+                              aiStreaming ||
+                              (isReviewButtonAttemptText &&
+                                chatMessage.length === 0) ||
+                              (isReviewButtonAttemptText &&
+                                lwaOptionSelected &&
+                                aiStreaming)
+                                ? "not-allowed"
+                                : "pointer",
+                          }}
                           onClick={() => {
                             if (
                               aiStreaming ||
@@ -5164,13 +4067,16 @@ function MarkdownWithMath({ content }) {
                                   lwaOptionSelected &&
                                   aiStreaming)
                               }
-
                               style={{
-                                cursor: (
+                                cursor:
                                   aiStreaming ||
-                                  (isReviewButtonAttemptText && chatMessage.length === 0) ||
-                                  (isReviewButtonAttemptText && lwaOptionSelected && aiStreaming)
-                                ) ? "not-allowed" : "pointer"
+                                  (isReviewButtonAttemptText &&
+                                    chatMessage.length === 0) ||
+                                  (isReviewButtonAttemptText &&
+                                    lwaOptionSelected &&
+                                    aiStreaming)
+                                    ? "not-allowed"
+                                    : "pointer",
                               }}
                               onClick={() => {
                                 if (
@@ -5215,287 +4121,177 @@ function MarkdownWithMath({ content }) {
                           }
                         />
                       </div>
-                    </div> */}
 
-<div className="chat-input-container">
-  <div className="attachment-container">
-    <button
-      className="chat-send-btn"
-      disabled={
-        aiStreaming ||
-        (isReviewButtonAttemptText &&
-          chatMessage.length === 0) ||
-        (isReviewButtonAttemptText &&
-          lwaOptionSelected &&
-          aiStreaming)
-      }
-      style={{
-        cursor: (
-          aiStreaming ||
-          (isReviewButtonAttemptText && chatMessage.length === 0) ||
-          (isReviewButtonAttemptText && lwaOptionSelected && aiStreaming)
-        ) ? "not-allowed" : "pointer"
-      }}
-      onClick={() => {
-        if (
-          aiStreaming ||
-          (isReviewButtonAttemptText &&
-            chatMessage.length === 0) ||
-          (isReviewButtonAttemptText &&
-            lwaOptionSelected &&
-            aiStreaming)
-        )
-          return;
-        setShowAttachmentMenu(!showAttachmentMenu);
-      }}
-    >
-      <Image
-        src={ChatbotAttachment}
-        alt="Attachment Icon"
-        width={20}
-        height={20}
-      />
-    </button>
-    {showAttachmentMenu && (
-      <div className="attachment-menu">
-        <button
-          className="attachment-option"
-          disabled={
-            aiStreaming ||
-            (isReviewButtonAttemptText &&
-              chatMessage.length === 0) ||
-            (isReviewButtonAttemptText &&
-              lwaOptionSelected &&
-              aiStreaming)
-          }
-          style={{
-            cursor: (
-              aiStreaming ||
-              (isReviewButtonAttemptText && chatMessage.length === 0) ||
-              (isReviewButtonAttemptText && lwaOptionSelected && aiStreaming)
-            ) ? "not-allowed" : "pointer"
-          }}
-          onClick={() => {
-            if (
-              aiStreaming ||
-              (isReviewButtonAttemptText &&
-                chatMessage.length === 0) ||
-              (isReviewButtonAttemptText &&
-                lwaOptionSelected &&
-                aiStreaming)
-            )
-              return;
-            fileInputRef.current?.click();
-            setShowAttachmentMenu(false);
-          }}
-        >
-          <Image
-            src={ChatbotImages}
-            alt="Add Image Icon"
-            width={20}
-            height={20}
-          />
-          <span className="attachment-option-text">
-            Add Image
-          </span>
-        </button>
-      </div>
-    )}
-    <input
-      ref={fileInputRef}
-      type="file"
-      id="file-input"
-      style={{ display: "none" }}
-      onChange={handleImageChange}
-      accept="image/jpg, image/jpeg, image/png"
-      disabled={
-        aiStreaming ||
-        (isReviewButtonAttemptText &&
-          chatMessage.length === 0) ||
-        (isReviewButtonAttemptText &&
-          lwaOptionSelected &&
-          aiStreaming)
-      }
-    />
-  </div>
+                      <div className="chat-input-wrapper">
+                        <input
+                          type="text"
+                          placeholder={
+                            isReviewButtonAttemptText &&
+                            chatMessage.length === 0
+                              ? "Please select an option above first..."
+                              : "Type Message..."
+                          }
+                          className={`chat-input ${
+                            chatInputError ? "chat-input-error" : ""
+                          }`}
+                          value={chatMessageInput}
+                          disabled={
+                            aiStreaming ||
+                            (isReviewButtonAttemptText &&
+                              chatMessage.length === 0) ||
+                            (isReviewButtonAttemptText &&
+                              lwaOptionSelected &&
+                              aiStreaming)
+                          }
+                          style={{
+                            cursor:
+                              aiStreaming ||
+                              (isReviewButtonAttemptText &&
+                                chatMessage.length === 0) ||
+                              (isReviewButtonAttemptText &&
+                                lwaOptionSelected &&
+                                aiStreaming)
+                                ? "not-allowed"
+                                : "text",
+                          }}
+                          onChange={(e) => {
+                            if (
+                              aiStreaming ||
+                              (isReviewButtonAttemptText &&
+                                chatMessage.length === 0) ||
+                              (isReviewButtonAttemptText &&
+                                lwaOptionSelected &&
+                                aiStreaming)
+                            )
+                              return;
+                            const value = e.target.value;
+                            setChatMessageInput(value);
+                            if (
+                              chatInputError &&
+                              value.length <= MAX_CHARACTERS
+                            ) {
+                              setChatInputError("");
+                            }
+                            if (value.length > MAX_CHARACTERS) {
+                              setChatInputError(
+                                `Message too long! Maximum ${MAX_CHARACTERS} characters allowed. Current: ${value.length}`
+                              );
+                            }
+                          }}
+                          onKeyDown={(e) => {
+                            if (
+                              aiStreaming ||
+                              (isReviewButtonAttemptText &&
+                                chatMessage.length === 0) ||
+                              (isReviewButtonAttemptText &&
+                                lwaOptionSelected &&
+                                aiStreaming)
+                            )
+                              return;
+                            if (
+                              e.key === "Enter" &&
+                              (chatMessageInput.trim() || selectedImage)
+                            ) {
+                              if (chatMessageInput.length > MAX_CHARACTERS) {
+                                setChatInputError(
+                                  `Cannot send message! Maximum ${MAX_CHARACTERS} characters allowed. Please shorten your message.`
+                                );
+                                return;
+                              }
+                              setChatInputError("");
+                              setChatMessage((prev) => [
+                                ...prev,
+                                chatMessageInput, // Use placeholder text for image-only messages
+                              ]);
+                              setMessageCounters((prev) => [...prev, null]);
+                              setMessageImages((prev) => [
+                                ...prev,
+                                selectedImage || null,
+                              ]);
+                              fetchAiStream(
+                                chatMessageInput, // Send a default prompt for image-only
+                                chatId,
+                                currentChatMode
+                              );
+                              setChatMessageInput("");
+                              clearImageAfterSending();
+                            }
+                          }}
+                        />
+                      </div>
 
-  <div className="chat-input-wrapper">
-    <input
-      type="text"
-      placeholder={
-        isReviewButtonAttemptText &&
-        chatMessage.length === 0
-          ? "Please select an option above first..."
-          : "Type Message..."
-      }
-      className={`chat-input ${
-        chatInputError ? "chat-input-error" : ""
-      }`}
-      value={chatMessageInput}
-      disabled={
-        aiStreaming ||
-        (isReviewButtonAttemptText &&
-          chatMessage.length === 0) ||
-        (isReviewButtonAttemptText &&
-          lwaOptionSelected &&
-          aiStreaming)
-      }
-      style={{
-        cursor: (
-          aiStreaming ||
-          (isReviewButtonAttemptText && chatMessage.length === 0) ||
-          (isReviewButtonAttemptText && lwaOptionSelected && aiStreaming)
-        ) ? "not-allowed" : "text"
-      }}
-      onChange={(e) => {
-        if (
-          aiStreaming ||
-          (isReviewButtonAttemptText &&
-            chatMessage.length === 0) ||
-          (isReviewButtonAttemptText &&
-            lwaOptionSelected &&
-            aiStreaming)
-        )
-          return;
-        const value = e.target.value;
-        setChatMessageInput(value);
-        if (
-          chatInputError &&
-          value.length <= MAX_CHARACTERS
-        ) {
-          setChatInputError("");
-        }
-        if (value.length > MAX_CHARACTERS) {
-          setChatInputError(
-            `Message too long! Maximum ${MAX_CHARACTERS} characters allowed. Current: ${value.length}`
-          );
-        }
-      }}
-      onKeyDown={(e) => {
-        if (
-          aiStreaming ||
-          (isReviewButtonAttemptText &&
-            chatMessage.length === 0) ||
-          (isReviewButtonAttemptText &&
-            lwaOptionSelected &&
-            aiStreaming)
-        )
-          return;
-        if (e.key === "Enter" && chatMessageInput.trim()) {
-          if (chatMessageInput.length > MAX_CHARACTERS) {
-            setChatInputError(
-              `Cannot send message! Maximum ${MAX_CHARACTERS} characters allowed. Please shorten your message.`
-            );
-            return;
-          }
-          setChatInputError("");
-          setChatMessage((prev) => [
-            ...prev,
-            chatMessageInput,
-          ]);
-          setMessageCounters((prev) => [...prev, null]);
-          setMessageImages((prev) => [
-            ...prev,
-            selectedImage || null,
-          ]);
-          fetchAiStream(
-            chatMessageInput,
-            chatId,
-            currentChatMode
-          );
-          setChatMessageInput("");
-          clearImageAfterSending();
-        }
-      }}
-    />
+                      {/* Send Button - Now handles both text and image-only messages */}
+                      <button
+                        className="chat-send-arrow-btn"
+                        disabled={
+                          aiStreaming ||
+                          (!chatMessageInput.trim() && !selectedImage) || // Enable if either text or image exists
+                          chatMessageInput.length > MAX_CHARACTERS ||
+                          (isReviewButtonAttemptText &&
+                            chatMessage.length === 0) ||
+                          (isReviewButtonAttemptText &&
+                            lwaOptionSelected &&
+                            aiStreaming)
+                        }
+                        style={{
+                          cursor:
+                            aiStreaming ||
+                            (!chatMessageInput.trim() && !selectedImage) ||
+                            chatMessageInput.length > MAX_CHARACTERS ||
+                            (isReviewButtonAttemptText &&
+                              chatMessage.length === 0) ||
+                            (isReviewButtonAttemptText &&
+                              lwaOptionSelected &&
+                              aiStreaming)
+                              ? "not-allowed"
+                              : "pointer",
+                        }}
+                        onClick={() => {
+                          if (
+                            aiStreaming ||
+                            (!chatMessageInput.trim() && !selectedImage) ||
+                            chatMessageInput.length > MAX_CHARACTERS ||
+                            (isReviewButtonAttemptText &&
+                              chatMessage.length === 0) ||
+                            (isReviewButtonAttemptText &&
+                              lwaOptionSelected &&
+                              aiStreaming)
+                          )
+                            return;
 
-    {/* <div
-      className="character-counter"
-      style={{
-        position: "absolute",
-        right: "50px", // Adjusted to make room for send button
-        bottom: "5px",
-        fontSize: "12px",
-        color:
-          chatMessageInput.length > MAX_CHARACTERS
-            ? "#ff6b6b"
-            : "#888",
-        pointerEvents: "none",
-      }}
-    >
-      {chatMessageInput.length}/{MAX_CHARACTERS}
-    </div> */}
-  </div>
-
-  {/* New Send Button */}
-  <button
-    className="chat-send-arrow-btn"
-    disabled={
-      aiStreaming ||
-      !chatMessageInput.trim() ||
-      chatMessageInput.length > MAX_CHARACTERS ||
-      (isReviewButtonAttemptText &&
-        chatMessage.length === 0) ||
-      (isReviewButtonAttemptText &&
-        lwaOptionSelected &&
-        aiStreaming)
-    }
-    style={{
-      cursor: (
-        aiStreaming ||
-        !chatMessageInput.trim() ||
-        chatMessageInput.length > MAX_CHARACTERS ||
-        (isReviewButtonAttemptText && chatMessage.length === 0) ||
-        (isReviewButtonAttemptText && lwaOptionSelected && aiStreaming)
-      ) ? "not-allowed" : "pointer"
-    }}
-    onClick={() => {
-      if (
-        aiStreaming ||
-        !chatMessageInput.trim() ||
-        chatMessageInput.length > MAX_CHARACTERS ||
-        (isReviewButtonAttemptText &&
-          chatMessage.length === 0) ||
-        (isReviewButtonAttemptText &&
-          lwaOptionSelected &&
-          aiStreaming)
-      )
-        return;
-      
-      setChatInputError("");
-      setChatMessage((prev) => [
-        ...prev,
-        chatMessageInput,
-      ]);
-      setMessageCounters((prev) => [...prev, null]);
-      setMessageImages((prev) => [
-        ...prev,
-        selectedImage || null,
-      ]);
-      fetchAiStream(
-        chatMessageInput,
-        chatId,
-        currentChatMode
-      );
-      setChatMessageInput("");
-      clearImageAfterSending();
-    }}
-  >
-    {/* Arrow Icon - You can use an SVG or import an arrow icon */}
-    <svg 
-      width="20" 
-      height="20" 
-      viewBox="0 0 24 24" 
-      fill="none" 
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      <path 
-        d="M2 21L23 12L2 3V10L17 12L2 14V21Z" 
-        fill="currentColor"
-      />
-    </svg>
-  </button>
-</div>
+                          setChatInputError("");
+                          setChatMessage((prev) => [
+                            ...prev,
+                            chatMessageInput, // Use placeholder text for image-only messages
+                          ]);
+                          setMessageCounters((prev) => [...prev, null]);
+                          setMessageImages((prev) => [
+                            ...prev,
+                            selectedImage || null,
+                          ]);
+                          fetchAiStream(
+                            chatMessageInput, // Send a default prompt for image-only
+                            chatId,
+                            currentChatMode
+                          );
+                          setChatMessageInput("");
+                          clearImageAfterSending();
+                        }}
+                      >
+                        <svg
+                          width="20"
+                          height="20"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          xmlns="http://www.w3.org/2000/svg"
+                        >
+                          <path
+                            d="M2 21L23 12L2 3V10L17 12L2 14V21Z"
+                            fill="currentColor"
+                          />
+                        </svg>
+                      </button>
+                    </div>
                     <div className="chat-disclaimer">{disclaimerText}</div>
                   </div>
                 </div>
@@ -5701,22 +4497,22 @@ function MarkdownWithMath({ content }) {
                   placeholder="Enter share link"
                 />
                 <button
-  onClick={handleCopyShare}
-  style={{
-    padding: "10px 15px",
-    backgroundColor: shareCopyFeedback ? "#4CAF50" : "#535353",
-    color: "white",
-    border: "none",
-    borderRadius: "5px",
-    cursor: "pointer",
-    fontSize: "14px",
-    fontWeight: "500",
-    minWidth: "70px",
-    transition: "background-color 0.2s ease",
-  }}
->
-  {shareCopyFeedback ? "Copied!" : "Copy"}
-</button>
+                  onClick={handleCopyShare}
+                  style={{
+                    padding: "10px 15px",
+                    backgroundColor: shareCopyFeedback ? "#4CAF50" : "#535353",
+                    color: "white",
+                    border: "none",
+                    borderRadius: "5px",
+                    cursor: "pointer",
+                    fontSize: "14px",
+                    fontWeight: "500",
+                    minWidth: "70px",
+                    transition: "background-color 0.2s ease",
+                  }}
+                >
+                  {shareCopyFeedback ? "Copied!" : "Copy"}
+                </button>
               </div>
             </div>
             <div className="popup-footer">
