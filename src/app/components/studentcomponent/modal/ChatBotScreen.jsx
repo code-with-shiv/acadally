@@ -5409,7 +5409,7 @@ function MarkdownWithMath({ content }) {
       }}
     />
 
-    <div
+    {/* <div
       className="character-counter"
       style={{
         position: "absolute",
@@ -5424,7 +5424,7 @@ function MarkdownWithMath({ content }) {
       }}
     >
       {chatMessageInput.length}/{MAX_CHARACTERS}
-    </div>
+    </div> */}
   </div>
 
   {/* New Send Button */}
