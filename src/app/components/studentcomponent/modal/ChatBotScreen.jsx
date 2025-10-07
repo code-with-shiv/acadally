@@ -173,7 +173,9 @@ const ChatBotScreen = ({
     "Retrieving information",
     "Compiling thoughts",
   ]);
-
+// Add these states near your other state declarations around line 100:
+const [showImageModal, setShowImageModal] = useState(false);
+const [modalImageSrc, setModalImageSrc] = useState("");
   const markedOptions = {
     breaks: true,
     gfm: true, // GitHub Flavored Markdown (enables tables)
@@ -224,6 +226,8 @@ const ChatBotScreen = ({
       setShowBackButton(false);
       setAiMessages([]);
       setCopyFeedback({}); // Add this line
+      setShowImageModal(false);
+    setModalImageSrc("");
       setShareCopyFeedback(false); // Add this line
 
       setAiStreamContent("");
@@ -343,6 +347,17 @@ const ChatBotScreen = ({
     currentQuestionText,
     isLatex,
   ]);
+
+
+  const handleImageClick = (imageSrc) => {
+  setModalImageSrc(imageSrc);
+  setShowImageModal(true);
+};
+
+const handleCloseImageModal = () => {
+  setShowImageModal(false);
+  setModalImageSrc("");
+};
 
   const loadAllChats = async () => {
     try {
@@ -1394,6 +1409,9 @@ const ChatBotScreen = ({
     setShowLimitReachedScreen(false);
     setCopyFeedback({}); // Add this line
     setShareCopyFeedback(false); // Add this line
+
+    setShowImageModal(false);
+    setModalImageSrc("");
 
     setChatMessage([]);
     setAiMessages([]);
@@ -3301,11 +3319,20 @@ const ChatBotScreen = ({
                                   width={200}
                                   height={150}
                                   style={{
-                                    maxWidth: "100%",
-                                    height: "auto",
-                                    borderRadius: "8px",
-                                    marginBottom: "10px",
-                                  }}
+        maxWidth: "100%",
+        height: "auto",
+        borderRadius: "8px",
+        marginBottom: "10px",
+        cursor: "pointer", // Add cursor pointer
+        transition: "transform 0.2s ease", // Add hover effect
+      }}
+      onClick={() => handleImageClick(messageImages[idx])} // Add click handler
+      onMouseEnter={(e) => {
+        e.target.style.transform = "scale(1.02)"; // Slight zoom on hover
+      }}
+      onMouseLeave={(e) => {
+        e.target.style.transform = "scale(1)"; // Reset zoom
+      }}
                                 />
                               </div>
                             )}
@@ -3409,7 +3436,7 @@ const ChatBotScreen = ({
                                       setEditedMessageText("");
                                     }
                                   }}
-                                  placeholder="Edit your message... (Ctrl+Enter to save, Escape to cancel)"
+                                  // placeholder="Edit your message... (Ctrl+Enter to save, Escape to cancel)"
                                 />
                                 <div className="edit-message-buttons">
                                   <button
@@ -3889,7 +3916,7 @@ const ChatBotScreen = ({
                                 </>
                               )}
 
-                            {showBackButton && (
+                            {showBackButton && idx === aiMessages.length - 1 && (
                               <button
                                 className="chatbot-action-button go-home-btn"
                                 style={{
@@ -3903,7 +3930,7 @@ const ChatBotScreen = ({
                                   handleNewChat();
                                 }}
                               >
-                                Go to Home
+                                Go to journey
                               </button>
                             )}
                           </>
@@ -4462,6 +4489,83 @@ const ChatBotScreen = ({
           </div>
         </div>
       )}
+
+{showImageModal && (
+  <div 
+    className="image-modal-overlay"
+    onClick={handleCloseImageModal}
+    style={{
+      position: "fixed",
+      top: 0,
+      left: 0,
+      right: 0,
+      bottom: 0,
+      backgroundColor: "rgba(0, 0, 0, 0.8)",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      zIndex: 10000,
+      padding: "20px",
+    }}
+  >
+    <div 
+      className="image-modal-content"
+      onClick={(e) => e.stopPropagation()}
+      style={{
+        position: "relative",
+        maxWidth: "90vw",
+        maxHeight: "90vh",
+        backgroundColor: "white",
+        borderRadius: "12px",
+        padding: "20px",
+        boxShadow: "0 10px 30px rgba(0, 0, 0, 0.3)",
+      }}
+    >
+      {/* Close button */}
+      <button
+        onClick={handleCloseImageModal}
+        style={{
+          position: "absolute",
+          top: "10px",
+          right: "10px",
+          background: "rgba(0, 0, 0, 0.7)",
+          color: "white",
+          border: "none",
+          borderRadius: "50%",
+          width: "35px",
+          height: "35px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          cursor: "pointer",
+          fontSize: "18px",
+          fontWeight: "bold",
+          zIndex: 1,
+        }}
+        aria-label="Close image"
+      >
+        <RxCross2 />
+      </button>
+      
+      {/* Enlarged image */}
+      <Image
+        src={modalImageSrc}
+        alt="Enlarged user image"
+        width={800}
+        height={600}
+        style={{
+          maxWidth: "100%",
+          maxHeight: "80vh",
+          height: "auto",
+          width: "auto",
+          borderRadius: "8px",
+          objectFit: "contain",
+        }}
+        unoptimized
+      />
+    </div>
+  </div>
+)}
 
       {/* Share Popup */}
       {showSharePopup && (
