@@ -1508,9 +1508,12 @@ const ChatBotScreen = ({
 
     // Create the question message from the selected option
     const selectedText = `${optionText}`;
+// Create dynamic message with option letter only
+  const optionLetter = String.fromCharCode(65 + optionIndex); // A, B, C, D...
+  const dynamicMessage = `I've selected option ${optionLetter}`;
 
     // Add the selected option as a chat message
-    setChatMessage([selectedText]);
+    setChatMessage([dynamicMessage]);
     setMessageCounters([null]);
     setMessageImages([null]);
 
