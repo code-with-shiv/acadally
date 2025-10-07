@@ -1669,15 +1669,15 @@ input:checked+.slider:before {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 30px;
+  height: 30px;
   background-color: #6166AE;
   color: #fff;
   border: none;
   border-radius: 5px;
   font-size: 20px;
   cursor: pointer;
-  padding: 10px;
+  padding: 5px;
 }
 
 
@@ -6522,7 +6522,7 @@ mjx-mtd {
     align-items: center;
     justify-content: center;
     transition: all 0.2s;
-    background-color: #FFF4E6;
+    background-color: #EFF0F7;
     border: 2px solid #6166AE;
     color: #6166AE;
 }
