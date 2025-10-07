@@ -1137,16 +1137,49 @@ marked.setOptions(markedOptions);
   // };
 
 
-  const cleanResponseText = (text) => {
+//   const cleanResponseText = (text) => {
+//   // Check if text contains HTML tables (already processed)
+//   if (text.includes('<table>')) {
+//     console.log("Text contains HTML tables, preserving structure");
+//     // Only remove options section, preserve everything else including tables
+//     return text.replace(
+//       /(?:\n)?(?:- \*\*[A-Z]\.\*\* .+?(?=\n- \*\*[A-Z]\.\*\*|\n---|$))+/gs,
+//       ""
+//     ).replace(
+//       /(?:\n)?(?:Choose the correct option:|Select the right answer:|Options:|Choose one:)(?:\n)?/gi,
+//       ""
+//     ).trim();
+//   }
+  
+//   // Original cleaning logic for non-table content
+//   const cleanedText = text.replace(
+//     /(?:\n)?(?:- \*\*[A-Z]\.\*\* .+?(?=\n- \*\*[A-Z]\.\*\*|\n---|$))+/gs,
+//     ""
+//   );
+
+//   return cleanedText
+//     .replace(
+//       /(?:\n)?(?:Choose the correct option:|Select the right answer:|Options:|Choose one:)(?:\n)?/gi,
+//       ""
+//     )
+//     .replace(/(?:\n)?(?:---+)(?:\n)?/g, "")
+//     .trim();
+// };
+
+
+const cleanResponseText = (text) => {
   // Check if text contains HTML tables (already processed)
   if (text.includes('<table>')) {
     console.log("Text contains HTML tables, preserving structure");
-    // Only remove options section, preserve everything else including tables
+    // Only remove options section and HTML comments, preserve everything else including tables
     return text.replace(
       /(?:\n)?(?:- \*\*[A-Z]\.\*\* .+?(?=\n- \*\*[A-Z]\.\*\*|\n---|$))+/gs,
       ""
     ).replace(
       /(?:\n)?(?:Choose the correct option:|Select the right answer:|Options:|Choose one:)(?:\n)?/gi,
+      ""
+    ).replace(
+      /<!--[\s\S]*?-->/g, // Remove HTML comments
       ""
     ).trim();
   }
@@ -1163,6 +1196,7 @@ marked.setOptions(markedOptions);
       ""
     )
     .replace(/(?:\n)?(?:---+)(?:\n)?/g, "")
+    .replace(/<!--[\s\S]*?-->/g, "") // Remove HTML comments
     .trim();
 };
 
@@ -1468,97 +1502,214 @@ marked.setOptions(markedOptions);
     const es = new window.EventSource(url);
     eventSourceRef.current = es;
 
-    es.addEventListener("done", (event) => {
-      try {
-        const dataObj = JSON.parse(event.data);
-        if (dataObj.chat_id) {
-          setChatId(dataObj.chat_id);
-        }
-        if (dataObj.event_status == "inTransit" && dataObj.message) {
-          setAiStreamContent((prev) => prev + dataObj.message);
-        }
-        if (dataObj.event_status == "StreamCompleted") {
-          const oldCounter = dataObj.msg_counter;
-          const newCounter = dataObj.new_counter;
+//     es.addEventListener("done", (event) => {
+//       try {
+//         const dataObj = JSON.parse(event.data);
+//         if (dataObj.chat_id) {
+//           setChatId(dataObj.chat_id);
+//         }
+//         if (dataObj.event_status == "inTransit" && dataObj.message) {
+//            // Clean HTML comments from streaming content
+//       const cleanedMessage = dataObj.message.replace(/<!--[\s\S]*?-->/g, "");
+//       setAiStreamContent((prev) => prev + cleanedMessage);
+//         }
+//         if (dataObj.event_status == "StreamCompleted") {
+//           const oldCounter = dataObj.msg_counter;
+//           const newCounter = dataObj.new_counter;
 
-          setStudentCounter((prev) => ({
-            ...prev,
-            currentUsage: newCounter,
-          }));
+//           setStudentCounter((prev) => ({
+//             ...prev,
+//             currentUsage: newCounter,
+//           }));
 
-          setMessageCounters((prev) => {
-            const updated = [...prev];
-            updated[messageIndex] = oldCounter ?? null;
-            return updated;
-          });
-          es.close();
-          setAiStreaming(false);
+//           setMessageCounters((prev) => {
+//             const updated = [...prev];
+//             updated[messageIndex] = oldCounter ?? null;
+//             return updated;
+//           });
+//           es.close();
+//           setAiStreaming(false);
 
-          // setAiStreamContent((latestContent) => {
-          //   // Parse options and clean content for edited messages too
-          //   const options = parseOptionsFromMessage(latestContent);
-          //   const cleanedContent = cleanResponseText(latestContent);
+//           // setAiStreamContent((latestContent) => {
+//           //   // Parse options and clean content for edited messages too
+//           //   const options = parseOptionsFromMessage(latestContent);
+//           //   const cleanedContent = cleanResponseText(latestContent);
 
-          //   setAiMessages((prev) => {
-          //     const updated = [...prev];
-          //     updated[messageIndex] = cleanedContent; // Use cleaned content
-          //     return updated;
-          //   });
+//           //   setAiMessages((prev) => {
+//           //     const updated = [...prev];
+//           //     updated[messageIndex] = cleanedContent; // Use cleaned content
+//           //     return updated;
+//           //   });
 
-          //   // Update options if any
-          //   if (options.length > 0) {
-          //     setMessageOptions((prev) => {
-          //       const updated = [...prev];
-          //       updated[messageIndex] = options;
-          //       return updated;
-          //     });
-          //   }
+//           //   // Update options if any
+//           //   if (options.length > 0) {
+//           //     setMessageOptions((prev) => {
+//           //       const updated = [...prev];
+//           //       updated[messageIndex] = options;
+//           //       return updated;
+//           //     });
+//           //   }
 
-          //   return "";
-          // });
-      setAiStreamContent((latestContent) => {
-    // Check if content contains tables before processing
-    const hasTable = latestContent.includes('<table>') || 
-                    (latestContent.includes('|') && (latestContent.includes(':---') || latestContent.includes('---')));
+//           //   return "";
+//           // });
+//   //     setAiStreamContent((latestContent) => {
+//   //   // Check if content contains tables before processing
+//   //   const hasTable = latestContent.includes('<table>') || 
+//   //                   (latestContent.includes('|') && (latestContent.includes(':---') || latestContent.includes('---')));
     
-    let finalContent = latestContent;
-    let options = [];
+//   //   let finalContent = latestContent;
+//   //   let options = [];
     
-    if (hasTable) {
-      console.log("Edit content has tables, preserving table structure");
-      options = parseOptionsFromMessage(latestContent);
-      finalContent = latestContent.replace(
-        /(?:\n)?(?:- \*\*[A-Z]\.\*\* .+?(?=\n- \*\*[A-Z]\.\*\*|\n---|$))+/gs,
-        ""
-      ).trim();
-    } else {
-      options = parseOptionsFromMessage(latestContent);
-      finalContent = cleanResponseText(latestContent);
+//   //   if (hasTable) {
+//   //     console.log("Edit content has tables, preserving table structure");
+//   //     options = parseOptionsFromMessage(latestContent);
+//   //     finalContent = latestContent.replace(
+//   //       /(?:\n)?(?:- \*\*[A-Z]\.\*\* .+?(?=\n- \*\*[A-Z]\.\*\*|\n---|$))+/gs,
+//   //       ""
+//   //     ).trim();
+//   //   } else {
+//   //     options = parseOptionsFromMessage(latestContent);
+//   //     finalContent = cleanResponseText(latestContent);
+//   //   }
+
+//   //   setAiMessages((prev) => {
+//   //     const updated = [...prev];
+//   //     updated[messageIndex] = finalContent; // Use preserved content
+//   //     return updated;
+//   //   });
+
+//   //   if (options.length > 0) {
+//   //     setMessageOptions((prev) => {
+//   //       const updated = [...prev];
+//   //       updated[messageIndex] = options;
+//   //       return updated;
+//   //     });
+//   //   }
+
+//   //   return "";
+//   // });
+
+//   setAiStreamContent((latestContent) => {
+//   // Check if content contains tables before processing
+//   const hasTable = latestContent.includes('<table>') || 
+//                   (latestContent.includes('|') && (latestContent.includes(':---') || latestContent.includes('---')));
+  
+//   let finalContent = latestContent;
+//   let options = [];
+  
+//   if (hasTable) {
+//     console.log("Edit content has tables, preserving table structure");
+//     options = parseOptionsFromMessage(latestContent);
+//     finalContent = latestContent.replace(
+//       /(?:\n)?(?:- \*\*[A-Z]\.\*\* .+?(?=\n- \*\*[A-Z]\.\*\*|\n---|$))+/gs,
+//       ""
+//     ).replace(
+//       /<!--[\s\S]*?-->/g, // Remove HTML comments
+//       ""
+//     ).trim();
+//   } else {
+//     options = parseOptionsFromMessage(latestContent);
+//     finalContent = cleanResponseText(latestContent);
+//   }
+
+//   setAiMessages((prev) => {
+//     const updated = [...prev];
+//     updated[messageIndex] = finalContent; // Use preserved content
+//     return updated;
+//   });
+
+//   if (options.length > 0) {
+//     setMessageOptions((prev) => {
+//       const updated = [...prev];
+//       updated[messageIndex] = options;
+//       return updated;
+//     });
+//   }
+
+//   return "";
+// });
+      
+//         }
+//       } catch (err) {
+//         setAiStreamContent((prev) => prev + event.data);
+//       }
+//     });
+
+
+es.addEventListener("done", (event) => {
+  try {
+    const dataObj = JSON.parse(event.data);
+    if (dataObj.chat_id) {
+      setChatId(dataObj.chat_id);
     }
+    if (dataObj.event_status == "inTransit" && dataObj.message) {
+      // Clean HTML comments from streaming content during edit
+      const cleanedMessage = dataObj.message.replace(/<!--[\s\S]*?-->/g, "");
+      setAiStreamContent((prev) => prev + cleanedMessage);
+    }
+    if (dataObj.event_status == "StreamCompleted") {
+      const oldCounter = dataObj.msg_counter;
+      const newCounter = dataObj.new_counter;
 
-    setAiMessages((prev) => {
-      const updated = [...prev];
-      updated[messageIndex] = finalContent; // Use preserved content
-      return updated;
-    });
+      setStudentCounter((prev) => ({
+        ...prev,
+        currentUsage: newCounter,
+      }));
 
-    if (options.length > 0) {
-      setMessageOptions((prev) => {
+      setMessageCounters((prev) => {
         const updated = [...prev];
-        updated[messageIndex] = options;
+        updated[messageIndex] = oldCounter ?? null;
         return updated;
       });
-    }
+      es.close();
+      setAiStreaming(false);
 
-    return "";
-  });
-      
+      setAiStreamContent((latestContent) => {
+        // Check if content contains tables before processing
+        const hasTable = latestContent.includes('<table>') || 
+                        (latestContent.includes('|') && (latestContent.includes(':---') || latestContent.includes('---')));
+        
+        let finalContent = latestContent;
+        let options = [];
+        
+        if (hasTable) {
+          console.log("Edit content has tables, preserving table structure");
+          options = parseOptionsFromMessage(latestContent);
+          finalContent = latestContent.replace(
+            /(?:\n)?(?:- \*\*[A-Z]\.\*\* .+?(?=\n- \*\*[A-Z]\.\*\*|\n---|$))+/gs,
+            ""
+          ).replace(
+            /<!--[\s\S]*?-->/g, // Remove HTML comments
+            ""
+          ).trim();
+        } else {
+          options = parseOptionsFromMessage(latestContent);
+          finalContent = cleanResponseText(latestContent);
         }
-      } catch (err) {
-        setAiStreamContent((prev) => prev + event.data);
-      }
-    });
 
+        setAiMessages((prev) => {
+          const updated = [...prev];
+          updated[messageIndex] = finalContent; // Use preserved content
+          return updated;
+        });
+
+        if (options.length > 0) {
+          setMessageOptions((prev) => {
+            const updated = [...prev];
+            updated[messageIndex] = options;
+            return updated;
+          });
+        }
+
+        return "";
+      });
+    }
+  } catch (err) {
+    // Also clean HTML comments from raw event data during edit
+    const cleanedEventData = event.data.replace(/<!--[\s\S]*?-->/g, "");
+    setAiStreamContent((prev) => prev + cleanedEventData);
+  }
+});
     es.onerror = (error) => {
       console.error("Edit SSE Error:", error);
       es.close();
@@ -1795,12 +1946,14 @@ marked.setOptions(markedOptions);
         }
         if (dataObj.event_status == "inTransit" && dataObj.message) {
           setAiStreamContent((prev) => {
-            const newContent = prev + dataObj.message;
-            requestAnimationFrame(() => {
-              setTimeout(() => scrollToBottom(), 150);
-            });
-            return newContent;
-          });
+        // Clean HTML comments from streaming content
+        const cleanedMessage = dataObj.message.replace(/<!--[\s\S]*?-->/g, "");
+        const newContent = prev + cleanedMessage;
+        requestAnimationFrame(() => {
+          setTimeout(() => scrollToBottom(), 150);
+        });
+        return newContent;
+      });
         }
         if (dataObj.event_status == "StreamCompleted") {
           const oldCounter = dataObj.msg_counter;
@@ -2194,12 +2347,14 @@ marked.setOptions(markedOptions);
         }
         if (dataObj.event_status == "inTransit" && dataObj.message) {
           setAiStreamContent((prev) => {
-            const newContent = prev + dataObj.message;
-            requestAnimationFrame(() => {
-              setTimeout(() => scrollToBottom(), 150);
-            });
-            return newContent;
-          });
+        // Clean the incoming message chunk of HTML comments
+        const cleanedMessage = dataObj.message.replace(/<!--[\s\S]*?-->/g, "");
+        const newContent = prev + cleanedMessage;
+        requestAnimationFrame(() => {
+          setTimeout(() => scrollToBottom(), 150);
+        });
+        return newContent;
+      });
         }
         if (dataObj.event_status == "StreamCompleted") {
           setReviewQuestionAsked(false); // Reset after completion
@@ -4055,7 +4210,7 @@ function MarkdownWithMath({ content }) {
                             )}
 
                             {/* Check if it's editing mode AND not the first message in review mode */}
-                            {editingMessageIndex === idx &&
+                            {/* {editingMessageIndex === idx &&
                             !(review_my_attempt && idx === 0) ? (
                               <div className="edit-message-container">
                                 <input
@@ -4112,7 +4267,86 @@ function MarkdownWithMath({ content }) {
                               </div>
                             ) : (
                               <MarkdownWithMath content={msg} />
-                            )}
+                            )} */}
+
+                            {editingMessageIndex === idx &&
+!(review_my_attempt && idx === 0) ? (
+  <div className="edit-message-container">
+    <textarea
+      value={editedMessageText}
+      onChange={(e) =>
+        setEditedMessageText(e.target.value)
+      }
+      className="edit-message-input"
+      disabled={aiStreaming}
+      style={{
+        cursor: aiStreaming ? "not-allowed" : "text",
+        minHeight: "80px", // Set minimum height
+        resize: "vertical", // Allow vertical resizing
+        fontFamily: "inherit", // Use same font as other inputs
+        padding: "8px 12px", // Add proper padding
+        border: "1px solid #ddd",
+        borderRadius: "8px",
+        width: "100%",
+        fontSize: "14px",
+        lineHeight: "1.4",
+      }}
+      rows="3" // Default to 3 rows
+      autoFocus
+      onKeyDown={(e) => {
+        if (aiStreaming) return;
+        // Use Ctrl+Enter or Cmd+Enter to save instead of just Enter
+        if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+          handleEditMessage(idx);
+        } else if (e.key === "Escape") {
+          setEditingMessageIndex(null);
+          setEditedMessageText("");
+        }
+      }}
+      placeholder="Edit your message... (Ctrl+Enter to save, Escape to cancel)"
+    />
+    <div className="edit-message-buttons">
+      <button
+        className="edit-save-btn"
+        disabled={aiStreaming}
+        style={{
+          cursor: aiStreaming ? "not-allowed" : "pointer"
+        }}
+        onClick={() => {
+          if (aiStreaming) return;
+          handleEditMessage(idx);
+        }}
+      >
+        Save
+      </button>
+      <button
+        className="edit-cancel-btn"
+        disabled={aiStreaming}
+        style={{
+          cursor: aiStreaming ? "not-allowed" : "pointer"
+        }}
+        onClick={() => {
+          if (aiStreaming) return;
+          setEditingMessageIndex(null);
+          setEditedMessageText("");
+        }}
+      >
+        Cancel
+      </button>
+    </div>
+    <div className="edit-message-help-text" style={{
+      fontSize: "12px",
+      color: "#666",
+      marginTop: "5px",
+      fontStyle: "italic"
+    }}>
+      
+    </div>
+  </div>
+) : (
+  <MarkdownWithMath content={msg} />
+)}
+
                           </div>
 
                           <div className="message-actions">
