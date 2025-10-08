@@ -6,6 +6,12 @@ import { IoReorderThree } from "react-icons/io5";
 import { FaChevronLeft } from "react-icons/fa";
 import { marked } from "marked";
 import { MathJax, MathJaxContext } from "better-react-mathjax";
+import Arrowcollapse from "../../../../../public/images/studentimg/Arrowcollapse.svg";
+import Arrowexpand from "../../../../../public/images/studentimg/Arrowexpand.svg";
+
+
+
+
 import {
   submitChatFeedback,
   getStudentCounter,
@@ -41,6 +47,7 @@ import ChatbotAttachment from "../../../../../public/images/studentimg/chatbotat
 import ChatbotImages from "../../../../../public/images/studentimg/chatbotImage.svg";
 import DOMPurify from "dompurify";
 import Chatbotlimitreached from "../../../../../public/images/studentimg/chatbotlimitreached.svg";
+import AllyProfilePopup from "./AllyProfilePopup";
 const ChatBotScreen = ({
   // Visibility control - only prop that controls showing/hiding the component
   isOpen = false,
@@ -116,6 +123,8 @@ const ChatBotScreen = ({
   const [isLoader, setIsLoader] = useState(false);
 
   const [showFeedbackScreen, setShowFeedbackScreen] = useState(false);
+  const [showAllyProfile, setShowAllyProfile] = useState(false);
+  const [selectedAllyId, setSelectedAllyId] = useState("ally1");
   const [feedbackMessageIndex, setFeedbackMessageIndex] = useState(null);
   const [messageFeedback, setMessageFeedback] = useState({}); // Track feedback state per message
   const [isEditingChatName, setIsEditingChatName] = useState(null);
@@ -160,9 +169,7 @@ const ChatBotScreen = ({
   const [hideActionButtons, setHideActionButtons] = useState({}); // Add this new state to track hidden buttons per message
   const [hideActionButtonsValue, setHideActionButtonsValue] = useState(false);
   const [showBackButton, setShowBackButton] = useState(false);
-  const [dynamicCuriosityQuestions, setDynamicCuriosityQuestions] = useState(
-    []
-  );
+  const [dynamicCuriosityQuestions, setDynamicCuriosityQuestions] = useState([]);
   const [loadingMessageIndex, setLoadingMessageIndex] = useState(0);
   const [loadingMessages] = useState([
     "Thinking",
@@ -176,6 +183,7 @@ const ChatBotScreen = ({
 // Add these states near your other state declarations around line 100:
 const [showImageModal, setShowImageModal] = useState(false);
 const [modalImageSrc, setModalImageSrc] = useState("");
+  const [isExpanded, setIsExpanded] = useState(false);
   const markedOptions = {
     breaks: true,
     gfm: true, // GitHub Flavored Markdown (enables tables)
@@ -221,6 +229,7 @@ const [modalImageSrc, setModalImageSrc] = useState("");
       // Clear all chat-related states when component opens
       setShowLimitReachedScreen(false);
       setHideActionButtons({});
+      setIsExpanded(false);
       setChatMessage([]);
       setHideActionButtonsValue(false);
       setShowBackButton(false);
@@ -868,6 +877,38 @@ const handleCloseImageModal = () => {
     setShowSharePopup(false);
   };
 
+  // Ally Profile handlers
+  const handleAllyProfileOpen = () => {
+    setShowAllyProfile(true);
+  };
+
+  const handleAllyProfileClose = () => {
+    setShowAllyProfile(false);
+  };
+
+  const handleAllySelect = (ally) => {
+    setSelectedAllyId(ally.id);
+    // You can add additional logic here like saving to localStorage or API call
+    console.log("Selected ally:", ally);
+  };
+  // const handleCopyShare = async () => {
+  //   try {
+  //     await navigator.clipboard.writeText(shareInput);
+  //     // alert("Link copied to clipboard!");
+  //   } catch (err) {
+  //     console.error("Failed to copy: ", err);
+  //     // Fallback for older browsers
+  //     const textArea = document.createElement("textarea");
+  //     textArea.value = shareInput;
+  //     document.body.appendChild(textArea);
+  //     textArea.select();
+  //     document.execCommand("copy");
+  //     document.body.removeChild(textArea);
+  //     // alert("Link copied to clipboard!");
+  //   }
+  // };
+
+
   const handleCopyShare = async () => {
     try {
       await navigator.clipboard.writeText(shareInput);
@@ -1405,6 +1446,7 @@ const handleCloseImageModal = () => {
 
     setCurrentPageType(null);
     setHideActionButtons({});
+    setIsExpanded(false);
     // Clear all chat-related states
     setShowLimitReachedScreen(false);
     setCopyFeedback({}); // Add this line
@@ -2315,19 +2357,55 @@ const handleCloseImageModal = () => {
         // }}
       >
         <div
-          className={`ai-chat-card ${className}`}
-          style={style}
+          className={`ai-chat-card ${className} ${isExpanded ? 'expanded' : ''}`}
+          style={{ ...style, width: isExpanded ? '100%' : '50%' }}
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header */}
           <div className="ai-panel-header">
+
+
+            <div>
+
+              <button
+                className="ai-collapse-button"
+                onClick={() => setIsExpanded(false)}
+                style={{ display: isExpanded ? 'block' : 'none' }}
+              >
+                <Image
+                  src={Arrowcollapse}
+                  alt="Screen collapse"
+                  width={20}
+                  height={20}
+                />
+              </button>
+
+              <button
+                className="ai-expand-button"
+                onClick={() => setIsExpanded(true)}
+                style={{ display: isExpanded ? 'none' : 'block' }}
+              >
+                <Image
+                  src={Arrowexpand}
+                  alt="Screen expand"
+                  width={20}
+                  height={20}
+                />
+              </button>
+
+            </div>
+
+
             <div className="ai-header-content">
-              <Image
-                src={headerIcon}
-                alt="Header Icon"
-                width={30}
-                height={30}
-              />
+              <div className="ai-header-icon">
+                 {/* onClick={handleAllyProfileOpen} style={{ cursor: 'pointer' }} */}
+                <Image
+                  src={headerIcon}
+                  alt="Header Icon"
+                  width={30}
+                  height={30}
+                />
+              </div>
               <span>{headerTitle}</span>
             </div>
             <div className="ai-header-btns">
@@ -4630,6 +4708,14 @@ const handleCloseImageModal = () => {
           </div>
         </div>
       )}
+
+      {/* Ally Profile Popup */}
+      <AllyProfilePopup
+        isOpen={showAllyProfile}
+        onClose={handleAllyProfileClose}
+        onSelectAlly={handleAllySelect}
+        selectedAllyId={selectedAllyId}
+      />
     </>
   );
 };
