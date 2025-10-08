@@ -414,10 +414,20 @@ const ReportEmail = () => {
                 const mappedStatus = statusMapping[cacheData.task_status] || 'processing';
                 
                 // Calculate progress percentage
-                const totalUsers = cacheData.email?.ongoing?.length + cacheData.email?.sent?.length + cacheData.email?.not_sent?.length + 
-                                 cacheData.sms?.ongoing?.length + cacheData.sms?.sent?.length + cacheData.sms?.not_sent?.length || 0;
-                const processedUsers = (cacheData.email?.sent?.length || 0) + (cacheData.email?.not_sent?.length || 0) + 
-                                     (cacheData.sms?.sent?.length || 0) + (cacheData.sms?.not_sent?.length || 0);
+                // Calculate total users without double counting when both email and SMS are selected
+                const emailTotal = (cacheData.email?.ongoing?.length || 0) + (cacheData.email?.sent?.length || 0) + (cacheData.email?.not_sent?.length || 0);
+                const smsTotal = (cacheData.sms?.ongoing?.length || 0) + (cacheData.sms?.sent?.length || 0) + (cacheData.sms?.not_sent?.length || 0);
+                
+                // If both email and SMS are being processed, use the maximum count to avoid double counting
+                // If only one is being processed, use that count
+                const totalUsers = Math.max(emailTotal, smsTotal) || 0;
+                // Calculate processed users without double counting
+                const emailProcessed = (cacheData.email?.sent?.length || 0) + (cacheData.email?.not_sent?.length || 0);
+                const smsProcessed = (cacheData.sms?.sent?.length || 0) + (cacheData.sms?.not_sent?.length || 0);
+                
+                // If both email and SMS are being processed, use the maximum count to avoid double counting
+                // If only one is being processed, use that count
+                const processedUsers = Math.max(emailProcessed, smsProcessed) || 0;
                 const progressPercentage = totalUsers > 0 ? (processedUsers / totalUsers) * 100 : 0;
                 
                 setBulkRequestStatus({
@@ -425,8 +435,8 @@ const ReportEmail = () => {
                     progress_percentage: progressPercentage,
                     processed_users: processedUsers,
                     total_users: totalUsers,
-                    successful_users: (cacheData.email?.sent?.length || 0) + (cacheData.sms?.sent?.length || 0),
-                    failed_users: (cacheData.email?.not_sent?.length || 0) + (cacheData.sms?.not_sent?.length || 0),
+                    successful_users: Math.max((cacheData.email?.sent?.length || 0), (cacheData.sms?.sent?.length || 0)),
+                    failed_users: Math.max((cacheData.email?.not_sent?.length || 0), (cacheData.sms?.not_sent?.length || 0)),
                     error_message: cacheData.errors?.join(', ') || null
                 });
                 
