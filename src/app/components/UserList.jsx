@@ -3,8 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import axiosInstance from '../auth';
 import Loader from './Loader';
-import { FaChevronLeft, FaChevronRight, FaSearch, FaTimes, FaCaretUp, FaCaretDown } from 'react-icons/fa';
-import { TbCaretUpDownFilled } from 'react-icons/tb';
+import { FaChevronLeft, FaChevronRight, FaSearch, FaTimes } from 'react-icons/fa';
 import { IoSearchOutline } from 'react-icons/io5';
 import "../../../public/style/pagination.css";
 import "../../../public/style/onboarding.css";
@@ -13,8 +12,6 @@ const UserList = () => {
     const router = useRouter();
     const [users, setUsers] = useState([]);
     const [isLoading, setIsLoading] = useState(false);
-    const [sortField, setSortField] = useState('created_at');
-    const [sortDirection, setSortDirection] = useState('desc');
     
     // Pagination state
     const [currentPage, setCurrentPage] = useState(1);
@@ -30,8 +27,14 @@ const UserList = () => {
     }, [currentPage, pageSize]);
 
     const fetchUsers = async () => {
+        fetchUsersWithSearch(searchTerm);
+    };
+
+    const fetchUsersWithSearch = async (searchQuery) => {
         try {
             setIsLoading(true);
+            setUsers([]);
+            
             const response = await axiosInstance.get('/onboarding/users/universal-list/', {
                 headers: {
                     "Content-Type": "application/json",
@@ -39,7 +42,7 @@ const UserList = () => {
                 params: {
                     page: currentPage,
                     page_size: pageSize,
-                    search: searchTerm,
+                    search: searchQuery,
                     session_id: 2 // You may want to get this from context or props
                 }
             });
@@ -58,14 +61,6 @@ const UserList = () => {
         }
     };
 
-    const handleSort = (field) => {
-        if (sortField === field) {
-            setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc');
-        } else {
-            setSortField(field);
-            setSortDirection('asc');
-        }
-    };
 
     const handlePageChange = (page) => {
         setCurrentPage(page);
@@ -88,7 +83,8 @@ const UserList = () => {
     const handleClearSearch = () => {
         setSearchTerm('');
         setCurrentPage(1);
-        fetchUsers();
+        // Call fetchUsers with empty search term
+        fetchUsersWithSearch('');
     };
 
     const formatDate = (dateString) => {
@@ -178,132 +174,15 @@ const UserList = () => {
                 <table className="table">
                     <thead>
                         <tr>
-                            <th 
-                                className={`sortable ${sortField === 'user_id' ? 'active' : ''}`}
-                                onClick={() => handleSort('user_id')}
-                            >
-                                <div className="th-content">
-                                    User ID
-                                    <span>
-                                        {sortField === 'user_id' 
-                                            ? (sortDirection === 'desc' ? <FaCaretDown /> : <FaCaretUp />)
-                                            : <TbCaretUpDownFilled />
-                                        }
-                                    </span>
-                                </div>
-                            </th>
-                            <th 
-                                className={`sortable ${sortField === 'username' ? 'active' : ''}`}
-                                onClick={() => handleSort('username')}
-                            >
-                                <div className="th-content">
-                                    Username
-                                    <span>
-                                        {sortField === 'username' 
-                                            ? (sortDirection === 'desc' ? <FaCaretDown /> : <FaCaretUp />)
-                                            : <TbCaretUpDownFilled />
-                                        }
-                                    </span>
-                                </div>
-                            </th>
-                            <th 
-                                className={`sortable ${sortField === 'first_name' ? 'active' : ''}`}
-                                onClick={() => handleSort('first_name')}
-                            >
-                                <div className="th-content">
-                                    Name
-                                    <span>
-                                        {sortField === 'first_name' 
-                                            ? (sortDirection === 'desc' ? <FaCaretDown /> : <FaCaretUp />)
-                                            : <TbCaretUpDownFilled />
-                                        }
-                                    </span>
-                                </div>
-                            </th>
-                            <th 
-                                className={`sortable ${sortField === 'email' ? 'active' : ''}`}
-                                onClick={() => handleSort('email')}
-                            >
-                                <div className="th-content">
-                                    Email
-                                    <span>
-                                        {sortField === 'email' 
-                                            ? (sortDirection === 'desc' ? <FaCaretDown /> : <FaCaretUp />)
-                                            : <TbCaretUpDownFilled />
-                                        }
-                                    </span>
-                                </div>
-                            </th>
-                            <th 
-                                className={`sortable ${sortField === 'phone_number' ? 'active' : ''}`}
-                                onClick={() => handleSort('phone_number')}
-                            >
-                                <div className="th-content">
-                                    Phone
-                                    <span>
-                                        {sortField === 'phone_number' 
-                                            ? (sortDirection === 'desc' ? <FaCaretDown /> : <FaCaretUp />)
-                                            : <TbCaretUpDownFilled />
-                                        }
-                                    </span>
-                                </div>
-                            </th>
-                            <th 
-                                className={`sortable ${sortField === 'role' ? 'active' : ''}`}
-                                onClick={() => handleSort('role')}
-                            >
-                                <div className="th-content">
-                                    Role
-                                    <span>
-                                        {sortField === 'role' 
-                                            ? (sortDirection === 'desc' ? <FaCaretDown /> : <FaCaretUp />)
-                                            : <TbCaretUpDownFilled />
-                                        }
-                                    </span>
-                                </div>
-                            </th>
-                            <th 
-                                className={`sortable ${sortField === 'school_name' ? 'active' : ''}`}
-                                onClick={() => handleSort('school_name')}
-                            >
-                                <div className="th-content">
-                                    School
-                                    <span>
-                                        {sortField === 'school_name' 
-                                            ? (sortDirection === 'desc' ? <FaCaretDown /> : <FaCaretUp />)
-                                            : <TbCaretUpDownFilled />
-                                        }
-                                    </span>
-                                </div>
-                            </th>
-                            <th 
-                                className={`sortable ${sortField === 'class_name' ? 'active' : ''}`}
-                                onClick={() => handleSort('class_name')}
-                            >
-                                <div className="th-content">
-                                    Class
-                                    <span>
-                                        {sortField === 'class_name' 
-                                            ? (sortDirection === 'desc' ? <FaCaretDown /> : <FaCaretUp />)
-                                            : <TbCaretUpDownFilled />
-                                        }
-                                    </span>
-                                </div>
-                            </th>
-                            <th 
-                                className={`sortable ${sortField === 'created_at' ? 'active' : ''}`}
-                                onClick={() => handleSort('created_at')}
-                            >
-                                <div className="th-content">
-                                    Created At
-                                    <span>
-                                        {sortField === 'created_at' 
-                                            ? (sortDirection === 'desc' ? <FaCaretDown /> : <FaCaretUp />)
-                                            : <TbCaretUpDownFilled />
-                                        }
-                                    </span>
-                                </div>
-                            </th>
+                            <th>User ID</th>
+                            <th>Username</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Role</th>
+                            <th>School</th>
+                            <th>Class</th>
+                            <th>Created At</th>
                         </tr>
                     </thead>
                     <tbody className="tbody_scroll">
