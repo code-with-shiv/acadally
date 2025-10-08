@@ -29,15 +29,17 @@ import Chatbotnewchat from "../../../../../public/images/studentimg/chatbotnewch
 import Chatbotchatedit from "../../../../../public/images/studentimg/chatbotchatedit.svg";
 import Chatbotshare from "../../../../../public/images/studentimg/chatbotshare.svg";
 import Chatbotdelete from "../../../../../public/images/studentimg/chatbotdelete.svg";
-import ChatbotStar from "../../../../../public/images/studentimg/chatbot-star.svg";
+
+import ChatbotStar from "../../../../../public/images/studentimg/aichatbotstar.svg";
+// import ChatbotStar from "../../../../../public/images/studentimg/chatbot-star.svg";
 import Mascot1 from "../../../../../public/images/studentimg/mascot1.svg";
 import Mascot2 from "../../../../../public/images/studentimg/mascot2.svg";
 import Mascot3 from "../../../../../public/images/studentimg/mascot3.svg";
 import Solvedoubts from "../../../../../public/images/studentimg/solvedoubts-Icon.svg";
 import Exploreknowledge from "../../../../../public/images/studentimg/exploreknowledge-Icon.svg";
 import Chatbotcuriosity from "../../../../../public/images/studentimg/chatbotcuriosity.svg";
-import ChatbotCopy from "../../../../../public/images/studentimg/chatbotcopy.svg";
-import ChatbotEdit from "../../../../../public/images/studentimg/chatbotedit.svg";
+import ChatbotCopy from "../../../../../public/images/studentimg/chatbotorangecopy.svg";
+import ChatbotEdit from "../../../../../public/images/studentimg/aichatbotedit.svg";
 import ChatbotOrangeCopy from "../../../../../public/images/studentimg/chatbotorangecopy.svg";
 import ChatbotThumbUp from "../../../../../public/images/studentimg/chatbotthumbup.svg";
 import ChatbotThumbUpactive from "../../../../../public/images/studentimg/chatbotthumbupactive.svg";
@@ -2748,6 +2750,13 @@ const handleCloseImageModal = () => {
                 <div className="chatbot-second-screen">
                   <div className="chatbot-chat-messages" ref={chatMessagesRef}>
                     {/* Show LWA Clone Question when isReviewButtonAttemptText is true */}
+                      
+                      {getPageType() == "solve_doubts" && (
+                        <h3 className="chatbot-curiosity-title">
+                          Your quick problem-solver!
+                        </h3>
+                      )}
+
                     {isReviewButtonAttemptText && lwaCloneData && (
                       <div
                         className="lwa-clone-question-context"
@@ -3208,7 +3217,7 @@ const handleCloseImageModal = () => {
                                     if (isCorrectAnswer) {
                                       optionStyle.backgroundColor = "#C5ECD5";
                                       optionStyle.borderColor = "#6FCF97";
-                                      optionStyle.color = "#6FCF97";
+                                      // optionStyle.color = "#6FCF97";
                                     }
 
                                     // Style for user's wrong selection
@@ -3218,7 +3227,7 @@ const handleCloseImageModal = () => {
                                     ) {
                                       optionStyle.backgroundColor = "#FFB8AA";
                                       optionStyle.borderColor = "#FD6845";
-                                      optionStyle.color = "#FD6845";
+                                      // optionStyle.color = "#FD6845";
                                     }
 
                                     // Style for user's correct selection
@@ -3228,7 +3237,7 @@ const handleCloseImageModal = () => {
                                     ) {
                                       optionStyle.backgroundColor = "#C5ECD5";
                                       optionStyle.borderColor = "#6FCF97";
-                                      optionStyle.color = "#6FCF97";
+                                      // optionStyle.color = "#6FCF97";
                                     }
 
                                     return (
@@ -3328,8 +3337,6 @@ const handleCloseImageModal = () => {
                             src={Chatbotcuriosity}
                             alt="Curiosity"
                             className="chatbot-curiosity-image"
-                            width={300}
-                            height={250}
                           />
                           <div className="chatbot-curiosity-buttons">
                             {/* {curiosityQuestions.map((question, index) => (
@@ -3499,7 +3506,7 @@ const handleCloseImageModal = () => {
                                     fontSize: "14px",
                                     lineHeight: "1.4",
                                   }}
-                                  rows="3" // Default to 3 rows
+                                  rows="4" // Default to 3 rows
                                   autoFocus
                                   onKeyDown={(e) => {
                                     if (aiStreaming) return;
@@ -3625,7 +3632,7 @@ const handleCloseImageModal = () => {
                                 <span
                                   style={{
                                     fontSize: "12px",
-                                    color: "white",
+                                    color: "#FF8A00",
                                     fontWeight: "bold",
                                   }}
                                 >
@@ -3940,7 +3947,7 @@ const handleCloseImageModal = () => {
                                             const solutionPrompt =
                                               currentChatMode === "solve_doubt"
                                                 ? "Give me the solution."
-                                                : "Need hint.";
+                                                : "Need hint";
 
                                             if (
                                               currentChatMode === "solve_doubt"
@@ -3986,7 +3993,7 @@ const handleCloseImageModal = () => {
                                         >
                                           {currentChatMode === "solve_doubt"
                                             ? "Give me the solution"
-                                            : "Need hint."}
+                                            : "Need hint"}
                                         </button>
                                       </div>
                                     </div>
@@ -4237,7 +4244,7 @@ const handleCloseImageModal = () => {
                             isReviewButtonAttemptText &&
                             chatMessage.length === 0
                               ? "Please select an option above first..."
-                              : "Type Message..."
+                              : "What's on your mind?"
                           }
                           className={`chat-input ${
                             chatInputError ? "chat-input-error" : ""
@@ -4651,7 +4658,14 @@ const handleCloseImageModal = () => {
           <div className="popup-box" onClick={(e) => e.stopPropagation()}>
             <div className="popup-header">
               <h2>Share Chat</h2>
+              <button
+                className="close-btn"
+                onClick={handleShareClose}
+              >
+                <RxCross2 />
+              </button>
             </div>
+            
             <div className="popup-content" style={{ marginTop: "20px" }}>
               <p
                 style={{
@@ -4700,11 +4714,11 @@ const handleCloseImageModal = () => {
                 </button>
               </div>
             </div>
-            <div className="popup-footer">
+            {/* <div className="popup-footer">
               <button className="understood-btn" onClick={handleShareClose}>
                 Close
               </button>
-            </div>
+            </div> */}
           </div>
         </div>
       )}
