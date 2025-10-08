@@ -65,7 +65,7 @@ export default function Booster() {
       />
     </div>
 
-
+{/* 
 <ChatBotOpen
         aiOpen={aiOpen}
         onClick={() => setAiOpen(true)}
@@ -73,7 +73,7 @@ export default function Booster() {
         ariaLabel="Toggle AI chat"
       />
 
-      <ChatBotScreen isOpen={aiOpen} onToggle={() => setAiOpen(!aiOpen)} />
+      <ChatBotScreen isOpen={aiOpen} onToggle={() => setAiOpen(!aiOpen)} /> */}
 </>
     
   );
