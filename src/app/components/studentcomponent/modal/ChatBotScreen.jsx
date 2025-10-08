@@ -1259,8 +1259,15 @@ const handleCloseImageModal = () => {
     if (chatMessagesRef.current) {
       // Use requestAnimationFrame to ensure DOM is updated
       requestAnimationFrame(() => {
-        chatMessagesRef.current.scrollTop =
-          chatMessagesRef.current.scrollHeight;
+        // chatMessagesRef.current.scrollTop =
+        //   chatMessagesRef.current.scrollHeight;
+         if (chatMessagesRef.current) {
+        try {
+          chatMessagesRef.current.scrollTop = chatMessagesRef.current.scrollHeight;
+        } catch (error) {
+          console.warn("Error scrolling to bottom:", error);
+        }
+      }
       });
     }
   };
@@ -1874,84 +1881,197 @@ const handleCloseImageModal = () => {
     const es = new window.EventSource(url);
     eventSourceRef.current = es;
 
+    // es.addEventListener("done", (event) => {
+    //   try {
+    //     const dataObj = JSON.parse(event.data);
+    //     if (dataObj.chat_id) {
+    //       setChatId(dataObj.chat_id);
+    //     }
+    //     if (dataObj.event_status == "inTransit" && dataObj.message) {
+    //       setAiStreamContent((prev) => {
+    //         // Clean HTML comments from streaming content
+    //         const cleanedMessage = dataObj.message.replace(
+    //           /<!--[\s\S]*?-->/g,
+    //           ""
+    //         );
+    //         const newContent = prev + cleanedMessage;
+    //         requestAnimationFrame(() => {
+    //           setTimeout(() => scrollToBottom(), 150);
+    //         });
+    //         return newContent;
+    //       });
+    //     }
+    //     if (dataObj.event_status == "StreamCompleted") {
+    //       const oldCounter = dataObj.msg_counter;
+    //       const newCounter = dataObj.new_counter;
+
+    //       setStudentCounter((prev) => ({
+    //         ...prev,
+    //         currentUsage: newCounter,
+    //       }));
+
+    //       setMessageCounters((prev) => {
+    //         const updated = [...prev];
+    //         const targetIndex = currentQuestionIdxRef.current;
+    //         console.log(
+    //           "Updating counter at index:",
+    //           targetIndex,
+    //           "with value:",
+    //           oldCounter
+    //         );
+    //         updated[targetIndex] = oldCounter ?? null;
+    //         return updated;
+    //       });
+
+    //       es.close();
+    //       setAiStreaming(false);
+
+    //       // Reset LWA option selection after AI response is complete
+    //       // setLwaOptionSelected(false);
+
+    //       setAiStreamContent((latestContent) => {
+    //         const options = parseOptionsFromMessage(latestContent);
+    //         const cleanedContent = cleanResponseText(latestContent);
+
+    //         setAiMessages((prev) => {
+    //           const updated = [...prev];
+    //           updated[currentQuestionIdxRef.current] = cleanedContent;
+    //           return updated;
+    //         });
+
+    //         if (options.length > 0) {
+    //           setMessageOptions((prev) => {
+    //             const updated = [...prev];
+    //             updated[currentQuestionIdxRef.current] = options;
+    //             return updated;
+    //           });
+    //         }
+
+    //         requestAnimationFrame(() => {
+    //           setTimeout(() => scrollToBottom(), 150);
+    //         });
+    //         return "";
+    //       });
+
+    //       clearImageAfterSending();
+    //     }
+    //   } catch (err) {
+    //     setAiStreamContent((prev) => prev + event.data);
+    //   }
+    // });
+
     es.addEventListener("done", (event) => {
-      try {
-        const dataObj = JSON.parse(event.data);
-        if (dataObj.chat_id) {
-          setChatId(dataObj.chat_id);
-        }
-        if (dataObj.event_status == "inTransit" && dataObj.message) {
-          setAiStreamContent((prev) => {
-            // Clean HTML comments from streaming content
-            const cleanedMessage = dataObj.message.replace(
-              /<!--[\s\S]*?-->/g,
-              ""
-            );
-            const newContent = prev + cleanedMessage;
-            requestAnimationFrame(() => {
-              setTimeout(() => scrollToBottom(), 150);
-            });
-            return newContent;
+    try {
+      const dataObj = JSON.parse(event.data);
+      if (dataObj.chat_id) {
+        setChatId(dataObj.chat_id);
+      }
+      if (dataObj.event_status == "inTransit" && dataObj.message) {
+        setAiStreamContent((prev) => {
+          // Clean HTML comments from streaming content
+          const cleanedMessage = dataObj.message.replace(
+            /<!--[\s\S]*?-->/g,
+            ""
+          );
+          const newContent = prev + cleanedMessage;
+          requestAnimationFrame(() => {
+            setTimeout(() => scrollToBottom(), 150);
           });
-        }
-        if (dataObj.event_status == "StreamCompleted") {
-          const oldCounter = dataObj.msg_counter;
-          const newCounter = dataObj.new_counter;
+          return newContent;
+        });
+      }
+      if (dataObj.event_status == "StreamCompleted") {
+        const oldCounter = dataObj.msg_counter;
+        const newCounter = dataObj.new_counter;
 
-          setStudentCounter((prev) => ({
-            ...prev,
-            currentUsage: newCounter,
-          }));
+        setStudentCounter((prev) => ({
+          ...prev,
+          currentUsage: newCounter,
+        }));
 
-          setMessageCounters((prev) => {
+        setMessageCounters((prev) => {
+          const updated = [...prev];
+          const targetIndex = currentQuestionIdxRef.current;
+          console.log(
+            "Updating counter at index:",
+            targetIndex,
+            "with value:",
+            oldCounter
+          );
+          updated[targetIndex] = oldCounter ?? null;
+          return updated;
+        });
+
+        es.close();
+        setAiStreaming(false);
+
+        setAiStreamContent((latestContent) => {
+          // IMPORTANT: Process HTML comments BEFORE cleaning for LWA responses
+          const showHelpOptsMatch = latestContent.match(
+            /<!--\s*show_help_opts:\s*(true|false)\s*-->/
+          );
+          const shouldHideActionButtons =
+            showHelpOptsMatch && showHelpOptsMatch[1] === "true";
+
+          const sessionEndMatch = latestContent.match(
+            /<!--\s*session_end:\s*(true|false)\s*-->/
+          );
+          const isSessionEnd =
+            sessionEndMatch && sessionEndMatch[1] === "true";
+
+          console.log("LWA Response - Processing flags:", {
+            showHelpOptsMatch,
+            shouldHideActionButtons,
+            sessionEndMatch,
+            isSessionEnd,
+            rawContent: latestContent
+          });
+
+          // If session_end is true, show back button
+          if (isSessionEnd) {
+            setShowBackButton(true);
+            setAiStreaming(true);
+          }
+
+          // If show_help_opts is true, show the action buttons for this message
+          if (shouldHideActionButtons) {
+            console.log("LWA: Setting hideActionButtonsValue to true");
+            setHideActionButtonsValue(true);
+          } else {
+            console.log("LWA: Setting hideActionButtonsValue to false");
+            setHideActionButtonsValue(false);
+          }
+
+          // Process options and clean content
+          const options = parseOptionsFromMessage(latestContent);
+          const cleanedContent = cleanResponseText(latestContent);
+
+          setAiMessages((prev) => {
             const updated = [...prev];
-            const targetIndex = currentQuestionIdxRef.current;
-            console.log(
-              "Updating counter at index:",
-              targetIndex,
-              "with value:",
-              oldCounter
-            );
-            updated[targetIndex] = oldCounter ?? null;
+            updated[currentQuestionIdxRef.current] = cleanedContent;
             return updated;
           });
 
-          es.close();
-          setAiStreaming(false);
-
-          // Reset LWA option selection after AI response is complete
-          // setLwaOptionSelected(false);
-
-          setAiStreamContent((latestContent) => {
-            const options = parseOptionsFromMessage(latestContent);
-            const cleanedContent = cleanResponseText(latestContent);
-
-            setAiMessages((prev) => {
+          if (options.length > 0) {
+            setMessageOptions((prev) => {
               const updated = [...prev];
-              updated[currentQuestionIdxRef.current] = cleanedContent;
+              updated[currentQuestionIdxRef.current] = options;
               return updated;
             });
+          }
 
-            if (options.length > 0) {
-              setMessageOptions((prev) => {
-                const updated = [...prev];
-                updated[currentQuestionIdxRef.current] = options;
-                return updated;
-              });
-            }
-
-            requestAnimationFrame(() => {
-              setTimeout(() => scrollToBottom(), 150);
-            });
-            return "";
+          requestAnimationFrame(() => {
+            setTimeout(() => scrollToBottom(), 150);
           });
+          return "";
+        });
 
-          clearImageAfterSending();
-        }
-      } catch (err) {
-        setAiStreamContent((prev) => prev + event.data);
+        clearImageAfterSending();
       }
-    });
+    } catch (err) {
+      setAiStreamContent((prev) => prev + event.data);
+    }
+  });
 
     es.onerror = (error) => {
       console.error("LWA Option SSE Error:", error);
@@ -2993,7 +3113,7 @@ const handleCloseImageModal = () => {
                   <div className="chatbot-chat-messages" ref={chatMessagesRef}>
                     {/* Show LWA Clone Question when isReviewButtonAttemptText is true */}
                       
-                      {getPageType() == "solve_doubts" && (
+                      {getPageType() == "solve_doubts" && chatMessage.length < 1 && (
                         <h3 className="chatbot-curiosity-title">
                           Your quick problem-solver!
                         </h3>
