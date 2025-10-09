@@ -21,6 +21,7 @@ import {
   renameChatById,
   getChatHistoryPdf,
   getLwaCloneQuestion,
+  getAllyIcons
 } from "../studentapi/studentapis";
 // Import all your images
 import Ally from "../../../../../public/images/studentimg/ally.svg";
@@ -86,6 +87,8 @@ const ChatBotScreen = ({
   userAnswer = null,
   setFirstReviewCall,
   firstReviewCall = false,
+  chatIconUrl,
+  onAllyIconUpdate
 }) => {
   console.log("ChatBotScreen props:", {
     review_my_attempt,
@@ -154,7 +157,7 @@ const ChatBotScreen = ({
   const [messageOptions, setMessageOptions] = useState([]);
 
   const [isSubmittingFeedback, setIsSubmittingFeedback] = useState(false);
-
+  const [allyIcons, setAllyIcons] = useState([]);
   const [chatHistory, setChatHistory] = useState([]);
   const [currentPageType, setCurrentPageType] = useState(null);
   const [isLoadingChatHistory, setIsLoadingChatHistory] = useState(false);
@@ -216,6 +219,34 @@ const [modalImageSrc, setModalImageSrc] = useState("");
 
     return pageType;
   };
+
+  
+const handleSeparateCrudOperations = async () => {
+  try {
+    const allIcons = await getAllyIcons();
+    console.log("Fetched Ally icons:", allIcons);
+
+    // Check if the API call was successful and extract the icons data
+    if (allIcons?.status?.toLowerCase() === 'success' && allIcons?.data) {
+
+      setAllyIcons(allIcons.data); // Store the array of icons
+      console.log("Ally icons stored:", allIcons.data);
+
+    } else {
+      console.warn("No ally icons data received or API returned error");
+      setAllyIcons([]);
+    }
+    
+  } catch (error) {
+    console.error("Operation failed:", error);
+    setAllyIcons([]); // Set empty array on error
+  }
+};
+useEffect(() => {
+    if (isOpen) {
+      handleSeparateCrudOperations();
+    }
+  }, [isOpen]);
 
   useEffect(() => {
     if (isOpen) {
@@ -328,6 +359,12 @@ const [modalImageSrc, setModalImageSrc] = useState("");
           // Call the LWA clone question API
           fetchLwaCloneQuestion(currentQuestionId);
 
+          setTimeout(() => {
+          requestAnimationFrame(() => {
+            setTimeout(() => scrollToBottom(), 200);
+          });
+        }, 500);
+
           // For LWA mode, don't auto-trigger any API call
           // Keep chat messages empty until user selects an option
         } else if (!isReviewButtonAttemptText && currentQuestionId) {
@@ -339,6 +376,14 @@ const [modalImageSrc, setModalImageSrc] = useState("");
 
           setTimeout(() => {
             fetchAiStream(null, null, "guided");
+
+
+            setTimeout(() => {
+            requestAnimationFrame(() => {
+              setTimeout(() => scrollToBottom(), 300);
+            });
+          }, 1000);
+
           }, 100);
         }
       } else {
@@ -1385,8 +1430,8 @@ const handleCloseImageModal = () => {
 
   const handleEditMessage = async (messageIndex) => {
     try {
-      const editedMessage = editedMessageText.trim();
-      if (!editedMessage) return;
+      const cleanedEditedMessage = cleanUserInput(editedMessageText.trim()); // Clean edited message
+    if (!cleanedEditedMessage) return;
 
       console.log("Editing message at index:", messageIndex);
       console.log(
@@ -1397,7 +1442,7 @@ const handleCloseImageModal = () => {
       // Update the user message in the array
       setChatMessage((prev) => {
         const updated = [...prev];
-        updated[messageIndex] = editedMessage;
+        updated[messageIndex] = cleanedEditedMessage;
         // Clear all messages after the edited message
         return updated.slice(0, messageIndex + 1);
       });
@@ -1456,7 +1501,7 @@ const handleCloseImageModal = () => {
 
       // Call API to re-generate response with edited message
       await fetchAiStreamForEdit(
-        editedMessage,
+        cleanedEditedMessage,
         chatId,
         editChatMode,
         true,
@@ -1780,6 +1825,19 @@ const handleCloseImageModal = () => {
     console.log("New chat started - back to first screen");
   };
 
+  useEffect(() => {
+  if (review_my_attempt && isOpen) {
+    // Scroll to bottom when review mode is active and component is open
+    const scrollTimer = setTimeout(() => {
+      requestAnimationFrame(() => {
+        setTimeout(() => scrollToBottom(), 100);
+      });
+    }, 200);
+
+    return () => clearTimeout(scrollTimer);
+  }
+}, [review_my_attempt, isOpen, currentQuestionText, lwaCloneData]);
+
   const currentQuestionIdxRef = useRef(chatMessage.length);
 
   const fetchLwaCloneQuestion = async (questionId) => {
@@ -1800,6 +1858,13 @@ const handleCloseImageModal = () => {
         console.warn("No LWA clone question data found or API returned error");
         setLwaCloneData(null);
       }
+
+      setTimeout(() => {
+        requestAnimationFrame(() => {
+          setTimeout(() => scrollToBottom(), 150);
+        });
+      }, 300);
+
     } catch (error) {
       console.error("Failed to fetch LWA clone question:", error);
       setLwaCloneData(null);
@@ -1831,6 +1896,13 @@ const handleCloseImageModal = () => {
     // Call the specific API for LWA option selection with the required parameters
     fetchAiStreamWithLwaOption(optionIndex);
   };
+
+
+  const cleanUserInput = (input) => {
+  return input
+    .replace(/<!--[\s\S]*?-->/g, '') // Remove HTML comments
+    .trim(); // Remove extra whitespace
+};
 
   const fetchAiStreamWithLwaOption = async (selectedOptionIndex) => {
     // Always fetch student counter first and get the response directly
@@ -1880,86 +1952,6 @@ const handleCloseImageModal = () => {
 
     const es = new window.EventSource(url);
     eventSourceRef.current = es;
-
-    // es.addEventListener("done", (event) => {
-    //   try {
-    //     const dataObj = JSON.parse(event.data);
-    //     if (dataObj.chat_id) {
-    //       setChatId(dataObj.chat_id);
-    //     }
-    //     if (dataObj.event_status == "inTransit" && dataObj.message) {
-    //       setAiStreamContent((prev) => {
-    //         // Clean HTML comments from streaming content
-    //         const cleanedMessage = dataObj.message.replace(
-    //           /<!--[\s\S]*?-->/g,
-    //           ""
-    //         );
-    //         const newContent = prev + cleanedMessage;
-    //         requestAnimationFrame(() => {
-    //           setTimeout(() => scrollToBottom(), 150);
-    //         });
-    //         return newContent;
-    //       });
-    //     }
-    //     if (dataObj.event_status == "StreamCompleted") {
-    //       const oldCounter = dataObj.msg_counter;
-    //       const newCounter = dataObj.new_counter;
-
-    //       setStudentCounter((prev) => ({
-    //         ...prev,
-    //         currentUsage: newCounter,
-    //       }));
-
-    //       setMessageCounters((prev) => {
-    //         const updated = [...prev];
-    //         const targetIndex = currentQuestionIdxRef.current;
-    //         console.log(
-    //           "Updating counter at index:",
-    //           targetIndex,
-    //           "with value:",
-    //           oldCounter
-    //         );
-    //         updated[targetIndex] = oldCounter ?? null;
-    //         return updated;
-    //       });
-
-    //       es.close();
-    //       setAiStreaming(false);
-
-    //       // Reset LWA option selection after AI response is complete
-    //       // setLwaOptionSelected(false);
-
-    //       setAiStreamContent((latestContent) => {
-    //         const options = parseOptionsFromMessage(latestContent);
-    //         const cleanedContent = cleanResponseText(latestContent);
-
-    //         setAiMessages((prev) => {
-    //           const updated = [...prev];
-    //           updated[currentQuestionIdxRef.current] = cleanedContent;
-    //           return updated;
-    //         });
-
-    //         if (options.length > 0) {
-    //           setMessageOptions((prev) => {
-    //             const updated = [...prev];
-    //             updated[currentQuestionIdxRef.current] = options;
-    //             return updated;
-    //           });
-    //         }
-
-    //         requestAnimationFrame(() => {
-    //           setTimeout(() => scrollToBottom(), 150);
-    //         });
-    //         return "";
-    //       });
-
-    //       clearImageAfterSending();
-    //     }
-    //   } catch (err) {
-    //     setAiStreamContent((prev) => prev + event.data);
-    //   }
-    // });
-
     es.addEventListener("done", (event) => {
     try {
       const dataObj = JSON.parse(event.data);
@@ -1969,10 +1961,7 @@ const handleCloseImageModal = () => {
       if (dataObj.event_status == "inTransit" && dataObj.message) {
         setAiStreamContent((prev) => {
           // Clean HTML comments from streaming content
-          const cleanedMessage = dataObj.message.replace(
-            /<!--[\s\S]*?-->/g,
-            ""
-          );
+          const cleanedMessage = dataObj.message;
           const newContent = prev + cleanedMessage;
           requestAnimationFrame(() => {
             setTimeout(() => scrollToBottom(), 150);
@@ -2375,7 +2364,8 @@ const handleCloseImageModal = () => {
   // Add function to handle option selection
   const handleOptionSelect = (option, messageIndex) => {
     // const selectedText = `${option.letter}. ${option.text}`;
-    const selectedText = option.text;
+    // const selectedText = option.text;
+const selectedText = cleanUserInput(option.text);
     setChatMessage((prev) => [...prev, selectedText]);
 
     setMessageCounters((prev) => [...prev, null]);
@@ -2703,7 +2693,9 @@ const handleCloseImageModal = () => {
 
   const handleCuriosityClick = (question) => {
     if (aiStreaming) return;
-    setChatMessage((prev) => [...prev, question]);
+     const cleanedQuestion = cleanUserInput(question);
+  
+    setChatMessage((prev) => [...prev, cleanedQuestion]);
     setMessageCounters((prev) => [...prev, null]);
     setMessageImages((prev) => [...prev, null]);
     fetchAiStream(question, chatId, currentChatMode);
@@ -2758,13 +2750,12 @@ const handleCloseImageModal = () => {
               </button>
 
             </div>
-
-
             <div className="ai-header-content">
-              <div className="ai-header-icon">
-                 {/* onClick={handleAllyProfileOpen} style={{ cursor: 'pointer' }} */}
+
+              <div className="ai-header-icon" onClick={handleAllyProfileOpen} style={{ cursor: 'pointer' }}>
+
                 <Image
-                  src={headerIcon}
+                  src={chatIconUrl || headerIcon}
                   alt="Header Icon"
                   width={30}
                   height={30}
@@ -3361,7 +3352,7 @@ const handleCloseImageModal = () => {
                                   transition: "all 0.2s ease",
                                   width: "100%",
                                   textAlign: "left",
-                                  opacity: isDisabled ? 0.6 : 1,
+                                  opacity: 1,
                                 };
 
                                 return (
@@ -3962,12 +3953,12 @@ const handleCloseImageModal = () => {
 
                             <button
                               className="message-action-btn"
-                              disabled={aiStreaming}
+                              disabled={aiStreaming && !showBackButton}
                               style={{
-                                cursor: aiStreaming ? "not-allowed" : "pointer",
+                                cursor: aiStreaming && !showBackButton ? "not-allowed" : "pointer",
                               }}
                               onClick={() => {
-                                if (aiStreaming) return;
+                                if (aiStreaming  && !showBackButton) return;
                                 navigator.clipboard
                                   .writeText(msg)
                                   .then(() => {
@@ -4077,14 +4068,14 @@ const handleCloseImageModal = () => {
 
                                 <button
                                   className="message-action-btn"
-                                  disabled={aiStreaming}
+                                  disabled={aiStreaming  && !showBackButton}
                                   style={
-                                    aiStreaming
+                                    aiStreaming && !showBackButton
                                       ? { cursor: "not-allowed" }
                                       : { cursor: "pointer" }
                                   }
                                   onClick={() => {
-                                    if (aiStreaming) return;
+                                    if (aiStreaming && !showBackButton) return;
                                     const textContent = cleanTextForCopy(
                                       aiMessages[idx]
                                     );
@@ -4137,14 +4128,14 @@ const handleCloseImageModal = () => {
 
                                 <button
                                   className="message-action-btn"
-                                  disabled={aiStreaming}
+                                  disabled={aiStreaming && !showBackButton}
                                   style={
-                                    aiStreaming
+                                    aiStreaming && !showBackButton
                                       ? { cursor: "not-allowed" }
                                       : { cursor: "pointer" }
                                   }
                                   onClick={() => {
-                                    if (aiStreaming) return;
+                                    if (aiStreaming && !showBackButton) return;
                                     handleLikeClick(idx);
                                   }}
                                 >
@@ -4162,14 +4153,14 @@ const handleCloseImageModal = () => {
 
                                 <button
                                   className="message-action-btn"
-                                  disabled={aiStreaming}
+                                  disabled={aiStreaming && !showBackButton}
                                   style={
-                                    aiStreaming
+                                    aiStreaming && !showBackButton
                                       ? { cursor: "not-allowed" }
                                       : { cursor: "pointer" }
                                   }
                                   onClick={() => {
-                                    if (aiStreaming) return;
+                                    if (aiStreaming && !showBackButton) return;
                                     handleDislikeClick(idx);
                                   }}
                                 >
@@ -4677,9 +4668,10 @@ const handleCloseImageModal = () => {
                                 return;
                               }
                               setChatInputError("");
+                              const cleanedInput = cleanUserInput(chatMessageInput);
                               setChatMessage((prev) => [
                                 ...prev,
-                                chatMessageInput, // Use placeholder text for image-only messages
+                                cleanedInput, // Use placeholder text for image-only messages
                               ]);
                               setMessageCounters((prev) => [...prev, null]);
                               setMessageImages((prev) => [
@@ -4687,7 +4679,7 @@ const handleCloseImageModal = () => {
                                 selectedImage || null,
                               ]);
                               fetchAiStream(
-                                chatMessageInput, // Send a default prompt for image-only
+                                cleanedInput, // Send a default prompt for image-only
                                 chatId,
                                 currentChatMode
                               );
@@ -4738,17 +4730,19 @@ const handleCloseImageModal = () => {
                             return;
 
                           setChatInputError("");
+                          const cleanedInput = cleanUserInput(chatMessageInput);
+  
                           setChatMessage((prev) => [
                             ...prev,
-                            chatMessageInput, // Use placeholder text for image-only messages
+                            cleanedInput, // Use placeholder text for image-only messages
                           ]);
                           setMessageCounters((prev) => [...prev, null]);
                           setMessageImages((prev) => [
                             ...prev,
-                            selectedImage || null,
+                            cleanedInput || null,
                           ]);
                           fetchAiStream(
-                            chatMessageInput, // Send a default prompt for image-only
+                            cleanedInput, // Send a default prompt for image-only
                             chatId,
                             currentChatMode
                           );
@@ -5092,6 +5086,9 @@ const handleCloseImageModal = () => {
         onClose={handleAllyProfileClose}
         onSelectAlly={handleAllySelect}
         selectedAllyId={selectedAllyId}
+        availableIcons={allyIcons}
+        onAllyIconUpdate={onAllyIconUpdate} 
+        chatIconUrl={chatIconUrl}
       />
     </>
   );

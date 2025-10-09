@@ -24,6 +24,7 @@ const ChatBotOpen = ({
   attemptButtonText = "Attempt similar question",
   learnButtonText = "Learn with Ally",
   buttonsDisabled = false,
+  chatIconUrl
 }) => {
   const [showButtons, setShowButtons] = useState(false);
 
@@ -46,7 +47,7 @@ const ChatBotOpen = ({
     onLearnWithAlly && onLearnWithAlly();
     setShowButtons(false); // Hide buttons after selection
   };
-
+console.log("ChatBotOpen render - chatIconUrl:", chatIconUrl);
   return (
     <>
       {/* Action Buttons - Only show when showActionButtons=true AND showButtons=true */}
@@ -103,7 +104,7 @@ const ChatBotOpen = ({
           }}
         >
           <Image
-            src={icon}
+            src={chatIconUrl || icon}
             alt={iconAlt}
             width={iconWidth}
             height={iconHeight}

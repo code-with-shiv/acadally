@@ -36,13 +36,6 @@ export default function UpgradePlanPopup({ onClose }) {
             style={{ justifyContent: "space-between" , padding: '20px 20px 0px 20px' , margin:'0px'}}
         >
             <h2>Subscription</h2>
-
-
-
-
-
-
-
             <div
             style={{
               position: "relative",
@@ -67,12 +60,7 @@ export default function UpgradePlanPopup({ onClose }) {
             <RxCross2 />
           </button>
         </div>
-
-
         <div className="subscription-plans-container" style={{gap:'0'}}>
-
-
-
             <div className="early-bird-offer">
                 <p >
                     Upto{" "}
@@ -83,23 +71,6 @@ export default function UpgradePlanPopup({ onClose }) {
                 </p>
             </div>
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-          {/* Current Plan */}
           <div className="b2c-currentplan-card">
             <div className="current-plan-header">
               <h3>Current Plan</h3>
@@ -136,7 +107,6 @@ export default function UpgradePlanPopup({ onClose }) {
 
             <div className="next-billing-on">
               <h4>Next Billing on</h4>
-
               <div className="next-billing-dates">
                 <p>24 Nov 2025</p>
                 <button>
@@ -150,20 +120,10 @@ export default function UpgradePlanPopup({ onClose }) {
                 </button>
               </div>
             </div>
-
-
           </div>
-
-
-
-
-
-
           <div className="popular-plans-header">
             <h3>Popular plans</h3>
           </div>
-          
-          {/* Yearly Plan */}
           <div className="subscription-card b2c-confirmblue-card active">
             <div className="subscription-card-left">
               <h3>AcadAlly Core</h3>
@@ -205,42 +165,6 @@ export default function UpgradePlanPopup({ onClose }) {
               </div>
             </div>
           </div>
-
-          {/* Half Yearly Plan */}
-          {/* <div className="subscription-card b2c-half-yearly-card">
-            <div className="subscription-card-left">
-              <h3>Half Yearly</h3>
-              <p className="duration">6 Months</p>
-              <p className="savings">
-                You save{" "}
-                <span className="percentage">
-                  ₹2,400 (40% off)
-                </span>
-              </p>
-            </div>
-            <div className="card-right">
-              <div className="pricing-box">
-                <div className="original-price-container">
-                    <span className="original-price">
-                    ₹6,000
-                    </span>
-                    <Image
-                    src={Originalpriceline}
-                    alt="strikethrough"
-                    width={60}
-                    height={8}
-                    className="price-strikethrough-img"
-                    />
-                </div>
-                <div className="price-current-container">
-                  <div className="current-price">₹3,599</div>
-                  <div className="per-month">₹600 / month</div>
-                </div>
-              </div>
-            </div>
-          </div> */}
-
-          {/* Quarterly Plan */}
           <div className="subscription-card b2c-quarterly-card">
             <div className="subscription-card-left">
               <h3>Quarterly</h3>
@@ -274,7 +198,6 @@ export default function UpgradePlanPopup({ onClose }) {
             </div>
           </div>
 
-          {/* Coupon Section */}
           <div className="coupon-section" style={{margin:'0px'}}>
             <label className="coupon-label">Coupon Code</label>
             <div className="coupon-input-row">
@@ -289,16 +212,7 @@ export default function UpgradePlanPopup({ onClose }) {
               </button>
             </div>
           </div>
-
         </div>
-
-
-
-
-
-
-
-
         <div className="subscription-footer">
 
             <div style={{width: '70%'}}>
@@ -322,8 +236,6 @@ export default function UpgradePlanPopup({ onClose }) {
                     <p>Amount payable</p>
                 </div>
             </div>
-
-
             <button className="understood-btn" onClick={handleContinue}>
                 Pay now
             </button>
