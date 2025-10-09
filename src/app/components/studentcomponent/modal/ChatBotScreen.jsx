@@ -2893,7 +2893,7 @@ const selectedText = cleanUserInput(option.text);
   >
 
                 <Image
-                  src={chatIconUrl || headerIcon}
+                  src={chatIconUrl?.icon_url || headerIcon}
                   alt="Header Icon"
                   width={50}
                   height={50}

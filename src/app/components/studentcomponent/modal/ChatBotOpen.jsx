@@ -104,7 +104,7 @@ console.log("ChatBotOpen render - chatIconUrl:", chatIconUrl);
           }}
         >
           <Image
-            src={chatIconUrl || ''}
+            src={chatIconUrl?.icon_url || ''}
             alt={iconAlt}
             width={60}
             height={60}

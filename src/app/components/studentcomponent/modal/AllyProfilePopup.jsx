@@ -48,9 +48,8 @@ const AllyProfilePopup = ({
   }, [isOpen]);
 
     const handleAllySelect = (icon) => {
-
+console.log("Selected icon:", icon);
       setCurrentSelectedIcon(icon);
-
     // Pass the selected icon data to parent
     onSelectAlly({
       id: icon.icon_id,
@@ -74,7 +73,7 @@ const AllyProfilePopup = ({
       setIsUpdating(true);
 
     // Call the API to update the ally icon
-    const response = await updateAllyIcon(currentSelectedIcon.icon_url);
+    const response = await updateAllyIcon(currentSelectedIcon.icon_id);
     console.log("Ally icon updated successfully:", response);
      if (response?.status?.toLowerCase() == 'success') {
 
@@ -104,7 +103,7 @@ const AllyProfilePopup = ({
       <div
         className="ally-popup-container"
         style={{
-            background: currentSelectedIcon?.icon_bg || selectedIcon?.icon_bg || "#FF8A00",
+            background: currentSelectedIcon?.icon_bg || chatIconUrl?.icon_bg || "#FF8A00",
           }}
       >
         {/* Header */}
@@ -121,7 +120,7 @@ const AllyProfilePopup = ({
             <Image
             width={120}
             height={120}
-            src={currentSelectedIcon?.icon_url || chatIconUrl}
+            src={ currentSelectedIcon?.icon_url ||chatIconUrl?.icon_url}
               // alt="Selected Ally"
               className="ally-popup-main-icon"
             />
@@ -130,7 +129,7 @@ const AllyProfilePopup = ({
 
         <div className="ally-popup-content">
           {/* Ally Selection Grid */}
-          <div className="ally-popup-grid">
+          {/* <div className="ally-popup-grid">
             {availableIcons.map((icon) => (
               <div
                 key={icon.icon_id}
@@ -151,8 +150,34 @@ const AllyProfilePopup = ({
                 />
               </div>
             ))}
-          </div>
+          </div> */}
 
+<div className="ally-popup-grid">
+  {availableIcons.map((icon) => (
+    <div
+      key={icon.icon_id}
+      className={`ally-popup-option ${
+        currentSelectedIcon?.icon_id === icon.icon_id || 
+        (!currentSelectedIcon && chatIconUrl?.icon_url === icon.icon_url) 
+          ? "selected" : ""
+      }`}
+      style={{
+        borderColor: (currentSelectedIcon?.icon_id === icon.icon_id || 
+                     (!currentSelectedIcon && chatIconUrl?.icon_url === icon.icon_url))
+          ? icon.icon_bg 
+          : "#FF8A00",
+      }}
+      onClick={() => handleAllySelect(icon)}
+    >
+      <Image
+        src={icon.icon_url}
+        alt={`Ally ${icon.icon_id}`}
+        width={50}
+        height={50}
+      />
+    </div>
+  ))}
+</div>
 
           <div className="ally-popup-footer">
             <button className="understood-btn" onClick={()=>{handleAllySelectUpload()}}
