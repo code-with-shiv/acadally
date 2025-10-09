@@ -3328,7 +3328,7 @@ const handleCloseImageModal = () => {
                               >
                                 {lwaOptionSelected || aiStreaming
                                   ? "Option selected, please wait for response..."
-                                  : "Click on an option to ask about it:"}
+                                  : " "}
                               </h5>
                               {lwaCloneData.options.map((option, index) => {
                                 // Extract text content from option
@@ -3749,7 +3749,7 @@ const handleCloseImageModal = () => {
                             fontSize: "16px",
                           }}
                         >
-                          <p>👆 Please select an option above.</p>
+                          <p>👆 Choose an option from above to continue.</p>
                         </div>
                       )}
 
@@ -4370,7 +4370,8 @@ const handleCloseImageModal = () => {
                                   cursor: "pointer",
                                   backgroundColor: "#ff8a00",
                                   color: "white",
-                                  width: "100%",
+                                  width: "40%",
+                                  margin:'0 auto',
                                 }}
                                 onClick={() => {
                                   onToggle();
@@ -4605,7 +4606,7 @@ const handleCloseImageModal = () => {
                           placeholder={
                             isReviewButtonAttemptText &&
                             chatMessage.length === 0
-                              ? "Please select an option above first..."
+                              ? "Please select an option first."
                               : "What's on your mind?"
                           }
                           className={`chat-input ${

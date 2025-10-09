@@ -5258,7 +5258,7 @@ mjx-mtd {
   align-items: center;
   justify-content: space-between;
 }
-.chapters-grid-customTopic button{
+.customize-topics-button{
   background: transparent;
   border: none;
   display: flex;
@@ -5845,7 +5845,7 @@ mjx-mtd {
   bottom: 0;
   /* border-top: 1px solid #e5e5e5; */
   padding: 15px 20px;
-  z-index: 10;
+  z-index: 1;
   margin-top: auto;
 }
 
@@ -6177,7 +6177,10 @@ mjx-mtd {
   margin-left: 4px;
 }
 
-
+.topics-list{
+  margin: 20px 0px 30px;
+  
+}
 
 
 
