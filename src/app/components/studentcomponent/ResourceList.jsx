@@ -380,11 +380,11 @@ const ResourceList = ({
           user?.is_b2c === false ||
           (user?.is_valid_plan === true && user?.is_b2c === true)
         ) {
-          // if (is_topic_submit == false && totalGems < required_gem) {
-          //   setIsloader(false);
-          //   setOopspopShow(true);
-          // } else 
-            if (is_topic_submit == false) {
+          if (is_topic_submit == false && totalGems < required_gem) {
+            setIsloader(false);
+            setOopspopShow(true);
+          } else{
+            // if (is_topic_submit == false) {
             router.push(redirectUrl);
           }
         } else {
@@ -958,7 +958,7 @@ const ResourceList = ({
                       ) : (
                         <span className="quest-button-content">
                           Start Quest 
-                          {/* (Use {resourceData?.data[0]?.required_gem}
+                          (Use {resourceData?.data[0]?.required_gem}
                           <Image
                             src={Gems}
                             alt="Gems"
@@ -969,7 +969,7 @@ const ResourceList = ({
                               marginLeft: "4px",
                             }}
                           />
-                          ) */}
+                          )
                         </span>
                       )}
                     </button>

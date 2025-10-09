@@ -341,13 +341,18 @@ const HomeAssignedChapter = ({
           user?.is_b2c === false ||
           (user?.is_valid_plan === true && user?.is_b2c === true)
         ) {
-          // if (is_submit === false && totalGems < start_gems) {
-          //   setOopspopShow(true);
-          // } else 
-          if (is_submit == false) {
+          if (is_submit === false && totalGems < start_gems) {
+            setOopspopShow(true);
+          } else 
+          // if (is_submit == false) {
+          //   setShowPopup({ ...showPopup, [popupType]: true });
+          // } else
+             {
+              if (is_submit == false) {
             setShowPopup({ ...showPopup, [popupType]: true });
-          } else {
+          } else{
             setReviewPopShow(true);
+          }
           }
         } else {
           if (is_submit === false) {
@@ -1747,10 +1752,10 @@ const ReadinessPopupBox = ({
         >
           {requiredgem == false ? (
             <>
-              Start 
-              {/* (Use {startGems}{" "}
+              Start
+              (Use {startGems}{" "}
               <Image src={Gems} alt="Discovery Coins" width={20} height={20} />{" "}
-              ) */}
+              )
             </>
           ) : (
             "Resume"
