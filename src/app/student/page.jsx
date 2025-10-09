@@ -32,7 +32,7 @@ import { reportIssueApi } from "../components/studentcomponent/studentapi/report
 import BuyGems from "../components/studentcomponent/modal/BuyGems";
 import ChatBotOpen from "../components/studentcomponent/modal/ChatBotOpen";
 import ChatBotScreen from "../components/studentcomponent/modal/ChatBotScreen";
-import { getStudentAllyIcon } from '../../app/components/studentcomponent/studentapi/studentapis';
+import { getStudentAllyIcon } from '../components/studentcomponent/studentapi/studentapis';
 
 export default function StudentWeb() {
   const searchParams = useSearchParams();
@@ -106,15 +106,16 @@ export default function StudentWeb() {
   const [errorMessage, setErrorMessage] = useState("");
   const [isLoaderApi, setIsLoaderApi] = useState(false);
   const [aiOpen, setAiOpen] = useState(false);
-  const [allyIconUpdateTrigger, setAllyIconUpdateTrigger] = useState(0);
-  const [chatIconUrl, setChatIconUrl] = useState(null);
+  
+  
   useEffect(() => {
     chapterIdparam ? setNewChapterId(chapterIdparam) : 0;
     courseIdparam ? setNewCourseId(courseIdparam) : 0;
     statusparam ? setChapterStatus(statusparam) : 0;
   }, [chapterIdparam, courseIdparam, statusparam]);
 
-  
+  const [chatIconUrl, setChatIconUrl] = useState(null);
+  const [allyIconUpdateTrigger, setAllyIconUpdateTrigger] = useState(0);
 const fetchAllyIcon = async () => {
   try {
     const iconData = await getStudentAllyIcon();

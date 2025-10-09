@@ -34,125 +34,18 @@ const AllyProfilePopup = ({
   const [currentSelectedIcon, setCurrentSelectedIcon] = useState(null);
  const [isUpdating, setIsUpdating] = useState(false); // Add loading state
 
+// Reset currentSelectedIcon when popup closes
+  const handleClose = () => {
+    setCurrentSelectedIcon(null); // Clear the selected icon
+    onClose();
+  };
 
-  const allyProfiles = [
-    {
-      id: "ally1",
-      name: "Default Ally",
-      image: Mascot1,
-      backgroundColor: "#FF8A00",
-      borderColor: "#FF6B35",
-    },
-    {
-      id: "ally2",
-      name: "Smart Ally",
-      image: Mascot2,
-      backgroundColor: "#FF8B04",
-      borderColor: "#FF6B35",
-    },
-    {
-      id: "ally3",
-      name: "Cool Ally",
-      image: Mascot3,
-      backgroundColor: "#8FA6FF",
-      borderColor: "#6366F1",
-    },
-    {
-      id: "ally4",
-      name: "Ninja Ally",
-      image: Mascot4,
-      backgroundColor: "#3B525E",
-      borderColor: "#1F2937",
-    },
-    {
-      id: "ally5",
-      name: "Fire Ally",
-      image: Mascot5,
-      backgroundColor: "#FF2F00",
-      borderColor: "#EF4444",
-    },
-    {
-      id: "ally6",
-      name: "Pink Ally",
-      image: Mascot6,
-      backgroundColor: "#FFA0E0",
-      borderColor: "#EC4899",
-    },
-    {
-      id: "ally7",
-      name: "Dark Ally",
-      image: Mascot7,
-      backgroundColor: "#3B3A3A",
-      borderColor: "#1F2937",
-    },
-    {
-      id: "ally8",
-      name: "Hero Ally",
-      image: Mascot8,
-      backgroundColor: "#F48080",
-      borderColor: "#DC2626",
-    },
-    {
-      id: "ally9",
-      name: "Sky Ally",
-      image: Mascot9,
-      backgroundColor: "#74E1E6",
-      borderColor: "#06B6D4",
-    },
-    {
-      id: "ally10",
-      name: "Dragon Ally",
-      image: Mascot10,
-      backgroundColor: "#FF7DAA",
-      borderColor: "#fd518dff",
-    },
-    {
-      id: "ally11",
-      name: "Ocean Ally",
-      image: Mascot11,
-      backgroundColor: "#32A7FB",
-      borderColor: "#3B82F6",
-    },
-    {
-      id: "ally12",
-      name: "Builder Ally",
-      image: Mascot12,
-      backgroundColor: "#199149",
-      borderColor: "#10B981",
-    },
-    {
-      id: "ally13",
-      name: "Moon Ally",
-      image: Mascot13,
-      backgroundColor: "#071896",
-      borderColor: "#1E1B4B",
-    },
-    {
-      id: "ally14",
-      name: "Shadow Ally",
-      image: Mascot14,
-      backgroundColor: "#7700ffff",
-      borderColor: "#6004caff",
-    },
-    {
-      id: "ally15",
-      name: "Battle Ally",
-      image: Mascot15,
-      backgroundColor: "#8E0018",
-      borderColor: "#7C2D12",
-    },
-    {
-      id: "ally16",
-      name: "Rainbow Ally",
-      image: Mascot16,
-      backgroundColor: "#F3B539",
-      borderColor: "#F59E0B",
-    },
-  ];
-
-  // const handleAllySelect = (ally) => {
-  //   onSelectAlly(ally);
-  // };
+  // Also reset when popup opens/closes via isOpen prop
+  useEffect(() => {
+    if (!isOpen) {
+      setCurrentSelectedIcon(null);
+    }
+  }, [isOpen]);
 
     const handleAllySelect = (icon) => {
 
@@ -174,7 +67,7 @@ const AllyProfilePopup = ({
   
     // Check if an icon is selected
       if (!currentSelectedIcon) {
-        toast.error("Please select an icon first!");
+        // toast.error("Please select an icon first!");
         return;
       }
 
@@ -187,8 +80,7 @@ const AllyProfilePopup = ({
 
       // if (onAllyIconUpdate) {
         onAllyIconUpdate();
-      // }
-
+        setCurrentSelectedIcon(null); 
         onClose(); // Close popup on success
       } 
       
@@ -212,13 +104,13 @@ const AllyProfilePopup = ({
       <div
         className="ally-popup-container"
         style={{
-          background:"#FF8A00",
-        }}
+            background: currentSelectedIcon?.icon_bg || selectedIcon?.icon_bg || "#FF8A00",
+          }}
       >
         {/* Header */}
         <div className="ally-popup-header">
           <h2 className="ally-popup-title">Pick your Ally</h2>
-          <button className="ally-popup-close" onClick={onClose}>
+          <button className="ally-popup-close" onClick={handleClose}>
             <RxCross2 size={24} />
           </button>
         </div>

@@ -24,6 +24,7 @@ import ErrorPopup from "../../components/studentcomponent/modal/ErrorPopup";
 import { reportIssueApi } from "../../components/studentcomponent/studentapi/reportIssueApi";
 import ChatBotOpen from "../../components/studentcomponent/modal/ChatBotOpen";
 import ChatBotScreen from "../../components/studentcomponent/modal/ChatBotScreen";
+import { getStudentAllyIcon } from '../../components/studentcomponent/studentapi/studentapis';
 const Quiz = () => {
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [selectedOptionIndex, setSelectedOptionIndex] = useState(null);
@@ -114,6 +115,30 @@ const Quiz = () => {
   const [showErrorPopup, setShowErrorPopup] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [isLoaderApi, setIsLoaderApi] = useState(false);
+
+  
+   const [allyIconUpdateTrigger, setAllyIconUpdateTrigger] = useState(0);
+       const [chatIconUrl, setChatIconUrl] = useState(null);
+     const fetchAllyIcon = async () => {
+       try {
+         const iconData = await getStudentAllyIcon();
+         console.log("Current ally icon:", iconData);
+          
+         if (iconData?.status?.toLowerCase() === 'success' && iconData?.data) {
+           setChatIconUrl(iconData.data); // Set the URL from the data field
+         }
+     
+         
+       } catch (error) {
+         console.error("Failed to fetch ally icon:", error);
+       }
+     };
+     
+     
+     useEffect(() => {
+         fetchAllyIcon();
+     }, [allyIconUpdateTrigger]); // Runs when userData changes
+     
 
   // Hook for setting quizKey
   const showApiError = (apiUrl, error, requestData = null) => {
@@ -1002,6 +1027,7 @@ const Quiz = () => {
           onClick={() => setAiOpen(true)}
           // title="Chat with AI Assistant"
           ariaLabel="Toggle AI chat"
+          chatIconUrl={chatIconUrl}
           // New button props
           showActionButtons={true}
           onAttemptSimilar={() => {
@@ -1034,6 +1060,8 @@ const Quiz = () => {
   userAnswer={questions[currentQuestionIndex]?.answer}
   setFirstReviewCall={setFirstReviewCall}
   firstReviewCall={firstReviewCall}
+  chatIconUrl={chatIconUrl}
+  onAllyIconUpdate={() => setAllyIconUpdateTrigger(prev => prev + 1)}
         />
 
         {isLoader || (loading && <Loader />)}

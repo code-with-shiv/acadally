@@ -25,6 +25,7 @@ import ErrorPopup from "../../components/studentcomponent/modal/ErrorPopup";
 import { reportIssueApi } from "../../components/studentcomponent/studentapi/reportIssueApi";
 import ChatBotOpen from "../../components/studentcomponent/modal/ChatBotOpen";
 import ChatBotScreen from "../../components/studentcomponent/modal/ChatBotScreen";
+import { getStudentAllyIcon } from '../../components/studentcomponent/studentapi/studentapis';
 // Component for rendering the question and handling quiz logic
 const BoosterReview = ({
   homeId,
@@ -75,6 +76,38 @@ const BoosterReview = ({
   const LuIdParam = searchParams.get("lu_id");
   const router = useRouter();
   const [params, setParams] = useState({});
+
+
+  
+                 const [allyIconUpdateTrigger, setAllyIconUpdateTrigger] = useState(0);
+                     const [chatIconUrl, setChatIconUrl] = useState(null);
+                   const fetchAllyIcon = async () => {
+                     try {
+                       const iconData = await getStudentAllyIcon();
+                       console.log("Current ally icon:", iconData);
+                        
+                       if (iconData?.status?.toLowerCase() === 'success' && iconData?.data) {
+                         setChatIconUrl(iconData.data); // Set the URL from the data field
+                       }
+                   
+                       
+                     } catch (error) {
+                       console.error("Failed to fetch ally icon:", error);
+                     }
+                   };
+                   
+                   
+                   useEffect(() => {
+                       fetchAllyIcon();
+                   }, [allyIconUpdateTrigger]); // Runs when userData changes
+                   
+  
+                 
+    useEffect(() => {
+      typeofbadge ? setTypeBadge(typeofbadge) : 0;
+    }, [typeofbadge]);
+
+
 
   useEffect(() => {
     if (LuIdParam) {
@@ -1024,6 +1057,7 @@ const BoosterReview = ({
           attemptButtonText="Attempt similar question"
           learnButtonText="Learn with Ally"
           buttonsDisabled={false}
+          chatIconUrl={chatIconUrl}
         />
 
         <ChatBotScreen
@@ -1045,6 +1079,7 @@ userAnswer={
   } // User's selected answer
   setFirstReviewCall={setFirstReviewCall}
   firstReviewCall={firstReviewCall}
+  chatIconUrl={chatIconUrl} onAllyIconUpdate={() => setAllyIconUpdateTrigger(prev => prev + 1)}
 />
 
 

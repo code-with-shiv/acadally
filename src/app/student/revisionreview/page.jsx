@@ -26,7 +26,7 @@ import StdVideo from "../../../../public/images/studentimg/stdVideo.svg";
 
 import ChatBotOpen from "../../components/studentcomponent/modal/ChatBotOpen";
 import ChatBotScreen from "../../components/studentcomponent/modal/ChatBotScreen";
-
+import { getStudentAllyIcon } from '../../components/studentcomponent/studentapi/studentapis';
 const Quiz = () => {
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [selectedOptionIndex, setSelectedOptionIndex] = useState(null);
@@ -120,6 +120,30 @@ const Quiz = () => {
     resourceValueparam,
   ]);
   const [selectedMedia, setSelectedMedia] = useState(null);
+
+  const [allyIconUpdateTrigger, setAllyIconUpdateTrigger] = useState(0);
+      const [chatIconUrl, setChatIconUrl] = useState(null);
+    const fetchAllyIcon = async () => {
+      try {
+        const iconData = await getStudentAllyIcon();
+        console.log("Current ally icon:", iconData);
+         
+        if (iconData?.status?.toLowerCase() === 'success' && iconData?.data) {
+          setChatIconUrl(iconData.data); // Set the URL from the data field
+        }
+    
+        
+      } catch (error) {
+        console.error("Failed to fetch ally icon:", error);
+      }
+    };
+    
+    
+    useEffect(() => {
+        fetchAllyIcon();
+    }, [allyIconUpdateTrigger]); // Runs when userData changes
+    
+
   const handleVideoClick = () => {
     setSelectedMedia({
       topicName: "Learning Unit",
@@ -1004,6 +1028,7 @@ const Quiz = () => {
           attemptButtonText="Attempt similar question"
           learnButtonText="Learn with Ally"
           buttonsDisabled={false}
+          chatIconUrl={chatIconUrl}
         />
 
        <ChatBotScreen
@@ -1020,6 +1045,7 @@ const Quiz = () => {
   userAnswer={questions[currentQuestionIndex]?.answer} // User's selected answer (same as selectedOption)
   setFirstReviewCall={setFirstReviewCall}
   firstReviewCall={firstReviewCall}
+  chatIconUrl={chatIconUrl} onAllyIconUpdate={() => setAllyIconUpdateTrigger(prev => prev + 1)}
 />
 
         {isLoader || (loading && <Loader />)}
