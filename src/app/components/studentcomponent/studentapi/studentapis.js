@@ -121,3 +121,62 @@ export const getLwaCloneQuestion = async (reviewQuestionId, pageType = 'similar_
     throw error;
   }
 };
+
+
+
+// API to get student ally icon
+export const getStudentAllyIcon = async () => {
+  try {
+    const response = await axiosInstance.get("/allyapi/student_ally_icon");
+    return response.data;
+  } catch (error) {
+    console.error("Error getting student ally icon:", error);
+    throw error;
+  }
+};
+
+// API to create/update ally icon with new URL
+export const updateAllyIcon = async (newUrl) => {
+  try {
+    const requestBody = {
+      new_url: newUrl
+    };
+
+    const response = await axiosInstance.post("/allyapi/student_ally_icon", requestBody);
+    return response.data;
+  } catch (error) {
+    console.error("Error updating ally icon:", error);
+    throw error;
+  }
+};
+
+// Alternative: Separate functions for each CRUD operation
+export const getAllyIcons = async () => {
+  try {
+    const response = await axiosInstance.get("/allyapi/crud_ally_icons");
+    return response.data;
+  } catch (error) {
+    console.error("Error getting ally icons:", error);
+    throw error;
+  }
+};
+
+export const createAllyIcon = async (iconData) => {
+  try {
+    const response = await axiosInstance.post("/allyapi/crud_ally_icons", iconData);
+    return response.data;
+  } catch (error) {
+    console.error("Error creating ally icon:", error);
+    throw error;
+  }
+};
+
+export const deleteAllyIcon = async (iconData) => {
+  try {
+    const response = await axiosInstance.delete("/allyapi/crud_ally_icons", { icon_id: iconData });
+    return response.data;
+  } catch (error) {
+    console.error("Error deleting ally icon:", error);
+    throw error;
+  }
+};

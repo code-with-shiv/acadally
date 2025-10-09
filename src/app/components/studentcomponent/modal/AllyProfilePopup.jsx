@@ -1,7 +1,7 @@
-import React from "react";
+import React,{useState, useRef, useEffect} from "react";
 import Image from "next/image";
 import { RxCross2 } from "react-icons/rx";
-
+import {updateAllyIcon} from '../../studentcomponent/studentapi/studentapis';
 // Import ally profile images (you'll need to add these to your public/images folder)
 import Mascot1 from "../../../../../public/images/studentimg/Ally1.svg";
 import Mascot2 from "../../../../../public/images/studentimg/Ally2.svg";
@@ -25,8 +25,16 @@ const AllyProfilePopup = ({
   onClose,
   onSelectAlly,
   selectedAllyId = "ally1",
+  availableIcons = [],
+  onAllyIconUpdate,
+  chatIconUrl
 }) => {
   // Define ally profiles with their data
+
+  const [currentSelectedIcon, setCurrentSelectedIcon] = useState(null);
+ const [isUpdating, setIsUpdating] = useState(false); // Add loading state
+
+
   const allyProfiles = [
     {
       id: "ally1",
@@ -142,9 +150,60 @@ const AllyProfilePopup = ({
     },
   ];
 
-  const handleAllySelect = (ally) => {
-    onSelectAlly(ally);
+  // const handleAllySelect = (ally) => {
+  //   onSelectAlly(ally);
+  // };
+
+    const handleAllySelect = (icon) => {
+
+      setCurrentSelectedIcon(icon);
+
+    // Pass the selected icon data to parent
+    onSelectAlly({
+      id: icon.icon_id,
+      url: icon.icon_url,
+      name: `Ally ${icon.icon_id}`
+    });
+
   };
+
+
+
+  const handleAllySelectUpload = async () => {
+  try {
+  
+    // Check if an icon is selected
+      if (!currentSelectedIcon) {
+        toast.error("Please select an icon first!");
+        return;
+      }
+
+      setIsUpdating(true);
+
+    // Call the API to update the ally icon
+    const response = await updateAllyIcon(currentSelectedIcon.icon_url);
+    console.log("Ally icon updated successfully:", response);
+     if (response?.status?.toLowerCase() == 'success') {
+
+      // if (onAllyIconUpdate) {
+        onAllyIconUpdate();
+      // }
+
+        onClose(); // Close popup on success
+      } 
+      
+  } catch (error) {
+    console.error("Error selecting ally icon:", error);
+    // Handle error case - maybe show error message to user
+    // You could show a toast notification here
+  }finally {
+      setIsUpdating(false);
+    }
+};
+
+  // Get currently selected icon for display
+  const selectedIcon = availableIcons.find(icon => icon.icon_id === selectedAllyId) || availableIcons[0];
+
 
   if (!isOpen) return null;
 
@@ -153,8 +212,7 @@ const AllyProfilePopup = ({
       <div
         className="ally-popup-container"
         style={{
-          background: allyProfiles.find((ally) => ally.id === selectedAllyId)
-            ?.backgroundColor,
+          background:"#FF8A00",
         }}
       >
         {/* Header */}
@@ -169,11 +227,10 @@ const AllyProfilePopup = ({
         <div className="ally-popup-main">
           <div>
             <Image
-              src={
-                allyProfiles.find((ally) => ally.id === selectedAllyId)
-                  ?.image || Ally
-              }
-              alt="Selected Ally"
+            width={120}
+            height={120}
+            src={currentSelectedIcon?.icon_url || chatIconUrl}
+              // alt="Selected Ally"
               className="ally-popup-main-icon"
             />
           </div>
@@ -182,33 +239,41 @@ const AllyProfilePopup = ({
         <div className="ally-popup-content">
           {/* Ally Selection Grid */}
           <div className="ally-popup-grid">
-            {allyProfiles.map((ally) => (
+            {availableIcons.map((icon) => (
               <div
-                key={ally.id}
+                key={icon.icon_id}
                 className={`ally-popup-option ${
-                  selectedAllyId === ally.id ? "selected" : ""
+                  selectedAllyId == icon.icon_id ? "selected" : ""
                 }`}
                 style={{
-                  borderColor:
-                    selectedAllyId === ally.id
-                      ? ally.borderColor
-                      : "transparent",
+                  borderColor:"#FF8A00",
                 }}
-                onClick={() => handleAllySelect(ally)}
+                onClick={() => handleAllySelect(icon)}
               >
                 <Image
-                  src={ally.image}
-                  alt={ally.name}
-                  className="ally-popup-option-image"
+                  src={icon.icon_url}
+                  alt={`Ally ${icon.icon_id}`}
+                  // className="ally-popup-option-image"
+                  width={50}
+                  height={50}
                 />
               </div>
             ))}
           </div>
 
-          {/* Footer Button */}
+
           <div className="ally-popup-footer">
-            <button className="understood-btn" onClick={onClose}>
-              Question-wise Analysis
+            <button className="understood-btn" onClick={()=>{handleAllySelectUpload()}}
+              disabled={!currentSelectedIcon || isUpdating} style={{
+      opacity: (!currentSelectedIcon || isUpdating) ? 0.5 : 1,
+      cursor: (!currentSelectedIcon || isUpdating) ? "not-allowed" : "pointer",
+      transition: "all 0.2s ease"
+    }} >
+             {isUpdating ? (
+                <>
+                  <span>Updating...</span>
+                </>
+              ) : "Update"}
             </button>
           </div>
         </div>
