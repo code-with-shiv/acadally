@@ -4739,7 +4739,7 @@ const selectedText = cleanUserInput(option.text);
                           setMessageCounters((prev) => [...prev, null]);
                           setMessageImages((prev) => [
                             ...prev,
-                            cleanedInput || null,
+                            selectedImage || null,
                           ]);
                           fetchAiStream(
                             cleanedInput, // Send a default prompt for image-only
