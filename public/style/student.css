@@ -10,7 +10,7 @@
     padding: 0px;
     font-family: var(--font-poppins);
     box-sizing: border-box;
-    /* user-select: none; */
+    user-select: none;
 }
 
 
@@ -8907,16 +8907,17 @@ mjx-msqrt * {
 }
 
 .ai-fab {
-    width: 56px;
-    height: 56px;
+    width: 60px;
+    height: 60px;
     border-radius: 50%;
     border: none;
-    background: linear-gradient(135deg, var(--primary-color) 0%, #ffbd66 100%);
+    /* background: linear-gradient(135deg, var(--primary-color) 0%, #ffbd66 100%); */
+    background-color: transparent;
     color: #fff;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 10px 30px rgba(255, 138, 0, 0.18);
+    /* box-shadow: 0 10px 30px rgba(255, 138, 0, 0.18); */
     cursor: pointer;
     transition: transform 160ms ease, box-shadow 160ms ease;
     animation: ai-fab-blink 1.5s ease-in-out infinite;

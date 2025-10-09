@@ -12,8 +12,8 @@ const ChatBotOpen = ({
   ariaLabel = "Open AI assistant",
   title = "Ask AcadAlly AI",
   icon = Chatboticon,
-  iconWidth = 40,
-  iconHeight = 40,
+  iconWidth = 60,
+  iconHeight = 60,
   iconAlt = "Chatbot Icon",
   className = "",
   style = {},
@@ -104,10 +104,10 @@ console.log("ChatBotOpen render - chatIconUrl:", chatIconUrl);
           }}
         >
           <Image
-            src={chatIconUrl || icon}
+            src={chatIconUrl || ''}
             alt={iconAlt}
-            width={iconWidth}
-            height={iconHeight}
+            width={60}
+            height={60}
           />
         </button>
       </div>

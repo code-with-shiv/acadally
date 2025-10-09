@@ -1375,23 +1375,155 @@ const handleCloseImageModal = () => {
   };
 
   // Add function to parse options from AI response
+  // const parseOptionsFromMessage = (message) => {
+  //   console.log("Parsing options from message:", message);
+  //   const options = [];
+  //   // Look for patterns like "- **A.**", "- **B.**", etc.
+  //   const optionRegex =
+  //     /- \*\*([A-Z])\.\*\* (.+?)(?=\n- \*\*[A-Z]\.\*\*|\n---|$)/gs;
+  //   let match;
+
+  //   while ((match = optionRegex.exec(message)) !== null) {
+  //     options.push({
+  //       letter: match[1],
+  //       text: match[2].trim(),
+  //       rawText: match[2].trim(), // Keep original text with LaTeX
+  //     });
+  //   }
+
+  //   return options;
+  // };
+
+
   const parseOptionsFromMessage = (message) => {
-    const options = [];
-    // Look for patterns like "- **A.**", "- **B.**", etc.
-    const optionRegex =
-      /- \*\*([A-Z])\.\*\* (.+?)(?=\n- \*\*[A-Z]\.\*\*|\n---|$)/gs;
-    let match;
-
-    while ((match = optionRegex.exec(message)) !== null) {
-      options.push({
-        letter: match[1],
-        text: match[2].trim(),
-        rawText: match[2].trim(), // Keep original text with LaTeX
-      });
+  console.log("Parsing options from message:", message);
+  const options = [];
+  
+  // Format 1: Original format with markdown - **A.** text
+  const markdownOptionRegex = /- \*\*([A-Z])\.\*\* (.+?)(?=\n- \*\*[A-Z]\.\*\*|\n---|$)/gs;
+  let match;
+  
+  while ((match = markdownOptionRegex.exec(message)) !== null) {
+    options.push({
+      letter: match[1],
+      text: match[2].trim(),
+      rawText: match[2].trim(),
+    });
+  }
+  
+  // Format 2: Options after <!-- Options --> comment
+  if (options.length === 0) {
+    console.log("No markdown options found, checking for <!-- Options --> format");
+    
+    // Find the <!-- Options --> marker
+    const optionsMarker = message.indexOf('<!-- Options -->');
+    
+    if (optionsMarker !== -1) {
+      // Extract content after the <!-- Options --> marker
+      const contentAfterOptions = message.substring(optionsMarker + '<!-- Options -->'.length);
+      console.log("Content after <!-- Options -->:", contentAfterOptions);
+      
+      // Split into lines and process
+      const lines = contentAfterOptions.split('\n');
+      let currentOption = null;
+      
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].trim();
+        
+        // Skip empty lines
+        if (!line) continue;
+        
+        // Stop if we hit another HTML comment or end marker
+        if (line.startsWith('<!--') && !line.includes('Options')) {
+          if (currentOption) {
+            options.push(currentOption);
+            currentOption = null;
+          }
+          break;
+        }
+        
+        // Check for option pattern: A. text, - A. text, etc.
+        const optionMatch = line.match(/^-?\s*([A-z])\.?\s*(.+)/);
+        
+        if (optionMatch) {
+          // Save previous option if exists
+          if (currentOption) {
+            options.push(currentOption);
+          }
+          
+          // Start new option
+          currentOption = {
+            letter: optionMatch[1],
+            text: optionMatch[2].trim(),
+            rawText: optionMatch[2].trim(),
+          };
+        } else if (currentOption && line && !line.startsWith('<!--')) {
+          // Continue previous option (multi-line)
+          currentOption.text += ' ' + line;
+          currentOption.rawText += ' ' + line;
+        }
+      }
+      
+      // Don't forget the last option
+      if (currentOption) {
+        options.push(currentOption);
+      }
     }
-
-    return options;
-  };
+  }
+  
+  // Format 3: Simple format without markers (fallback)
+  // if (options.length === 0) {
+  //   console.log("No options found with markers, trying simple format");
+    
+  //   const lines = message.split('\n');
+  //   let currentOption = null;
+    
+  //   for (let i = 0; i < lines.length; i++) {
+  //     const line = lines[i].trim();
+      
+  //     // Skip empty lines
+  //     if (!line) continue;
+      
+  //     // Stop at HTML comments
+  //     if (line.startsWith('<!--')) {
+  //       if (currentOption) {
+  //         options.push(currentOption);
+  //         currentOption = null;
+  //       }
+  //       continue;
+  //     }
+      
+  //     // Check for option patterns: A. text, - A. text, etc.
+  //     const optionMatch = line.match(/^-?\s*([A-z])\.?\s*(.+)/);
+      
+  //     if (optionMatch) {
+  //       // Save previous option if exists
+  //       if (currentOption) {
+  //         options.push(currentOption);
+  //       }
+        
+  //       // Start new option
+  //       currentOption = {
+  //         letter: optionMatch[1],
+  //         text: optionMatch[2].trim(),
+  //         rawText: optionMatch[2].trim(),
+  //       };
+  //     } else if (currentOption && line && !line.startsWith('<!--')) {
+  //       // Continue previous option (multi-line)
+  //       currentOption.text += ' ' + line;
+  //       currentOption.rawText += ' ' + line;
+  //     }
+  //   }
+    
+  //   // Don't forget the last option
+  //   if (currentOption) {
+  //     options.push(currentOption);
+  //   }
+  // }
+  
+  console.log("Final parsed options:", options);
+  return options;
+};
 
   function OptionButton({ option, onClick }) {
     const buttonRef = useRef(null);
@@ -1566,11 +1698,11 @@ const handleCloseImageModal = () => {
     }
 
     // Add question_id parameter when isReviewButtonAttemptText is true
-    if (review_my_attempt && isReviewButtonAttemptText && currentQuestionId) {
-      url += `&review_question_id
-=${encodeURIComponent(currentQuestionId)}`;
-      console.log("Added question_id to edit API call:", currentQuestionId);
-    }
+//     if (review_my_attempt && isReviewButtonAttemptText && currentQuestionId) {
+//       url += `&review_question_id
+// =${encodeURIComponent(currentQuestionId)}`;
+//       console.log("Added question_id to edit API call:", currentQuestionId);
+//     }
 
     // Add auth token
     const auth_token = localStorage.getItem("accessToken");
@@ -2752,13 +2884,19 @@ const selectedText = cleanUserInput(option.text);
             </div>
             <div className="ai-header-content">
 
-              <div className="ai-header-icon" onClick={handleAllyProfileOpen} style={{ cursor: 'pointer' }}>
+             <div 
+    className="ai-header-icon" 
+    onClick={!ExploreKnowledge && !review_my_attempt ? handleAllyProfileOpen : undefined}
+    style={{ 
+      cursor: !ExploreKnowledge && !review_my_attempt ? 'pointer' : 'default' 
+    }}
+  >
 
                 <Image
                   src={chatIconUrl || headerIcon}
                   alt="Header Icon"
-                  width={30}
-                  height={30}
+                  width={50}
+                  height={50}
                 />
               </div>
               <span>{headerTitle}</span>
@@ -3861,6 +3999,14 @@ const selectedText = cleanUserInput(option.text);
                                   }}
                                   rows="4" // Default to 3 rows
                                   autoFocus
+                                  ref={(el) => {
+        if (el) {
+          // Move cursor to end
+          const length = el.value.length;
+          el.setSelectionRange(length, length);
+          el.focus();
+        }
+      }}
                                   onKeyDown={(e) => {
                                     if (aiStreaming) return;
                                     // Use Ctrl+Enter or Cmd+Enter to save instead of just Enter

@@ -10,7 +10,7 @@ import FeedbackChat from "../../components/studentcomponent/FeedbackChat";
 import BuyGems from "../../components/studentcomponent/modal/BuyGems";
 import ChatBotOpen from "../../components/studentcomponent/modal/ChatBotOpen";
 import ChatBotScreen from "../../components/studentcomponent/modal/ChatBotScreen";
-
+import { getStudentAllyIcon } from '../../components/studentcomponent/studentapi/studentapis';
 export default function StudentWeb() {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [increase, setIncrease] = useState(false);
@@ -46,6 +46,29 @@ export default function StudentWeb() {
    
            const [aiOpen, setAiOpen] = useState(false);
            
+
+           const [allyIconUpdateTrigger, setAllyIconUpdateTrigger] = useState(0);
+               const [chatIconUrl, setChatIconUrl] = useState(null);
+             const fetchAllyIcon = async () => {
+               try {
+                 const iconData = await getStudentAllyIcon();
+                 console.log("Current ally icon:", iconData);
+                  
+                 if (iconData?.status?.toLowerCase() === 'success' && iconData?.data) {
+                   setChatIconUrl(iconData.data); // Set the URL from the data field
+                 }
+             
+                 
+               } catch (error) {
+                 console.error("Failed to fetch ally icon:", error);
+               }
+             };
+             
+             
+             useEffect(() => {
+                 fetchAllyIcon();
+             }, [allyIconUpdateTrigger]); // Runs when userData changes
+             
 
   // Function to toggle the sidebar
   const toggleSidebar = () => {
@@ -271,10 +294,10 @@ export default function StudentWeb() {
         onClick={() => setAiOpen(true)}
         // title="Chat with AI Assistant"
         ariaLabel="Toggle AI chat"
+        chatIconUrl={chatIconUrl}
       />
 
-      <ChatBotScreen isOpen={aiOpen} onToggle={() => setAiOpen(!aiOpen)} />
-
+      <ChatBotScreen isOpen={aiOpen} onToggle={() => setAiOpen(!aiOpen)} chatIconUrl={chatIconUrl} onAllyIconUpdate={() => setAllyIconUpdateTrigger(prev => prev + 1)}/>
 
 
       {/* {isPopupOpenBuy && (
