@@ -136,10 +136,10 @@ export const getStudentAllyIcon = async () => {
 };
 
 // API to create/update ally icon with new URL
-export const updateAllyIcon = async (newUrl) => {
+export const updateAllyIcon = async (icon_id) => {
   try {
     const requestBody = {
-      new_url: newUrl
+      new_icon_id: icon_id
     };
 
     const response = await axiosInstance.post("/allyapi/student_ally_icon", requestBody);
