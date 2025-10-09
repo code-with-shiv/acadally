@@ -806,3 +806,29 @@ export const fetchTests = async (course_id, chapter_id = null, topic_id = null, 
     throw error;
   }
 };
+
+// Fetch chapter topics for revision customization
+export const fetchChapterTopics = async (course_id, chapter_id) => {
+  try {
+    const response = await axiosInstance.get(`/teacherapis/revision/grade/subject/chapter/topics/?course_id=${course_id}&chapter_id=${chapter_id}`);
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching chapter topics:', error);
+    throw error;
+  }
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

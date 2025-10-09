@@ -993,14 +993,14 @@ const Quiz = () => {
         {/* <ChatBotOpen
         aiOpen={aiOpen}
         onClick={() => setAiOpen(true)}
-        title="Chat with AI Assistant"
+        // title="Chat with AI Assistant"
         ariaLabel="Toggle AI chat"
       /> */}
 
         <ChatBotOpen
           aiOpen={aiOpen}
           onClick={() => setAiOpen(true)}
-          title="Chat with AI Assistant"
+          // title="Chat with AI Assistant"
           ariaLabel="Toggle AI chat"
           // New button props
           showActionButtons={true}

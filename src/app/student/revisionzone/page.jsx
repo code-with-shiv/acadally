@@ -11,8 +11,8 @@ import Loader from "../../components/studentcomponent/Loader";
 import { useSearchParams } from "next/navigation";
 import BuyGems from "../../components/studentcomponent/modal/BuyGems";
 
-import ChatBotOpen from "../../components/studentcomponent/modal/ChatBotOpen";
-import ChatBotScreen from "../../components/studentcomponent/modal/ChatBotScreen";
+// import ChatBotOpen from "../../components/studentcomponent/modal/ChatBotOpen";
+// import ChatBotScreen from "../../components/studentcomponent/modal/ChatBotScreen";
 
 
 export default function StudentWeb() {
@@ -462,14 +462,14 @@ export default function StudentWeb() {
   handleBuyGemsFromCoins={handleBuyGemsFromCoins}
 />
 
-<ChatBotOpen
+{/* <ChatBotOpen
         aiOpen={aiOpen}
         onClick={() => setAiOpen(true)}
-        title="Chat with AI Assistant"
+        // title="Chat with AI Assistant"
         ariaLabel="Toggle AI chat"
-      />
+      /> */}
 
-      <ChatBotScreen isOpen={aiOpen} onToggle={() => setAiOpen(!aiOpen)} />
+      {/* <ChatBotScreen isOpen={aiOpen} onToggle={() => setAiOpen(!aiOpen)} /> */}
 
 
       {isLoader && <Loader />}

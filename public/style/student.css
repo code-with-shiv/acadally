@@ -8903,7 +8903,7 @@ mjx-msqrt * {
     position: fixed;
     right: 35px;
     bottom: 30px;
-    z-index: 900;
+    z-index: 10;
 }
 
 .ai-fab {
@@ -9135,7 +9135,9 @@ mjx-msqrt * {
   min-height: 500px;
 }
 
-
+.chat-name{
+    width: 85%;
+}
 
 .ai-greeting {
     background-color: #FFF4E6;

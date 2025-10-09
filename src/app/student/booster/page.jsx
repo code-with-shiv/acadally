@@ -69,7 +69,7 @@ export default function Booster() {
 <ChatBotOpen
         aiOpen={aiOpen}
         onClick={() => setAiOpen(true)}
-        title="Chat with AI Assistant"
+        // title="Chat with AI Assistant"
         ariaLabel="Toggle AI chat"
       />
 
