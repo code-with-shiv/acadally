@@ -122,13 +122,15 @@ export const getLwaCloneQuestion = async (reviewQuestionId, pageType = 'similar_
   }
 };
 
-// API to get board grade student plans
-export const getStudentPlans = async () => {
+
+
+// API to get student ally icon
+export const getStudentAllyIcon = async () => {
   try {
-    const response = await axiosInstance.get("/studentapis/get_board_grade_student_plans");
+    const response = await axiosInstance.get("/allyapi/student_ally_icon");
     return response.data;
   } catch (error) {
-    console.error("Error getting student plans:", error);
+    console.error("Error getting student ally icon:", error);
     throw error;
   }
 };
