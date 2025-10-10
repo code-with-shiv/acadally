@@ -101,14 +101,6 @@ const BoosterReview = ({
                        fetchAllyIcon();
                    }, [allyIconUpdateTrigger]); // Runs when userData changes
                    
-  
-                 
-    useEffect(() => {
-      typeofbadge ? setTypeBadge(typeofbadge) : 0;
-    }, [typeofbadge]);
-
-
-
   useEffect(() => {
     if (LuIdParam) {
       setLuId(LuIdParam);
