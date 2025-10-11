@@ -11,7 +11,8 @@ const QuestionsModal = ({
     testData, 
     testType, 
     topicName, 
-    chapterName 
+    chapterName,
+    forceStudentTab = false
 }) => {
     const [view, setView] = useState("student");
     const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
@@ -42,6 +43,13 @@ const QuestionsModal = ({
         setCurrentQuestionIndex(0);
         setShowAnswer(false);
     }, [testData]);
+
+    // Reset to student view when modal opens and forceStudentTab is true
+    useEffect(() => {
+        if (isOpen && forceStudentTab) {
+            setView("student");
+        }
+    }, [isOpen, forceStudentTab]);
 
     const mathJaxConfig = {
         tex: {

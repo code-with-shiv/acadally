@@ -23,7 +23,7 @@ const ResourceLibrary = () => {
   const [isLoader, setIsLoader] = useState(false);
   const [query, setQuery] = useState("");
   const [resources, setResources] = useState([]);
-  const [selectedClass, setSelectedClass] = useState(null);
+  const [selectedClass, setSelectedClass] = useState({ value: 'all', label: 'All', course_id: 'all' });
   const [selectedChapter, setSelectedChapter] = useState(null);
   const [selectedTopic, setSelectedTopic] = useState(null);
   const [searchQuery, setSearchQuery] = useState("");
@@ -34,15 +34,19 @@ const ResourceLibrary = () => {
   const [isLoadingFilters, setIsLoadingFilters] = useState(false);
   const [apiTopicVideos, setApiTopicVideos] = useState([]);
   const [isLoadingTopicVideos, setIsLoadingTopicVideos] = useState(false);
+  const [topicVideosCount, setTopicVideosCount] = useState(0);
   const [videoDurations, setVideoDurations] = useState({});
   const [apiSnapnotes, setApiSnapnotes] = useState([]);
   const [isLoadingSnapnotes, setIsLoadingSnapnotes] = useState(false);
+  const [snapnotesCount, setSnapnotesCount] = useState(0);
   const [apiConceptVideos, setApiConceptVideos] = useState([]);
   const [isLoadingConceptVideos, setIsLoadingConceptVideos] = useState(false);
+  const [conceptVideosCount, setConceptVideosCount] = useState(0);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedSnapnote, setSelectedSnapnote] = useState(null);
   const [apiTests, setApiTests] = useState([]);
   const [isLoadingTests, setIsLoadingTests] = useState(false);
+  const [testsCount, setTestsCount] = useState(0);
   const [isQuestionsModalOpen, setIsQuestionsModalOpen] = useState(false);
   const [selectedTest, setSelectedTest] = useState(null);
 
@@ -307,17 +311,22 @@ const ResourceLibrary = () => {
         if (response?.data?.resources) {
           console.log('Videos found:', response.data.resources.length); // Debug log
           setApiTopicVideos(response.data.resources);
+          // Set total count from pagination data or fallback to array length
+          setTopicVideosCount(response.data.pagination?.total_count || response.data.resources.length);
         } else if (response?.resources) {
           // Fallback for different response structure
           console.log('Videos found (fallback):', response.resources.length); // Debug log
           setApiTopicVideos(response.resources);
+          setTopicVideosCount(response.pagination?.total_count || response.resources.length);
         } else {
           console.log('No videos found in response'); // Debug log
           setApiTopicVideos([]);
+          setTopicVideosCount(0);
         }
       } catch (error) {
         console.error('Error fetching topic videos:', error);
         setApiTopicVideos([]);
+        setTopicVideosCount(0);
       } finally {
         setIsLoadingTopicVideos(false);
       }
@@ -366,13 +375,18 @@ const ResourceLibrary = () => {
           
           console.log('Processed snapnotes found:', processedSnapnotes.length);
           setApiSnapnotes(processedSnapnotes);
+          // Set total count from pagination data or count of snapnotes with cards
+          const snapnotesWithCards = processedSnapnotes.filter(snapnote => snapnote.card_count > 0);
+          setSnapnotesCount(response.data.pagination?.total_count || snapnotesWithCards.length);
         } else {
           console.log('No snapnotes found in response');
           setApiSnapnotes([]);
+          setSnapnotesCount(0);
         }
       } catch (error) {
         console.error('Error fetching snapnotes:', error);
         setApiSnapnotes([]);
+        setSnapnotesCount(0);
       } finally {
         setIsLoadingSnapnotes(false);
       }
@@ -430,6 +444,7 @@ const ResourceLibrary = () => {
           
           console.log('Concept videos with URLs found:', allVideosWithUrls.length);
           setApiConceptVideos(allVideosWithUrls);
+          setConceptVideosCount(response.data.pagination?.total_count || allVideosWithUrls.length);
         } else if (response?.resources) {
           // Fallback - filter only entries that have video_url - handle new nested structure
           const allVideosWithUrls = [];
@@ -453,13 +468,16 @@ const ResourceLibrary = () => {
           
           console.log('Concept videos with URLs found (fallback):', allVideosWithUrls.length);
           setApiConceptVideos(allVideosWithUrls);
+          setConceptVideosCount(response.pagination?.total_count || allVideosWithUrls.length);
         } else {
           console.log('No concept videos found in response');
           setApiConceptVideos([]);
+          setConceptVideosCount(0);
         }
       } catch (error) {
         console.error('Error fetching concept videos:', error);
         setApiConceptVideos([]);
+        setConceptVideosCount(0);
       } finally {
         setIsLoadingConceptVideos(false);
       }
@@ -489,14 +507,21 @@ const ResourceLibrary = () => {
         const response = await fetchTests(course_id, chapter_id, topic_id);
         if (response?.data?.resources) {
           setApiTests(response.data.resources);
+          // Count tests that have questions
+          const testsWithQuestions = response.data.resources.filter(test => test.questions && test.questions.length > 0);
+          setTestsCount(response.data.pagination?.total_count || testsWithQuestions.length);
         } else if (response?.resources) {
           setApiTests(response.resources);
+          const testsWithQuestions = response.resources.filter(test => test.questions && test.questions.length > 0);
+          setTestsCount(response.pagination?.total_count || testsWithQuestions.length);
         } else {
           setApiTests([]);
+          setTestsCount(0);
         }
       } catch (error) {
         console.error('Error fetching tests:', error);
         setApiTests([]);
+        setTestsCount(0);
       } finally {
         setIsLoadingTests(false);
       }
@@ -511,13 +536,23 @@ const ResourceLibrary = () => {
 
   const handleClassChange = (selectedOption) => {
     setSelectedClass(selectedOption);
-    setSelectedChapter(null); // Reset chapter when class changes
+    // If a specific class is selected (not "All"), set chapter to "All", otherwise null
+    if (selectedOption && selectedOption.value !== 'all') {
+      setSelectedChapter({ value: 'all', label: 'All', chapter_id: 'all' });
+    } else {
+      setSelectedChapter(null);
+    }
     setSelectedTopic(null); // Reset topic when class changes
   };
 
   const handleChapterChange = (selectedOption) => {
     setSelectedChapter(selectedOption);
-    setSelectedTopic(null); // Reset topic when chapter changes
+    // If a specific chapter is selected (not "All"), set topic to "All", otherwise null
+    if (selectedOption && selectedOption.value !== 'all') {
+      setSelectedTopic({ value: 'all', label: 'All', topic_id: 'all' });
+    } else {
+      setSelectedTopic(null);
+    }
   };
 
   const handleTopicChange = (selectedOption) => {
@@ -698,7 +733,8 @@ const ResourceLibrary = () => {
         {/* Topic Videos Section */}
         <div className="resources-library-section">
             <div className="resources-library-header">
-                <h3>Topic Videos ({apiTopicVideos.length})</h3>
+              
+                <h3>Topic Videos ({topicVideosCount})</h3>
                 <button className="view-all-btn" onClick={handleGoTopicVideos}>View All</button>
             </div>
             
@@ -748,7 +784,7 @@ const ResourceLibrary = () => {
         {/* Concept Videos Section */}
         <div className="resources-library-section">
             <div className="resources-library-header">
-                <h3>Concept Videos ({apiConceptVideos.length})</h3>
+               <h3>Concept Videos ({conceptVideosCount})</h3>
                 <button className="view-all-btn" onClick={handleGoConceptVideos}>View All</button>
             </div>
             
@@ -796,7 +832,7 @@ const ResourceLibrary = () => {
         {/* Questions Section */}
         <div className="resources-library-section">
             <div className="resources-library-header">
-                <h3>Questions ({apiTests.filter(test => test.questions && test.questions.length > 0).length})</h3>
+                <h3>Questions ({testsCount})</h3>
                 <button className="view-all-btn" onClick={handleGoQuestion}>View All</button>
             </div>
             
@@ -850,7 +886,7 @@ const ResourceLibrary = () => {
         {/* Snapnotes Section */}
         <div className="resources-library-section">
             <div className="resources-library-header">
-                <h3>Snapnotes ({apiSnapnotes.filter(snapnote => snapnote.card_count > 0).length})</h3>
+                <h3>Snapnotes ({snapnotesCount})</h3>
                 <button className="view-all-btn" onClick={handleGoSnapnotes}>View All</button>
             </div>
             
@@ -1005,6 +1041,7 @@ const ResourceLibrary = () => {
             testType={selectedTest?.type}
             topicName={selectedTest?.topic_name}
             chapterName={selectedTest?.chapter_name}
+            forceStudentTab={true}
         />
         
         {isLoader && <Loader />}
