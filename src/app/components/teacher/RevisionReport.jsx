@@ -11,13 +11,14 @@ import DownloadPopup from '../../../../public/images/teacher/downloadPopupIcon.s
 import ConceptPerformance from '../../../../public/images/teacher/conceptPerformance.svg';
 import ConceptNeeding from '../../../../public/images/teacher/conceptNeeding.svg';
 import StudentNotAttempt from '../../../../public/images/teacher/StudentNotAttempt.svg';
-import { fetchRevisionTestSections, fetchRevisionTestSectionReports, sendRevisionNudge } from '../../api/teacherAPI';
+import { fetchRevisionTestSections, fetchRevisionTestSectionReports, sendRevisionNudge, downloadRevisionTestReportPDF } from '../../api/teacherAPI';
 import Select from "react-select";
 import { FiChevronDown } from "react-icons/fi";
 import { RxCross2 } from "react-icons/rx";
 import { Modal } from 'react-bootstrap';
 import Loader from './Loader';
 import 'bootstrap/dist/css/bootstrap.min.css';
+import { FaDownload } from 'react-icons/fa';
 
 const RevisionReport = () => {
     const router = useRouter();
@@ -31,6 +32,7 @@ const RevisionReport = () => {
     const [showReminderPopup, setShowReminderPopup] = useState(false);
     const [isSendingReminder, setIsSendingReminder] = useState(false);
     const [reminderSuccess, setReminderSuccess] = useState(false);
+    const [isDownloading, setIsDownloading] = useState(false);
 
     // Get revision_test_id from URL params
     const getRevisionTestId = () => {
@@ -205,6 +207,37 @@ const RevisionReport = () => {
         return `${day}/${month}/${year}`;
     };
 
+    const handleDownloadReport = async () => {
+        setIsDownloading(true);
+        try {
+            const revisionTestId = getRevisionTestId();
+            const sectionId = selectedSection?.section_id;
+            
+            if (!revisionTestId || !sectionId) {
+                console.error('Missing revision test ID or section ID');
+                return;
+            }
+
+            const response = await downloadRevisionTestReportPDF(Number(revisionTestId), Number(sectionId));
+            
+            if (response?.data?.url) {
+                // Create a temporary anchor element to download the file
+                const link = document.createElement('a');
+                link.href = response.data.url;
+                link.download = ''; // Let the browser determine the filename from the URL
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            } else {
+                console.error('No download URL received');
+            }
+        } catch (error) {
+            console.error('Error downloading report:', error);
+        } finally {
+            setIsDownloading(false);
+        }
+    };
+
     const handleSendReminder = async () => {
         setIsSendingReminder(true);
         try {
@@ -341,7 +374,18 @@ const RevisionReport = () => {
 
             <div className='report-filters-tabs'>
                 <h3 className='triangle-popup-heading'>Chapters </h3>
-                {/* <button className="modal-yes-button" style={{width:'170px'}} >Download</button> */}
+                <button 
+                    className="download-button" 
+                    onClick={handleDownloadReport}
+                    disabled={isDownloading || !selectedSection}
+                    style={{
+                        opacity: isDownloading || !selectedSection ? 0.6 : 1,
+                        cursor: isDownloading || !selectedSection ? 'not-allowed' : 'pointer'
+                    }}
+                >
+                    <Image src={DownloadPopup} alt="Download Icon" width={20} height={20} /> 
+                    {isDownloading ? 'Downloading...' : 'Download'}
+                </button>
             </div>
 
 

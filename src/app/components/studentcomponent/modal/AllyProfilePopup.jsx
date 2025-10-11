@@ -172,8 +172,8 @@ console.log("Selected icon:", icon);
       <Image
         src={icon.icon_url}
         alt={`Ally ${icon.icon_id}`}
-        width={50}
-        height={50}
+        width={70}
+        height={70}
       />
     </div>
   ))}

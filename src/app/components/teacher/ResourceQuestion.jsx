@@ -660,6 +660,7 @@ const ResourceQuestion = () => {
                 testType={selectedTest?.type}
                 topicName={selectedTest?.topic_name}
                 chapterName={selectedTest?.chapter_name}
+                forceStudentTab={true}
             />
 
         </div>

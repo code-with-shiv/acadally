@@ -2718,6 +2718,8 @@ mjx-container {
     max-width: 500px;
     max-height: 95vh;
     text-align: center;
+    animation: slideDownFadeIn 0.4s ease-out;
+    transform-origin: top center;
 }
 
 .test-completed-box {
@@ -4076,28 +4078,7 @@ input[type=file] {
     text-align: center;
 }
 
-/* Popup slide-down animation */
-@keyframes slideDownFadeIn {
-    0% {
-        opacity: 0;
-        transform: translateY(-50px) scale(0.95);
-    }
-    100% {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-    }
-}
 
-@keyframes slideUpFadeOut {
-    0% {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-    }
-    100% {
-        opacity: 0;
-        transform: translateY(-50px) scale(0.95);
-    }
-}
 
 .booster-remedial-static,
 .bosster-gini-popup-box,
@@ -10297,6 +10278,8 @@ mjx-msqrt * {
           overflow-y: auto;
           box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
           scrollbar-width: thin;
+        animation: slideDownFadeIn 0.4s ease-out;
+            transform-origin: top center;
           /* scrollbar-color: rgba(255, 138, 0, 0.5) transparent; */
         }
 
@@ -10346,7 +10329,7 @@ mjx-msqrt * {
 
         .ally-popup-grid {
           display: grid;
-          grid-template-columns: repeat(auto-fill,minmax(20%,1fr));
+          grid-template-columns: repeat(auto-fill,minmax(18%,1fr));
           gap: 5px;
           margin-bottom: 20px;
         }
@@ -10354,8 +10337,8 @@ mjx-msqrt * {
 
 
         .ally-popup-option {
-          width: 70px;
-          height: 70px;
+          width: 60px;
+          height: 60px;
           padding: 3px;
           border-radius: 50%;
           display: flex;
@@ -10847,6 +10830,30 @@ mjx-msqrt * {
 
 
 
+
+
+/* Popup slide-down animation */
+@keyframes slideDownFadeIn {
+    0% {
+        opacity: 0;
+        transform: translateY(-50px) scale(0.95);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes slideUpFadeOut {
+    0% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(-50px) scale(0.95);
+    }
+}
 
 
 

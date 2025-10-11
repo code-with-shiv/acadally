@@ -624,12 +624,13 @@ export const fetchSubjectChapters = async (courseId) => {
 };
 
 // Generate revision test API
-export const generateRevisionTest = async (course_id, chapter_ids) => {
+export const generateRevisionTest = async (course_id, chapters) => {
   try {
     const payload = {
       course_id: course_id,
-      chapter_ids: chapter_ids
+      chapters: chapters
     };
+    
     const response = await axiosInstance.post('/teacherapis/revision/test/', payload);
     return response.data;
   } catch (error) {
@@ -724,6 +725,32 @@ export const sendRevisionNudge = async (revision_test_id, section_id) => {
   }
 };
 
+// Download revision test section report PDF
+export const downloadRevisionTestReportPDF = async (revision_test_id, section_id) => {
+  try {
+    const response = await axiosInstance.get(`/teacherapis/revision/test/section/reports/pdf/?revision_test_id=${revision_test_id}&section_id=${section_id}`);
+    return response.data;
+  } catch (error) {
+    console.error('Error downloading revision test report PDF:', error);
+    throw error;
+  }
+};
+
+
+// Fetch chapter topics for revision customization
+export const fetchChapterTopics = async (course_id, chapter_id) => {
+  try {
+    const response = await axiosInstance.get(`/teacherapis/revision/grade/subject/chapter/topics/?course_id=${course_id}&chapter_id=${chapter_id}`);
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching chapter topics:', error);
+    throw error;
+  }
+};
+
+
+
+
 
 // Fetch resource filters for dropdowns
 export const fetchResourceFilters = async (course_id = null, chapter_id = null, topic_id = null) => {
@@ -807,16 +834,20 @@ export const fetchTests = async (course_id, chapter_id = null, topic_id = null, 
   }
 };
 
-// Fetch chapter topics for revision customization
-export const fetchChapterTopics = async (course_id, chapter_id) => {
+// Configure revision question settings
+export const configureRevisionQuestions = async (course_id, chapters) => {
   try {
-    const response = await axiosInstance.get(`/teacherapis/revision/grade/subject/chapter/topics/?course_id=${course_id}&chapter_id=${chapter_id}`);
+    const response = await axiosInstance.post('/teacherapis/revision/question-configuration/', {
+      course_id,
+      chapters
+    });
     return response.data;
   } catch (error) {
-    console.error('Error fetching chapter topics:', error);
+    console.error('Error configuring revision questions:', error);
     throw error;
   }
 };
+
 
 
 

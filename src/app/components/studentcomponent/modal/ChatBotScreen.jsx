@@ -30,7 +30,7 @@ import Chatbotnewchat from "../../../../../public/images/studentimg/chatbotnewch
 import Chatbotchatedit from "../../../../../public/images/studentimg/chatbotchatedit.svg";
 import Chatbotshare from "../../../../../public/images/studentimg/chatbotshare.svg";
 import Chatbotdelete from "../../../../../public/images/studentimg/chatbotdelete.svg";
-
+import Editallyicon from "../../../../../public/images/studentimg/editallyicon.svg";
 import ChatbotStar from "../../../../../public/images/studentimg/aichatbotstar.svg";
 // import ChatbotStar from "../../../../../public/images/studentimg/chatbot-star.svg";
 import Mascot1 from "../../../../../public/images/studentimg/mascot1.svg";
@@ -61,7 +61,7 @@ const ChatBotScreen = ({
   style = {},
   headerTitle = "Ally",
   headerIcon = Ally,
-  greetingTitle = "Hi there!",
+  greetingTitle = "Hi there! I am Ally, your personalised AI tutor.",
   greetingText = "I'm here to help you learn, practice, or just explore.",
   subscribeButtonText = "Subscribe for More",
   disclaimerText = "Ally can make mistakes. Check important information.",
@@ -2883,15 +2883,13 @@ const selectedText = cleanUserInput(option.text);
 
             </div>
             <div className="ai-header-content">
-
-             <div 
-    className="ai-header-icon" 
-    onClick={!ExploreKnowledge && !review_my_attempt ? handleAllyProfileOpen : undefined}
-    style={{ 
-      cursor: !ExploreKnowledge && !review_my_attempt ? 'pointer' : 'default' 
-    }}
-  >
-
+              <div 
+                className="ai-header-icon" 
+                onClick={!ExploreKnowledge && !review_my_attempt ? handleAllyProfileOpen : undefined}
+                style={{ 
+                  cursor: !ExploreKnowledge && !review_my_attempt ? 'pointer' : 'default' 
+                }}
+              >
                 <Image
                   src={chatIconUrl?.icon_url || headerIcon}
                   alt="Header Icon"
@@ -2900,6 +2898,20 @@ const selectedText = cleanUserInput(option.text);
                 />
               </div>
               <span>{headerTitle}</span>
+              <div 
+                className="ai-header-icon" 
+                onClick={!ExploreKnowledge && !review_my_attempt ? handleAllyProfileOpen : undefined}
+                style={{ 
+                  cursor: !ExploreKnowledge && !review_my_attempt ? 'pointer' : 'default' 
+                }}
+              >
+                <Image
+                  src={Editallyicon}
+                  alt="Header Icon"
+                  width={20}
+                  height={20}
+                />
+              </div>
             </div>
             <div className="ai-header-btns">
               {!review_my_attempt && (
