@@ -451,9 +451,9 @@ const [isReportLoading, setIsReportLoading] = useState(false);
                     ))}
                   </div>
                   <div className="revision-actions">
-                    {/* {revision.is_all_classes_assigned && (
+                    {revision.is_all_classes_assigned && (
                       <button className="modal-no-button" style={{width:'170px'}}>Assign to More</button>
-                    )} */}
+                    )}
                     <button className="modal-yes-button" 
                     style={{width:'170px'}} 
                     onClick={() => handleRevisionReportForTest(revision.test_id, revision.assignment_info[0]?.section_id)}

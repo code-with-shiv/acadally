@@ -3139,7 +3139,7 @@ const selectedText = cleanUserInput(option.text);
                 </div>
                 <span className="ai-queries-text">
                   {studentCounter.currentUsage}/{studentCounter.maxUsage}{" "}
-                  queries left today
+                  queries used today
                 </span>
               </div>
               {/* <button className="ai-subscribe-btn">

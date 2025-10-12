@@ -652,14 +652,24 @@ export const fetchRevisionStudents = async (course_id, chapter_ids) => {
 };
 
 // Assign revision test to students
-export const assignRevisionTest = async (revision_test_id, assignment_mode, section_ids, test_name) => {
+export const assignRevisionTest = async (revision_test_id, assignment_mode, ids, test_name, question_ids = null) => {
   try {
     const payload = {
       revision_test_id: revision_test_id,
       assignment_mode: assignment_mode,
-      section_ids: section_ids,
       test_name: test_name
     };
+
+    // Add appropriate IDs based on assignment mode
+    if (assignment_mode === 'byclasses') {
+      payload.section_ids = ids;
+    } else if (assignment_mode === 'bystudents') {
+      payload.student_ids = ids;
+      if (question_ids && question_ids.length > 0) {
+        payload.question_ids = question_ids;
+      }
+    }
+
     const response = await axiosInstance.patch('/teacherapis/revision/test/assignees/', payload);
     return response.data;
   } catch (error) {
@@ -708,6 +718,39 @@ export const fetchRevisionTestSectionReports = async (revision_test_id, section_
     return response.data;
   } catch (error) {
     console.error('Error fetching revision test section reports:', error);
+    throw error;
+  }
+};
+
+// Fetch topics with subtopics for a specific chapter
+export const fetchChapterTopicsWithSubtopics = async (course_id, chapter_id) => {
+  try {
+    const response = await axiosInstance.get(`/teacherapis/revision/grade/subject/chapter/topics/?course_id=${course_id}&chapter_id=${chapter_id}`);
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching chapter topics with subtopics:', error);
+    throw error;
+  }
+};
+
+// Fetch question pool for adding questions
+export const fetchQuestionPool = async (lu_id, lu_level) => {
+  try {
+    const response = await axiosInstance.get(`/teacherapis/revision/test/question-pool/?lu_id=${lu_id}&lu_level=${lu_level}`);
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching question pool:', error);
+    throw error;
+  }
+};
+
+// Fetch replacement question
+export const fetchReplacementQuestion = async (lu_id, lu_level, question_id) => {
+  try {
+    const response = await axiosInstance.get(`/teacherapis/revision/test/question-pool/?lu_id=${lu_id}&lu_level=${lu_level}&question_id=${question_id}`);
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching replacement question:', error);
     throw error;
   }
 };

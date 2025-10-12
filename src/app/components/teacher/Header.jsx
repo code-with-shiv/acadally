@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { FiLogOut } from "react-icons/fi";
 import Help from '../../../../public/images/teacher/Help.svg';
 import NotificationIcon from '../../../../public/images/teacher/Bell.svg';
-import UserProfilePicture from '../../../../public/images/teacher/Placeholder.svg';
+import UserProfilePicture from '../../../../public/images/avatar.png';
 import SearchIcon from '../../../../public/images/teacher/Search.svg';
 import { FaChevronDown } from "react-icons/fa";
 import { useTeacher } from '../../context/TeacherContext';
