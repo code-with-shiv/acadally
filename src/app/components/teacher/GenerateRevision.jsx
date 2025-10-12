@@ -11,9 +11,10 @@ import RevisionEdit from "../../../../public/images/teacher/revisionEdit.svg";
 
 import Totalquestion from "../../../../public/images/teacher/totalquestion.svg";
 
-
+import { FaArrowLeft } from "react-icons/fa6";
+import { FaArrowRight } from "react-icons/fa6";
 import { MathJax, MathJaxContext } from "better-react-mathjax";
-import { fetchGradeSubjects, fetchSubjectChapters, generateRevisionTest, fetchRevisionStudents, assignRevisionTest, fetchChapterTopics, configureRevisionQuestions } from "../../api/teacherAPI";
+import { fetchGradeSubjects, fetchSubjectChapters, generateRevisionTest, fetchRevisionStudents, assignRevisionTest, fetchChapterTopics, configureRevisionQuestions, fetchChapterTopicsWithSubtopics, fetchQuestionPool, fetchReplacementQuestion } from "../../api/teacherAPI";
 import Select from "react-select";
 import { FiChevronDown, FiSearch } from "react-icons/fi";
 import { FaMinus } from "react-icons/fa6";
@@ -60,11 +61,42 @@ const GenerateRevision = () => {
   const [showConfirmAssignPopup, setShowConfirmAssignPopup] = useState(false);
   const [showCustomizeTopicsPopup, setShowCustomizeTopicsPopup] = useState(false);
   const [showCustomizeTestPopup, setShowCustomizeTestPopup] = useState(false);
+  const [showAddQuestionPopup, setShowAddQuestionPopup] = useState(false);
+  const [showDeleteQuestionPopup, setShowDeleteQuestionPopup] = useState(false);
+  const [showChangeAssignmentTypePopup, setShowChangeAssignmentTypePopup] = useState(false);
+  const [showGoBackConfirmPopup, setShowGoBackConfirmPopup] = useState(false);
+  const [showRenameTestPopup, setShowRenameTestPopup] = useState(false);
+  const [newTestName, setNewTestName] = useState('');
+  const [pendingAssignToChange, setPendingAssignToChange] = useState(null);
+  const [questionToDelete, setQuestionToDelete] = useState(null);
   const [selectedChapterForCustomization, setSelectedChapterForCustomization] = useState(null);
   const [selectedTopics, setSelectedTopics] = useState({});
   const [tempSelectedTopics, setTempSelectedTopics] = useState({}); // Temporary state for popup
   const [chapterTopics, setChapterTopics] = useState([]);
   const [isLoadingTopics, setIsLoadingTopics] = useState(false);
+  const [customTestConfig, setCustomTestConfig] = useState({}); // Store question counts for customize test
+  const [savedTestConfig, setSavedTestConfig] = useState({}); // Saved configuration after clicking Next
+  const [tempTestConfig, setTempTestConfig] = useState({}); // Backup for cancel functionality
+  
+  // Add Question popup state
+  const [addQuestionData, setAddQuestionData] = useState({
+    chapter: null,
+    topic: null,
+    subTopic: null,
+    difficultyLevel: null
+  });
+  const [addQuestionOptions, setAddQuestionOptions] = useState({
+    chapters: [],
+    topics: [],
+    subTopics: []
+  });
+  const [fetchedQuestion, setFetchedQuestion] = useState(null);
+  const [lastTestPayload, setLastTestPayload] = useState(null);
+  
+  // Replace question state
+  const [replacementQuestions, setReplacementQuestions] = useState({}); // {question_id: [alt1, alt2, alt3]}
+  const [currentSlideIndex, setCurrentSlideIndex] = useState({}); // {question_id: slideIndex}
+  const [isReplacingQuestion, setIsReplacingQuestion] = useState({});  // {question_id: boolean}
   
 
 
@@ -79,6 +111,11 @@ const GenerateRevision = () => {
   // State for tracking selected classes and students
   const [selectedClasses, setSelectedClasses] = useState([]);
   const [selectedStudents, setSelectedStudents] = useState([]);
+  
+  // State for select all and filters
+  const [selectAll, setSelectAll] = useState(false);
+  const [filterByBadge, setFilterByBadge] = useState(false);
+  const [filterByFlag, setFilterByFlag] = useState(false);
 
   // Dropdown options
   const assignToOptions = [
@@ -100,11 +137,45 @@ const GenerateRevision = () => {
 
   // Handlers
   const handleAssignToChange = (selectedOption) => {
+    // Check if there are any selections made
+    const hasSelections = selectedClasses.length > 0 || selectedStudents.length > 0;
+    
+    // If selections exist and trying to change assignment type, show confirmation popup
+    if (hasSelections && selectedOption.value !== assignTo.value) {
+      setPendingAssignToChange(selectedOption);
+      setShowChangeAssignmentTypePopup(true);
+    } else {
+      // No selections, directly change
+      applyAssignToChange(selectedOption);
+    }
+  };
+
+  // Apply the assignment type change
+  const applyAssignToChange = (selectedOption) => {
     setAssignTo(selectedOption);
     setSelectedClass(null); // Reset class selection when assign to changes
     setSearchQuery(""); // Reset search when assign to changes
     setSelectedClasses([]); // Reset selected classes
     setSelectedStudents([]); // Reset selected students
+    setSelectAll(false); // Reset select all
+    setFilterByBadge(false); // Reset badge filter
+    setFilterByFlag(false); // Reset flag filter
+  };
+
+  // Handle confirmation of assignment type change
+  const handleConfirmAssignmentTypeChange = () => {
+    if (pendingAssignToChange) {
+      applyAssignToChange(pendingAssignToChange);
+    }
+    setShowChangeAssignmentTypePopup(false);
+    setPendingAssignToChange(null);
+  };
+
+  // Handle cancellation of assignment type change
+  const handleCancelAssignmentTypeChange = () => {
+    setShowChangeAssignmentTypePopup(false);
+    setPendingAssignToChange(null);
+    // Keep current assignTo value (no change)
   };
 
   const handleClassChange = (selectedOption) => {
@@ -127,6 +198,69 @@ const GenerateRevision = () => {
         ? prev.filter(id => id !== studentId)
         : [...prev, studentId]
     );
+  };
+
+  // Handler for select all checkbox
+  const handleSelectAll = (checked) => {
+    setSelectAll(checked);
+    
+    if (assignTo.value === 'classes') {
+      // Select/deselect all classes
+      if (checked && assignStudentsData && assignStudentsData.classes) {
+        const allClassIds = assignStudentsData.classes.map(classData => classData.section_id);
+        setSelectedClasses(allClassIds);
+      } else {
+        setSelectedClasses([]);
+      }
+    } else {
+      // Select/deselect all students (filtered or all)
+      if (checked && assignStudentsData && assignStudentsData.classes) {
+        let studentsToSelect = [];
+        
+        if (selectedClass) {
+          // Get students from selected class only
+          const selectedClassData = assignStudentsData.classes.find(
+            classData => classData.section_id == selectedClass.value
+          );
+          studentsToSelect = selectedClassData ? selectedClassData.students : [];
+        } else {
+          // Get all students from all classes
+          studentsToSelect = assignStudentsData.classes.flatMap(classData => classData.students);
+        }
+        
+        // Apply search filter
+        if (searchQuery) {
+          studentsToSelect = studentsToSelect.filter(student =>
+            student.student_name.toLowerCase().includes(searchQuery.toLowerCase())
+          );
+        }
+        
+        // Apply badge/flag filters
+        if (filterByBadge) {
+          studentsToSelect = studentsToSelect.filter(student => student.badge);
+        }
+        if (filterByFlag) {
+          studentsToSelect = studentsToSelect.filter(student => student.flag);
+        }
+        
+        const studentIds = studentsToSelect.map(student => student.student_id);
+        setSelectedStudents(studentIds);
+      } else {
+        setSelectedStudents([]);
+      }
+    }
+  };
+
+  // Handler for badge filter button
+  const handleBadgeFilter = () => {
+    setFilterByBadge(prev => !prev);
+    setSelectAll(false); // Reset select all when filter changes
+  };
+
+  // Handler for flag filter button
+  const handleFlagFilter = () => {
+    setFilterByFlag(prev => !prev);
+    setSelectAll(false); // Reset select all when filter changes
   };
 
 
@@ -331,10 +465,10 @@ const GenerateRevision = () => {
 
   const handleChapterSelection = (chapterId) => {
     // Find the chapter data to check topic count
-    const chapter = chapters.find(ch => ch.chapter_id === chapterId);
+    const chapter = chapters.find(ch => ch.chapter_id == chapterId);
     
     // If chapter has 0 topics and is not already selected, open customize topics popup
-    if (chapter && (!chapter.topic_ids || chapter.topic_ids.length === 0)) {
+    if (chapter && (!chapter.topic_ids || chapter.topic_ids.length == 0)) {
       if (!selectedChapters.includes(chapterId)) {
         handleCustomizeTopicsClick(chapter);
         return;
@@ -346,12 +480,20 @@ const GenerateRevision = () => {
         // Remove chapter if already selected
         const newSelection = prev.filter(id => id !== chapterId);
         setModalData(prevData => ({ ...prevData, selectedChapters: newSelection }));
+        
+        // Clear saved test configuration when chapters change
+        setSavedTestConfig({});
+        
         return newSelection;
       } else {
         // Add chapter if not selected (max 3 chapters)
         if (prev.length < 3) {
           const newSelection = [...prev, chapterId];
           setModalData(prevData => ({ ...prevData, selectedChapters: newSelection }));
+          
+          // Clear saved test configuration when chapters change
+          setSavedTestConfig({});
+          
           return newSelection;
         }
         return prev;
@@ -370,13 +512,30 @@ const GenerateRevision = () => {
         selectedChapters.includes(chapter.chapter_id)
       );
       
-      const chaptersPayload = selectedChapterData.map(chapter => ({
-        chapter_id: chapter.chapter_id,
-        topic_ids: chapter.topic_ids || [],
-        basic_question_count: chapter.basic_question || 0,
-        advance_question_count: chapter.advance_question || 0
-      }));
+      const chaptersPayload = selectedChapterData.map(chapter => {
+        console.log('Chapter data for payload:', {
+          chapter_id: chapter.chapter_id,
+          basic_question: chapter.basic_question,
+          advance_question: chapter.advance_question,
+          default_basic_question: chapter.default_basic_question,
+          default_advance_question: chapter.default_advance_question
+        });
+        
+        return {
+          chapter_id: chapter.chapter_id,
+          topic_ids: chapter.topic_ids || [],
+          basic_question_count: chapter.basic_question !== undefined ? chapter.basic_question : (chapter.default_basic_question || 0),
+          advance_question_count: chapter.advance_question !== undefined ? chapter.advance_question : (chapter.default_advance_question || 0)
+        };
+      });
 
+      console.log('Final payload to API:', chaptersPayload);
+      
+      // Save the payload for Add Question functionality
+      setLastTestPayload({
+        course_id: modalData.selectedCourseId,
+        chapters: chaptersPayload
+      });
       
       // Start progress bar animation
       const progressInterval = setInterval(() => {
@@ -491,70 +650,19 @@ const GenerateRevision = () => {
 
   // Calculate total students from all classes
   const getTotalStudentsCount = () => {
-    if (!studentsData || !studentsData.classes) return 0;
-    return studentsData.classes.reduce((total, classData) => {
-      return total + (classData.students ? classData.students.length : 0);
-    }, 0);
+    if (assignTo.value === 'classes') {
+      // Count students only from selected classes
+      if (!assignStudentsData || !assignStudentsData.classes) return 0;
+      return assignStudentsData.classes
+        .filter(classData => selectedClasses.includes(classData.section_id))
+        .reduce((total, classData) => {
+          return total + (classData.students ? classData.students.length : 0);
+        }, 0);
+    } else {
+      // Count selected individual students
+      return selectedStudents.length;
+    }
   };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  // // Handle class filter click
-  // const handleClassFilterClick = (sectionId) => {
-  //   // Only allow filtering if there are multiple classes
-  //   if (studentsData && studentsData.classes && studentsData.classes.length > 1) {
-  //     setSelectedClassFilter(selectedClassFilter === sectionId ? null : sectionId);
-  //   }
-  // };
-
-  // // Check if multiple classes exist
-  // const hasMultipleClasses = () => {
-  //   return studentsData && studentsData.classes && studentsData.classes.length > 1;
-  // };
-
-  // // Get filtered questions based on selected class (if any)
-  // const getClassFilteredQuestions = (questions) => {
-  //   if (!selectedClassFilter || !studentsData || !studentsData.classes) {
-  //     return questions;
-  //   }
-
-  //   // Find the selected class
-  //   const selectedClass = studentsData.classes.find(cls => cls.section_id === selectedClassFilter);
-  //   if (!selectedClass || !selectedClass.students) {
-  //     return questions;
-  //   }
-  //   // Extract student IDs from the selected class
-  //   const studentIds = selectedClass.students.map(student => student.student_id);
-  //   return questions.filter(question => {
-  //     return true;
-  //   });
-  // };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
   // Reset difficulty/chapter filters whenever you leave the review step (4)
@@ -580,7 +688,7 @@ const GenerateRevision = () => {
     
     try {
       const response = await fetchChapterTopics(modalData.selectedCourseId, chapter.chapter_id);
-      if (response.status === 'success') {
+      if (response.status == 'success') {
         setChapterTopics(response.data.topics);
         
         // Determine the initial topic selection
@@ -689,11 +797,24 @@ const GenerateRevision = () => {
           [chapterId]: selectedTopicIds
         }));
         
-        // Update the chapters state with the new topic_ids
+        // Get the question configuration from the response
+        const chapterConfig = response.data.chapters.find(ch => ch.chapter_id === chapterId);
+        
+        // Update the chapters state with the new topic_ids and question configuration
         setChapters(prevChapters => 
           prevChapters.map(chapter => 
             chapter.chapter_id === chapterId 
-              ? { ...chapter, topic_ids: selectedTopicIds }
+              ? { 
+                  ...chapter, 
+                  topic_ids: selectedTopicIds,
+                  default_basic_question: chapterConfig?.default_basic_question || 0,
+                  default_advance_question: chapterConfig?.default_advance_question || 0,
+                  basic_question: chapterConfig?.default_basic_question || 0,
+                  advance_question: chapterConfig?.default_advance_question || 0,
+                  min_question: chapterConfig?.min_question || 0,
+                  max_question: chapterConfig?.max_question || 0,
+                  default_question: chapterConfig?.default_question || 0
+                }
               : chapter
           )
         );
@@ -710,6 +831,13 @@ const GenerateRevision = () => {
             }));
           }
         }
+        
+        // Clear saved test configuration for ONLY this specific chapter (keep other chapters' config)
+        setSavedTestConfig(prev => {
+          const updated = { ...prev };
+          delete updated[chapterId]; // Remove only this chapter's saved config
+          return updated;
+        });
       }
       
       setShowCustomizeTopicsPopup(false);
@@ -724,8 +852,634 @@ const GenerateRevision = () => {
     }
   };
 
+  // Calculate total questions from customTestConfig
+  const calculateTotalQuestions = () => {
+    let totalBasic = 0;
+    let totalAdvance = 0;
+    
+    Object.values(customTestConfig).forEach(config => {
+      if (config.basic_enabled) totalBasic += config.basic_question;
+      if (config.advance_enabled) totalAdvance += config.advance_question;
+    });
+    
+    return {
+      total: totalBasic + totalAdvance,
+      basic: totalBasic,
+      advance: totalAdvance
+    };
+  };
+
+  // Handle increase question count
+  const handleIncreaseQuestion = (chapterId, questionType) => {
+    setCustomTestConfig(prev => {
+      const chapterConfig = prev[chapterId];
+      if (!chapterConfig) return prev;
+      
+      const currentTotal = chapterConfig.basic_question + chapterConfig.advance_question;
+      if (currentTotal >= chapterConfig.max_question) return prev;
+      
+      const newValue = chapterConfig[questionType] + 1;
+      const enabledField = questionType == 'basic_question' ? 'basic_enabled' : 'advance_enabled';
+      
+      return {
+        ...prev,
+        [chapterId]: {
+          ...chapterConfig,
+          [questionType]: newValue,
+          [enabledField]: true // Auto-check the checkbox when count increases
+        }
+      };
+    });
+  };
+
+  // Handle decrease question count
+  const handleDecreaseQuestion = (chapterId, questionType) => {
+    setCustomTestConfig(prev => {
+      const chapterConfig = prev[chapterId];
+      if (!chapterConfig) return prev;
+      
+      if (chapterConfig[questionType] <= 0) return prev;
+      
+      const newValue = chapterConfig[questionType] - 1;
+      const otherType = questionType == 'basic_question' ? 'advance_question' : 'basic_question';
+      const otherEnabledField = questionType == 'basic_question' ? 'advance_enabled' : 'basic_enabled';
+      const totalAfterDecrease = newValue + chapterConfig[otherType];
+      
+      if (totalAfterDecrease < chapterConfig.min_question) return prev;
+      
+      // Prevent decreasing to 0 if the other type is already at 0 (at least one type must have questions)
+      if (newValue == 0) {
+        const otherEnabled = chapterConfig[otherEnabledField] && chapterConfig[otherType] > 0;
+        if (!otherEnabled) {
+          // Cannot have both types at 0, return without changes
+          return prev;
+        }
+      }
+      
+      const enabledField = questionType === 'basic_question' ? 'basic_enabled' : 'advance_enabled';
+      
+      return {
+        ...prev,
+        [chapterId]: {
+          ...chapterConfig,
+          [questionType]: newValue,
+          [enabledField]: newValue > 0 // Auto-uncheck if count reaches 0
+        }
+      };
+    });
+  };
+
+  // Handle chapter checkbox toggle
+  const handleChapterCheckboxToggle = (chapterId, questionType) => {
+    setCustomTestConfig(prev => {
+      const chapterConfig = prev[chapterId];
+      if (!chapterConfig) return prev;
+      
+      const enabledField = questionType == 'basic_question' ? 'basic_enabled' : 'advance_enabled';
+      const otherEnabledField = questionType == 'basic_question' ? 'advance_enabled' : 'basic_enabled';
+      const otherQuestionType = questionType == 'basic_question' ? 'advance_question' : 'basic_question';
+      
+      const currentlyEnabled = chapterConfig[enabledField] && chapterConfig[questionType] > 0;
+      const newEnabledState = !currentlyEnabled;
+      
+      // Prevent unchecking if the other type is already unchecked (at least one must be checked)
+      if (!newEnabledState) {
+        const otherEnabled = chapterConfig[otherEnabledField] && chapterConfig[otherQuestionType] > 0;
+        if (!otherEnabled) {
+          // Cannot uncheck both types, return without changes
+          return prev;
+        }
+      }
+      
+      // Get default value from chapters
+      const defaultValue = questionType == 'basic_question' 
+        ? chapters.find(ch => ch.chapter_id == chapterId)?.default_basic_question || 0
+        : chapters.find(ch => ch.chapter_id == chapterId)?.default_advance_question || 0;
+      
+      return {
+        ...prev,
+        [chapterId]: {
+          ...chapterConfig,
+          [enabledField]: newEnabledState,
+          [questionType]: newEnabledState ? (chapterConfig[questionType] || defaultValue) : 0 // Set to 0 when unchecked, restore default when checked
+        }
+      };
+    });
+  };
+
+  // Handle total checkbox toggle (applies to all chapters)
+  const handleTotalCheckboxToggle = (questionType) => {
+    setCustomTestConfig(prev => {
+      const updated = { ...prev };
+      const enabledField = questionType === 'basic_question' ? 'basic_enabled' : 'advance_enabled';
+      const otherEnabledField = questionType === 'basic_question' ? 'advance_enabled' : 'basic_enabled';
+      const otherQuestionType = questionType === 'basic_question' ? 'advance_question' : 'basic_question';
+      
+      // Check if any chapter has this type enabled with count > 0
+      const anyEnabled = Object.values(updated).some(config => config[enabledField] && config[questionType] > 0);
+      const newEnabledState = !anyEnabled;
+      
+      // Prevent unchecking if ALL chapters have the other type disabled
+      if (!newEnabledState) {
+        const allOtherDisabled = Object.values(updated).every(config => 
+          !config[otherEnabledField] || config[otherQuestionType] === 0
+        );
+        if (allOtherDisabled) {
+          // Cannot uncheck both types for all chapters, return without changes
+          return prev;
+        }
+      }
+      
+      // Update all chapters
+      Object.keys(updated).forEach(chapterId => {
+        const chapterConfig = updated[chapterId];
+        
+        // Check if this specific chapter has the other type enabled
+        const otherTypeEnabled = chapterConfig[otherEnabledField] && chapterConfig[otherQuestionType] > 0;
+        
+        // Only update if we're enabling OR if the other type is enabled
+        if (newEnabledState || otherTypeEnabled) {
+          const defaultValue = questionType === 'basic_question' 
+            ? chapters.find(ch => ch.chapter_id == chapterId)?.default_basic_question || 0
+            : chapters.find(ch => ch.chapter_id == chapterId)?.default_advance_question || 0;
+          
+          updated[chapterId] = {
+            ...updated[chapterId],
+            [enabledField]: newEnabledState,
+            [questionType]: newEnabledState ? (updated[chapterId][questionType] || defaultValue) : 0
+          };
+        }
+      });
+      
+      return updated;
+    });
+  };
+
+  // Handle Customize Test button click
+  const handleCustomizeTestClick = async () => {
+    try {
+      // Get selected chapters data
+      const selectedChapterData = chapters.filter(chapter => 
+        selectedChapters.includes(chapter.chapter_id)
+      );
+      
+      // Build the chapters array with chapter_id and topic_ids
+      const chaptersPayload = selectedChapterData.map(chapter => ({
+        chapter_id: chapter.chapter_id,
+        topic_ids: chapter.topic_ids || []
+      }));
+      
+      // Call the API to get question configuration for all selected chapters
+      const response = await configureRevisionQuestions(
+        modalData.selectedCourseId,
+        chaptersPayload
+      );
+      
+      if (response && response.data && response.data.chapters) {
+        // Initialize customTestConfig with the response data
+        const testConfig = {};
+        response.data.chapters.forEach(chapterConfig => {
+          const chapterId = chapterConfig.chapter_id;
+          
+          // Check if this chapter has saved configuration
+          if (savedTestConfig[chapterId]) {
+            // Use saved configuration for this chapter
+            testConfig[chapterId] = savedTestConfig[chapterId];
+          } else {
+            // Use fresh API defaults for this chapter (new or topics changed)
+            testConfig[chapterId] = {
+              basic_question: chapterConfig.default_basic_question || 0,
+              advance_question: chapterConfig.default_advance_question || 0,
+              min_question: chapterConfig.min_question || 0,
+              max_question: chapterConfig.max_question || 0,
+              default_question: chapterConfig.default_question || 0,
+              basic_enabled: true,
+              advance_enabled: true
+            };
+          }
+        });
+        
+        setCustomTestConfig(testConfig);
+        
+        // Save backup for cancel functionality
+        setTempTestConfig(JSON.parse(JSON.stringify(testConfig)));
+        
+        // Update all chapters with their question configurations
+        setChapters(prevChapters => 
+          prevChapters.map(chapter => {
+            // Find if this chapter has configuration in the response
+            const chapterConfig = response.data.chapters.find(ch => ch.chapter_id === chapter.chapter_id);
+            
+            if (chapterConfig) {
+              return {
+                ...chapter,
+                default_basic_question: chapterConfig.default_basic_question || 0,
+                default_advance_question: chapterConfig.default_advance_question || 0,
+                min_question: chapterConfig.min_question || 0,
+                max_question: chapterConfig.max_question || 0,
+                default_question: chapterConfig.default_question || 0
+              };
+            }
+            return chapter;
+          })
+        );
+      }
+      
+      // Open the customize test popup
+      setShowCustomizeTestPopup(true);
+    } catch (error) {
+      console.error('Error fetching question configuration:', error);
+      // Still open the popup even if there's an error
+      setShowCustomizeTestPopup(true);
+    }
+  };
+
+  // Handle Apply/Next button in Customize Test popup
+  const handleApplyCustomTestConfig = () => {
+    console.log('Applying custom test config:', customTestConfig);
+    
+    // Save the current configuration
+    setSavedTestConfig(JSON.parse(JSON.stringify(customTestConfig)));
+    
+    // Update chapters with the customized question counts
+    setChapters(prevChapters => 
+      prevChapters.map(chapter => {
+        const config = customTestConfig[chapter.chapter_id];
+        if (config) {
+          console.log(`Updating chapter ${chapter.chapter_id}:`, {
+            basic_question: config.basic_question,
+            advance_question: config.advance_question
+          });
+          return {
+            ...chapter,
+            // Use the actual count from config (which is already 0 when checkbox unchecked)
+            basic_question: config.basic_question,
+            advance_question: config.advance_question
+          };
+        }
+        return chapter;
+      })
+    );
+    
+    // Close the popup
+    setShowCustomizeTestPopup(false);
+  };
+
+  // Handle Cancel button in Customize Test popup
+  const handleCancelCustomTestConfig = () => {
+    // Restore the backup configuration (discard changes)
+    setCustomTestConfig(JSON.parse(JSON.stringify(tempTestConfig)));
+    
+    // Close the popup
+    setShowCustomizeTestPopup(false);
+  };
+
+  // Handle opening Add Question popup
+  const handleOpenAddQuestionPopup = () => {
+    if (!lastTestPayload) {
+      console.error('No test payload available');
+      return;
+    }
+
+    // Build chapter options from last test payload
+    const chapterOptions = lastTestPayload.chapters.map(chapterData => {
+      const chapterInfo = chapters.find(ch => ch.chapter_id === chapterData.chapter_id);
+      return {
+        value: chapterData.chapter_id,
+        label: chapterInfo?.chapter_name || `Chapter ${chapterData.chapter_id}`,
+        topic_ids: chapterData.topic_ids
+      };
+    });
+
+    setAddQuestionOptions(prev => ({
+      ...prev,
+      chapters: chapterOptions
+    }));
+
+    setShowAddQuestionPopup(true);
+  };
+
+  // Handle chapter selection in Add Question popup
+  const handleAddQuestionChapterChange = async (selectedChapter) => {
+    setAddQuestionData({
+      chapter: selectedChapter,
+      topic: null,
+      subTopic: null,
+      difficultyLevel: null
+    });
+    setFetchedQuestion(null);
+
+    if (!selectedChapter || !lastTestPayload) return;
+
+    try {
+      // Fetch topics with subtopics for the selected chapter
+      const response = await fetchChapterTopicsWithSubtopics(
+        lastTestPayload.course_id,
+        selectedChapter.value
+      );
+
+      if (response && response.data && response.data.topics) {
+        // Filter topics to only show those in the selected topic_ids
+        const selectedTopicIds = selectedChapter.topic_ids || [];
+        const filteredTopics = response.data.topics.filter(topic =>
+          selectedTopicIds.includes(topic.topic_id)
+        );
+
+        // Build topic options
+        const topicOptions = filteredTopics.map(topic => ({
+          value: topic.topic_id,
+          label: topic.topic_name,
+          lu_list: topic.lu_list || []
+        }));
+
+        setAddQuestionOptions(prev => ({
+          ...prev,
+          topics: topicOptions,
+          subTopics: []
+        }));
+      }
+    } catch (error) {
+      console.error('Error fetching topics:', error);
+    }
+  };
+
+  // Handle topic selection in Add Question popup
+  const handleAddQuestionTopicChange = (selectedTopic) => {
+    setAddQuestionData(prev => ({
+      ...prev,
+      topic: selectedTopic,
+      subTopic: null,
+      difficultyLevel: null
+    }));
+    setFetchedQuestion(null);
+
+    if (!selectedTopic) {
+      setAddQuestionOptions(prev => ({ ...prev, subTopics: [] }));
+      return;
+    }
+
+    // Build subtopic options from lu_list
+    const subTopicOptions = selectedTopic.lu_list.map(lu => ({
+      value: lu.lu_id,
+      label: lu.lu_name
+    }));
+
+    setAddQuestionOptions(prev => ({
+      ...prev,
+      subTopics: subTopicOptions
+    }));
+  };
+
+  // Handle fetching question from pool
+  const handleFetchQuestion = async () => {
+    if (!addQuestionData.subTopic || !addQuestionData.difficultyLevel) {
+      console.error('SubTopic and Difficulty Level are required');
+      return;
+    }
+
+    try {
+      const response = await fetchQuestionPool(
+        addQuestionData.subTopic.value,
+        addQuestionData.difficultyLevel.value
+      );
+
+      if (response && response.data && response.data.questions && response.data.questions.length > 0) {
+        setFetchedQuestion(response.data.questions[0]);
+      }
+    } catch (error) {
+      console.error('Error fetching question:', error);
+    }
+  };
+
+  // Handle Add button click in Add Question popup
+  const handleAddQuestionSubmit = async () => {
+    // Validate all fields are selected
+    if (!addQuestionData.subTopic || !addQuestionData.difficultyLevel) {
+      console.error('SubTopic and Difficulty Level are required');
+      return;
+    }
+
+    // Check max question limit for the selected chapter
+    const selectedChapterId = addQuestionData.chapter.value;
+    const currentChapterQuestionCount = generatedTestData.questions.filter(
+      q => q.chapter_id === selectedChapterId
+    ).length;
+
+    const maxQuestionsPerChapter = generatedTestData?.question_configuration?.max_question || 18;
+    
+    if (currentChapterQuestionCount >= maxQuestionsPerChapter) {
+      alert(`Cannot add more questions. Maximum ${maxQuestionsPerChapter} questions per chapter allowed.`);
+      return;
+    }
+
+    try {
+      // Fetch question from pool
+      const response = await fetchQuestionPool(
+        addQuestionData.subTopic.value,
+        addQuestionData.difficultyLevel.value === 'basic' ? 1 : 2
+      );
+
+      if (response && response.data && response.data.questions && response.data.questions.length > 0) {
+        const newQuestion = response.data.questions[0];
+        
+        // Add chapter_id and icon to the question
+        const chapterInfo = chapters.find(ch => ch.chapter_id === addQuestionData.chapter.value);
+        newQuestion.chapter_id = addQuestionData.chapter.value;
+        newQuestion.icon = chapterInfo?.icon || CLTIcon;
+        
+        // Add the question to generated test data (at the beginning)
+        setGeneratedTestData(prev => {
+          if (!prev || !prev.questions) return prev;
+
+          // Add new question at the TOP of the array
+          const updatedQuestions = [newQuestion, ...prev.questions];
+          
+          // Update chapter_summary with new counts per chapter
+          const updatedChapterSummary = prev.meta.chapter_summary.map(chapterSum => {
+            const chapterQuestionsCount = updatedQuestions.filter(
+              q => q.chapter_id === chapterSum.chapter_id
+            ).length;
+            
+            return {
+              ...chapterSum,
+              chapter_question_count: chapterQuestionsCount
+            };
+          });
+          
+          // Update meta counts
+          const updatedMeta = {
+            ...prev.meta,
+            total_question_count: updatedQuestions.length,
+            basic_questions_count: updatedQuestions.filter(q => q.level === 'basic').length,
+            advance_questions_count: updatedQuestions.filter(q => q.level === 'advanced').length,
+            chapter_summary: updatedChapterSummary
+          };
+
+          return {
+            ...prev,
+            questions: updatedQuestions,
+            meta: updatedMeta
+          };
+        });
+
+        console.log('Question added successfully');
+      }
+    } catch (error) {
+      console.error('Error fetching and adding question:', error);
+      return;
+    }
+
+    // Close popup and reset
+    setShowAddQuestionPopup(false);
+    setAddQuestionData({
+      chapter: null,
+      topic: null,
+      subTopic: null,
+      difficultyLevel: null
+    });
+    setFetchedQuestion(null);
+  };
+
+  // Handle delete question button click
+  const handleDeleteQuestionClick = (question) => {
+    setQuestionToDelete(question);
+    setShowDeleteQuestionPopup(true);
+  };
+
+  // Handle confirm delete question
+  const handleConfirmDeleteQuestion = () => {
+    if (!questionToDelete) return;
+
+    // Check minimum question limit for the chapter
+    const chapterQuestionCount = generatedTestData.questions.filter(
+      q => q.chapter_id === questionToDelete.chapter_id
+    ).length;
+
+    const minQuestionsPerChapter = generatedTestData?.question_configuration?.min_question || 1;
+
+    if (chapterQuestionCount <= minQuestionsPerChapter) {
+      alert(`Cannot delete question. Minimum ${minQuestionsPerChapter} question per chapter required.`);
+      setShowDeleteQuestionPopup(false);
+      setQuestionToDelete(null);
+      return;
+    }
+
+    setGeneratedTestData(prev => {
+      if (!prev || !prev.questions) return prev;
+
+      // Remove the question from the array
+      const updatedQuestions = prev.questions.filter(
+        q => q.question_id !== questionToDelete.question_id
+      );
+
+      // Update chapter_summary with new counts per chapter
+      const updatedChapterSummary = prev.meta.chapter_summary.map(chapterSum => {
+        const chapterQuestionsCount = updatedQuestions.filter(
+          q => q.chapter_id === chapterSum.chapter_id
+        ).length;
+        
+        return {
+          ...chapterSum,
+          chapter_question_count: chapterQuestionsCount
+        };
+      });
+
+      // Update meta counts
+      const updatedMeta = {
+        ...prev.meta,
+        total_question_count: updatedQuestions.length,
+        basic_questions_count: updatedQuestions.filter(q => q.level === 'basic').length,
+        advance_questions_count: updatedQuestions.filter(q => q.level === 'advanced').length,
+        chapter_summary: updatedChapterSummary
+      };
+
+      return {
+        ...prev,
+        questions: updatedQuestions,
+        meta: updatedMeta
+      };
+    });
+
+    // Close popup and reset
+    setShowDeleteQuestionPopup(false);
+    setQuestionToDelete(null);
+  };
 
 
+
+
+  // Handle Replace button click
+  const handleReplaceQuestionClick = async (question) => {
+    const questionId = question.question_id;
+    
+    // Check if already fetched 3 replacements
+    if (replacementQuestions[questionId] && replacementQuestions[questionId].length >= 3) {
+      // Already have max replacements, just show slides
+      setIsReplacingQuestion(prev => ({ ...prev, [questionId]: true }));
+      return;
+    }
+
+    try {
+      setIsReplacingQuestion(prev => ({ ...prev, [questionId]: true }));
+      
+      // Fetch replacement question
+      const response = await fetchReplacementQuestion(
+        question.lu_id || 'LU000270', // Use question's lu_id
+        question.level === 'basic' ? 1 : 2,
+        questionId
+      );
+
+      if (response && response.data && response.data.questions && response.data.questions.length > 0) {
+        const newReplacement = response.data.questions[0];
+        
+        // Add chapter_id and icon to maintain consistency
+        newReplacement.chapter_id = question.chapter_id;
+        newReplacement.icon = question.icon;
+        
+        // Store replacement question
+        setReplacementQuestions(prev => ({
+          ...prev,
+          [questionId]: [...(prev[questionId] || []), newReplacement]
+        }));
+        
+        // Set current slide to the new replacement
+        setCurrentSlideIndex(prev => ({
+          ...prev,
+          [questionId]: (prev[questionId] || 0) + 1
+        }));
+      }
+    } catch (error) {
+      console.error('Error fetching replacement question:', error);
+    }
+  };
+
+  // Handle slide navigation
+  const handleSlideNavigation = (questionId, direction) => {
+    setCurrentSlideIndex(prev => {
+      const currentIndex = prev[questionId] || 0;
+      const maxIndex = (replacementQuestions[questionId]?.length || 0);
+      let newIndex = currentIndex + direction;
+      
+      // Wrap around
+      if (newIndex < 0) newIndex = maxIndex;
+      if (newIndex > maxIndex) newIndex = 0;
+      
+      return { ...prev, [questionId]: newIndex };
+    });
+  };
+
+  // Get current question to display (original or replacement)
+  const getCurrentQuestion = (originalQuestion) => {
+    const questionId = originalQuestion.question_id;
+    const slideIndex = currentSlideIndex[questionId] || 0;
+    
+    if (slideIndex === 0) {
+      return originalQuestion; // Original question
+    } else {
+      const replacements = replacementQuestions[questionId] || [];
+      return replacements[slideIndex - 1] || originalQuestion;
+    }
+  };
 
   // MathJax configuration
   const mathJaxConfig = {
@@ -812,11 +1566,14 @@ const GenerateRevision = () => {
   };
 
   const handlePrevStep = () => {
+    // Show confirmation popup when going back from step 4 (Review Questions)
+    if (currentStep === 4) {
+      setShowGoBackConfirmPopup(true);
+      return;
+    }
+
     if (currentStep > 1) {
-      // Skip step 3 when going back from step 4 - go directly to step 2
-      if (currentStep === 4) {
-        setCurrentStep(2);
-      } else if (currentStep === 2) {
+      if (currentStep === 2) {
         setModalData({ ...modalData, selectedGrade: null });
         setCurrentStep(1);
       } else {
@@ -825,6 +1582,44 @@ const GenerateRevision = () => {
       // Scroll to top when moving to previous step
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
+  };
+
+  // Handle confirmation of going back from step 4
+  const handleConfirmGoBack = () => {
+    setShowGoBackConfirmPopup(false);
+    // Go back to step 2 (skip step 3)
+    setCurrentStep(2);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  // Handle cancellation of going back
+  const handleCancelGoBack = () => {
+    setShowGoBackConfirmPopup(false);
+  };
+
+  // Handle opening rename test popup
+  const handleOpenRenameTestPopup = () => {
+    setNewTestName(generatedTestData?.test_name || '');
+    setShowRenameTestPopup(true);
+  };
+
+  // Handle saving renamed test
+  const handleSaveRenamedTest = () => {
+    if (newTestName.trim() && generatedTestData) {
+      // Update the test name in generatedTestData
+      setGeneratedTestData({
+        ...generatedTestData,
+        test_name: newTestName.trim()
+      });
+    }
+    setShowRenameTestPopup(false);
+    setNewTestName('');
+  };
+
+  // Handle canceling rename
+  const handleCancelRename = () => {
+    setShowRenameTestPopup(false);
+    setNewTestName('');
   };
 
   const handleGoBack = () => {
@@ -840,25 +1635,54 @@ const GenerateRevision = () => {
       const revisionTestId = generatedTestData?.test_id;
       const testName = generatedTestData?.test_name;
       
-      // Extract section_ids from studentsData
-      const sectionIds = studentsData?.classes?.map(classData => classData.section_id) || [];
-      
       if (!revisionTestId) {
         console.error('No test ID found');
         return;
       }
       
-      if (sectionIds.length === 0) {
-        console.error('No section IDs found');
-        return;
+      // Prepare payload based on assignment mode
+      let payload = {
+        revision_test_id: revisionTestId,
+        test_name: testName
+      };
+
+      if (assignTo.value === 'classes') {
+        // Classes mode - send section_ids
+        if (selectedClasses.length == 0) {
+          console.error('No classes selected');
+          return;
+        }
+        
+        payload.assignment_mode = 'byclasses';
+        payload.section_ids = selectedClasses;
+        
+      } else {
+        // Students mode - send student_ids and question_ids
+        if (selectedStudents.length == 0) {
+          console.error('No students selected');
+          return;
+        }
+        
+        // Get all question IDs from current questions (including replaced ones)
+        const questionIds = generatedTestData?.questions?.map((question) => {
+          const currentQuestion = getCurrentQuestion(question);
+          return currentQuestion.question_id;
+        }) || [];
+        
+        payload.assignment_mode = 'bystudents';
+        payload.student_ids = selectedStudents;
+        payload.question_ids = questionIds;
       }
+      
+      console.log('Assigning test with payload:', payload);
       
       // Call the assign test API
       const response = await assignRevisionTest(
-        revisionTestId,
-        "byclasses", // assignment_mode based on the API screenshot
-        sectionIds,
-        testName
+        payload.revision_test_id,
+        payload.assignment_mode,
+        payload.assignment_mode == 'byclasses' ? payload.section_ids : payload.student_ids,
+        payload.test_name,
+        payload.question_ids
       );
       
       console.log('Test assigned successfully:', response);
@@ -1134,6 +1958,7 @@ const GenerateRevision = () => {
                 <button
                   className="modal-yes-button" 
                   style={{width:'160px' , display:'flex', alignItems:'center' , justifyContent:'center', gap:'5px'}}
+                  onClick={handleOpenAddQuestionPopup}
                 >
                   <Image src={Addquestion} alt="Back Icon" width={15} height={15} />
                   Add Questions
@@ -1142,48 +1967,75 @@ const GenerateRevision = () => {
             </div>
 
             <div className="questions-list">
-              {filteredQuestions?.map((item, index) => (
+              {filteredQuestions?.map((item, index) => {
+                const currentQuestion = getCurrentQuestion(item);
+                const questionId = item.question_id;
+                const slideIndex = currentSlideIndex[questionId] || 0;
+                const totalSlides = 1 + (replacementQuestions[questionId]?.length || 0);
+                const isReplacing = isReplacingQuestion[questionId];
+                const canFetchMore = (replacementQuestions[questionId]?.length || 0) < 3;
+
+                return (
                 <div key={item.question_id || index} className="question-card">
                   <div className="question-header">
 
                     <div className="question-icontextbox">
-                      <Image src={item.icon} alt="Assignment Icon" width={50} height={50} />
+                      <Image src={currentQuestion.icon} alt="Assignment Icon" width={50} height={50} />
                       <div className="revision-details" style={{gap:'0px'}}>
-                        <h3>{getChapterName(item.chapter_id)}
-                          <button className={`filter-btn-${item.level === 'basic' ? 'green' : 'blue'}`} style={{padding:'5px 10px' , marginLeft:'10px'}}>
-                            {item.level === 'basic' ? 'Basic' : 'Advanced'}
+                        <h3>{getChapterName(currentQuestion.chapter_id)}
+                          <button className={`filter-btn-${currentQuestion.level === 'basic' ? 'green' : 'blue'}`} style={{padding:'5px 10px' , marginLeft:'10px'}}>
+                            {currentQuestion.level === 'basic' ? 'Basic' : 'Advanced'}
                           </button>
                         </h3>
-                        <p>Subtopic : {item.lu_name}</p>
+                        <p>Subtopic : {currentQuestion.lu_name}</p>
                       </div>
                     </div>
-                  <div className="slidebtns" >
-                    <button className="slide-btn prev-btn">
-                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <path d="M15 18l-6-6 6-6"/>
-                      </svg>
-                    </button>
-                    <div className="slide-indicator">
-                      <span>1 of 3</span>
-                      <div className="dots">
-                        <div className="dot active"></div>
-                        <div className="dot"></div>
-                        <div className="dot"></div>
+
+                  {/* Show slide buttons only if Replace was clicked */}
+                  {isReplacing && totalSlides > 1 && (
+                    <div className="slidebtns" >
+                      <button 
+                        className="slide-btn prev-btn"
+                        onClick={() => handleSlideNavigation(questionId, -1)}
+                      >
+                        <FaArrowLeft />
+                      </button>
+                      <div className="slide-indicator">
+                        <span>{slideIndex + 1} of {totalSlides}</span>
+                        <div className="dots">
+                          {Array.from({ length: totalSlides }).map((_, idx) => (
+                            <div key={idx} className={`dot ${idx === slideIndex ? 'active' : ''}`}></div>
+                          ))}
+                        </div>
                       </div>
+                      <button 
+                        className="slide-btn next-btn"
+                        onClick={() => handleSlideNavigation(questionId, 1)}
+                      >
+                        <FaArrowRight />
+                      </button>
                     </div>
-                    <button className="slide-btn next-btn">
-                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <path d="M9 18l6-6-6-6"/>
-                      </svg>
-                    </button>
-                  </div>
+                  )}
                   
 
                   <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                    <button className="delete-btn">
+                    <button 
+                      className="delete-btn"
+                      onClick={() => handleDeleteQuestionClick(item)}
+                    >
                       <Image src={Questiondelete} alt="question delete Icon" width={20} height={20} />
                     </button>
-                    <button className="replace-btn">Replace</button>
+                    <button 
+                      className="replace-btn"
+                      onClick={() => handleReplaceQuestionClick(item)}
+                      disabled={!canFetchMore && isReplacing}
+                      style={{
+                        opacity: (!canFetchMore && isReplacing) ? 0.5 : 1,
+                        cursor: (!canFetchMore && isReplacing) ? 'not-allowed' : 'pointer'
+                      }}
+                    >
+                      Replace {isReplacing && !canFetchMore ? '(Max)' : ''}
+                    </button>
                   </div>
                    
 
@@ -1195,7 +2047,7 @@ const GenerateRevision = () => {
                         {index + 1}.
                       </div>
                       <div className="question-content" style={{ flex: 1 }}>
-                        {item.question_text.map((qItem, qIdx) =>
+                        {currentQuestion.question_text.map((qItem, qIdx) =>
                           qItem.type === "text" && qItem.content ? (
                             <MathJax
                               key={qIdx}
@@ -1221,7 +2073,7 @@ const GenerateRevision = () => {
                     </div>
                   </div>
                   <div className="options-grid">
-                    {item.options.map((optionArr, optIdx) => (
+                    {currentQuestion.options.map((optionArr, optIdx) => (
                       <div
                         key={optIdx}
                         className={`option-item ${
@@ -1267,7 +2119,8 @@ const GenerateRevision = () => {
                     ))}
                   </div>
                 </div>
-              ))}
+              );
+              })}
             </div>
 
           </div>
@@ -1348,16 +2201,60 @@ const GenerateRevision = () => {
                 </div>
 
                 <div className="classes-section">
-                  <h3>
-                    {assignStudentsData && assignTo.value === 'classes' 
-                      ? `Classes (${assignStudentsData.classes ? assignStudentsData.classes.length : 0})` 
-                      : assignTo.value === 'student' && selectedClass 
-                        ? `Students from ${classOptions.find(c => c.value === selectedClass.value)?.label || 'Selected Class'}`
-                        : assignTo.value === 'student'
-                          ? 'All Students'
-                          : 'Classes'
-                    }
-                  </h3>
+
+                  <div className="assigned-to-header">
+                    <h3>
+                      {assignStudentsData && assignTo.value === 'classes' 
+                        ? `Classes (${assignStudentsData.classes ? assignStudentsData.classes.length : 0})` 
+                        : assignTo.value === 'student' && selectedClass 
+                          ? `Students from ${classOptions.find(c => c.value === selectedClass.value)?.label || 'Selected Class'}`
+                          : assignTo.value === 'student'
+                            ? 'All Students'
+                            : 'Classes'
+                      }
+                    </h3>
+
+                    <div className="assignedtoFlagBadgeHeader">
+                      <div className="assignedtoFlagBadgeCheckbox">
+                        <input
+                          type="checkbox"
+                          checked={selectAll}
+                          onChange={(e) => handleSelectAll(e.target.checked)}
+                        />
+                        select all
+                      </div>
+
+                      {/* Show filter buttons only when Assign To is "Student" */}
+                      {assignTo.value === 'student' && (
+                        <div className="assignedtoFlagBadge">
+                          <button 
+                            className={`assignedtoBadgeBtn ${filterByBadge ? 'active' : ''}`}
+                            onClick={handleBadgeFilter}
+                            style={{
+                              backgroundColor: filterByBadge ? '#6166AE' : 'transparent',
+                              color: filterByBadge ? '#fff' : '#6166AE'
+                            }}
+                          >
+                            <Image src={ReportBadge} alt="Badge Icon" width={15} height={15} />
+                            badge
+                          </button>
+                          <button 
+                            className={`assignedtoFlagBtn ${filterByFlag ? 'active' : ''}`}
+                            onClick={handleFlagFilter}
+                            style={{
+                              backgroundColor: filterByFlag ? '#6166AE' : 'transparent',
+                              color: filterByFlag ? '#fff' : '#6166AE'
+                            }}
+                          >
+                            <Image src={ReportFlag} alt="Flag Icon" width={15} height={15} />
+                            flag
+                          </button>
+                        </div>
+                      )}
+                    </div>
+
+                  </div>
+                  
 
 
                   <div className="chapters-grid">
@@ -1404,6 +2301,47 @@ const GenerateRevision = () => {
                           if (searchQuery) {
                             studentsToShow = studentsToShow.filter(student =>
                               student.student_name.toLowerCase().includes(searchQuery.toLowerCase())
+                            );
+                          }
+
+                          // Filter by badge
+                          if (filterByBadge) {
+                            studentsToShow = studentsToShow.filter(student => student.badge);
+                          }
+
+                          // Filter by flag
+                          if (filterByFlag) {
+                            studentsToShow = studentsToShow.filter(student => student.flag);
+                          }
+
+                          // Check if no students match the filter
+                          if (studentsToShow.length === 0) {
+                            let message = 'No students found';
+                            
+                            if (filterByBadge && filterByFlag) {
+                              message = 'No students found with both badge and flag';
+                            } else if (filterByBadge) {
+                              message = 'No students found with badge';
+                            } else if (filterByFlag) {
+                              message = 'No students found with flag';
+                            } else if (searchQuery) {
+                              message = `No students found matching "${searchQuery}"`;
+                            }
+                            
+                            return (
+                              <div style={{ 
+                                textAlign: 'center', 
+                                color: '#949494', 
+                                padding: '40px 20px',
+                                gridColumn: '1 / -1' 
+                              }}>
+                                <p style={{ fontSize: '16px', fontWeight: '500' }}>{message}</p>
+                                {(filterByBadge || filterByFlag) && (
+                                  <p style={{ fontSize: '14px', marginTop: '10px' }}>
+                                    Try removing filters to see more students
+                                  </p>
+                                )}
+                              </div>
                             );
                           }
 
@@ -1463,7 +2401,13 @@ const GenerateRevision = () => {
               <div className="revision-item">
                 <div className="revision-item-header">
                   <div className="revision-details">
-                    <h3>{generatedTestData?.test_name}</h3>
+                    <h3 
+                      style={{ display: 'flex', alignItems: 'center' , gap:'10px' , cursor:'pointer'}}
+                      onClick={handleOpenRenameTestPopup}
+                    >
+                      {generatedTestData?.test_name} 
+                      <Image src={RevisionEdit} alt="Edit Icon" width={20} height={20} />
+                    </h3>
                     <p>{selectedChapterNamesForSummary.join(' - ')}</p>
                   </div>
                   <div className="revision-item-right">
@@ -1477,7 +2421,7 @@ const GenerateRevision = () => {
                       <Image src={Summary1} className="icon-container" alt="Assignment Icon" width={25} height={25} />
                       <div className="class-info" style={{ flexDirection:'column' , alignItems:'flex-start' , margin:'0px'}}> 
                         <h5 style={{fontSize:'20px'}}>Assignment Type</h5>
-                        <p>Classes</p>
+                        <p>{assignTo.value === 'classes' ? 'Classes' : 'Students'}</p>
                       </div>
                     </div>
 
@@ -1485,7 +2429,12 @@ const GenerateRevision = () => {
                       <Image src={Summary2} className="icon-container" alt="Assignment Icon" width={25} height={25} />
                       <div className="class-info" style={{ flexDirection:'column' , alignItems:'flex-start' , margin:'0px'}}> 
                         <h5 style={{fontSize:'20px'}}>Total Students</h5>
-                        <p>{getTotalStudentsCount()} Students</p>
+                        <p>
+                          {assignTo.value === 'classes' 
+                            ? getTotalStudentsCount() 
+                            : selectedStudents.length
+                          } Students
+                        </p>
                       </div>
                     </div>
 
@@ -1493,7 +2442,7 @@ const GenerateRevision = () => {
                       <Image src={Summary3} alt="Assignment Icon" width={40} height={40} />
                       <div className="class-info" style={{ flexDirection:'column' , alignItems:'flex-start' , margin:'0px'}}> 
                         <h5 style={{fontSize:'20px'}}>Questions</h5>
-                        <p>{generatedTestData?.meta?.total_question_count || 18} ({generatedTestData?.meta?.basic_questions_count || 6} Basic, {generatedTestData?.meta?.advance_questions_count || 12} Advanced) </p>
+                        <p>{generatedTestData?.meta?.total_question_count} ({generatedTestData?.meta?.basic_questions_count} Basic, {generatedTestData?.meta?.advance_questions_count } Advanced) </p>
                       </div>
                     </div>
                   </div>
@@ -1507,19 +2456,54 @@ const GenerateRevision = () => {
                 </div>
                 <div className="assigned-to-section">
                   <div className="class-cards-container">
-                    {studentsData && studentsData.classes && studentsData.classes.length > 0 ? (
-                      studentsData.classes.map((classData, index) => (
-                        <div 
-                          key={index} 
-                          className={`revision-class-card `}
-                        >
-                          <div className="class-info" style={{ flexDirection:'column' , alignItems:'flex-start' , margin:'0px'}}> 
-                            <h5 style={{fontSize:'18px'}}>{classData.class_name}</h5>
-                            <p>Students : {classData.students ? classData.students.length : 0}</p>
-                          </div>
-                        </div>
-                      ))
-                    ) : (<></>)}
+                    {assignTo.value === 'classes' ? (
+                      // Show selected classes
+                      assignStudentsData && assignStudentsData.classes && assignStudentsData.classes.length > 0 ? (
+                        assignStudentsData.classes
+                          .filter(classData => selectedClasses.includes(classData.section_id))
+                          .map((classData, index) => (
+                            <div 
+                              key={index} 
+                              className={`revision-class-card `}
+                            >
+                              <div className="class-info" style={{ flexDirection:'column' , alignItems:'flex-start' , margin:'0px'}}> 
+                                <h5 style={{fontSize:'18px'}}>{classData.class_name}</h5>
+                                <p>Students : {classData.students ? classData.students.length : 0}</p>
+                              </div>
+                            </div>
+                          ))
+                      ) : (<></>)
+                    ) : (
+                      // Show selected students
+                      assignStudentsData && assignStudentsData.classes && assignStudentsData.classes.length > 0 ? (
+                        (() => {
+                          // Get all students from all classes with class name
+                          const allStudents = assignStudentsData.classes.flatMap(classData => 
+                            classData.students.map(student => ({
+                              ...student,
+                              className: classData.class_name
+                            }))
+                          );
+                          
+                          // Filter to only selected students
+                          const selectedStudentsData = allStudents.filter(student => 
+                            selectedStudents.includes(student.student_id)
+                          );
+                          
+                          return selectedStudentsData.map((student, index) => (
+                            <div 
+                              key={index} 
+                              className={`revision-class-card `}
+                            >
+                              <div className="class-info" style={{ flexDirection:'column' , alignItems:'flex-start' , margin:'0px'}}> 
+                                <h5 style={{fontSize:'18px'}}>{student.student_name}</h5>
+                                <p>{student.className}</p>
+                              </div>
+                            </div>
+                          ));
+                        })()
+                      ) : (<></>)
+                    )}
                   </div>
                 </div>
               </div>
@@ -1527,7 +2511,7 @@ const GenerateRevision = () => {
 
             <div className="assigned-questions">
               <h4 className="assigned-questions-title">
-                Assigned Questions ({generatedTestData?.questions?.length || 10})
+                Assigned Questions ({generatedTestData?.questions?.length})
                 {selectedClassFilter && studentsData && studentsData.classes && (
                   <span style={{ fontSize: '14px', fontWeight: '400', color: '#666', marginLeft: '10px' }}>
                     - Filtered by {studentsData.classes.find(cls => cls.section_id === selectedClassFilter)?.class_name}
@@ -1536,8 +2520,11 @@ const GenerateRevision = () => {
               </h4>
               <div className="questions-summary">
                 {generatedTestData?.questions?.map((question, index) => {
+                  // Get the currently active question (original or replacement)
+                  const currentQuestion = getCurrentQuestion(question);
+                  
                   const chapterData = generatedTestData?.meta?.chapter_summary?.find(
-                    ch => ch.chapter_id === question.chapter_id
+                    ch => ch.chapter_id === currentQuestion.chapter_id
                   );
                   
                   return (
@@ -1545,13 +2532,13 @@ const GenerateRevision = () => {
                       <div className="question-summary-header">
                         <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
                           <span className="question-type-badge">{chapterData?.name}</span>
-                          <span className="subtopic-text"> Subtopic : {question.lu_name}</span>
+                          <span className="subtopic-text"> Subtopic : {currentQuestion.lu_name}</span>
                         </div>
                         <button 
-                          className={`filter-btn-${question.level === 'basic' ? 'green' : 'blue'}`}
+                          className={`filter-btn-${currentQuestion.level === 'basic' ? 'green' : 'blue'}`}
                           style={{padding:'5px 10px'}}
                         >
-                          {question.level === 'basic' ? 'Basic' : 'Advanced'}
+                          {currentQuestion.level === 'basic' ? 'Basic' : 'Advanced'}
                         </button>
                       </div>
                       <div className="question-summary-content">
@@ -1560,7 +2547,7 @@ const GenerateRevision = () => {
                             {index + 1}.
                           </div>
                           <div className="question" style={{ flex: 1, width: '100%', overflow: 'hidden' , margin:'0px' }}>
-                            {question.question_text?.map((qItem, qIdx) =>
+                            {currentQuestion.question_text?.map((qItem, qIdx) =>
                               qItem.type === "text" && qItem.content ? (
                                 <MathJax
                                   key={qIdx}
@@ -1672,7 +2659,7 @@ const GenerateRevision = () => {
           <div style={{ display: 'flex', gap: '10px' }}>
             <button
               className="customize-topics-button"
-              onClick={() => setShowCustomizeTestPopup(true)}
+              onClick={handleCustomizeTestClick}
             >
               <Image src={CustomizeTest} alt="Customize Test Icon" width={15} height={15} />
               Customize Test
@@ -1710,8 +2697,13 @@ const GenerateRevision = () => {
         {currentStep === 5 && (
           <button
             className="modal-yes-button" 
-            style={{width:'170px'}}
+            style={{
+              width:'170px',
+              opacity: (selectedClasses.length == 0 && selectedStudents.length == 0) ? 0.5 : 1,
+              cursor: (selectedClasses.length == 0 && selectedStudents.length == 0) ? 'not-allowed' : 'pointer'
+            }}
             onClick={handleNextStep}
+            disabled={selectedClasses.length == 0 && selectedStudents.length == 0}
           >
             Next
           </button>
@@ -1725,24 +2717,32 @@ const GenerateRevision = () => {
           </button>
         )}
 
-        {/* Confirmation Popup */}
+
+
+
+
+
+  
+
+      </div>
+
+            {/* Confirmation Popup */}
         {showConfirmAssignPopup && (
           <div className="triangle-popup-overlay">
-            <div className="success-popup" style={{ width: 400, height: 250 }}>
-              <div className="success-popup-content" style={{ padding: '32px 24px 24px 24px', textAlign: 'center' }}>
-                <h3 style={{ color: '#222', fontWeight: 600, fontSize: '22px', marginBottom: '12px' }}>Assign Revision</h3>
-                <p style={{ color: '#5E5E5E', fontSize: '16px', marginBottom: '28px' }}>Are you sure you want to assign this test?</p>
-                <div style={{ display: 'flex', justifyContent: 'center', gap: '15px' }}>
+            <div className="tch-small-modal-content">
+                <h3 >Assign Revision</h3>
+                <p >Are you sure you want to assign this test?</p>
+                <div className="smallpopupbuttons">
                   <button
                     className="modal-no-button"
-                    style={{ minWidth: 160 }}
+                    style={{ flex: 1 }}
                     onClick={() => setShowConfirmAssignPopup(false)}
                   >
                     Cancel
                   </button>
                   <button
                     className="modal-yes-button"
-                    style={{ minWidth: 160 }}
+                    style={{ flex: 1 }}
                     onClick={() => {
                       setShowConfirmAssignPopup(false);
                       handleAssignTest();
@@ -1751,30 +2751,9 @@ const GenerateRevision = () => {
                     Assign Revision
                   </button>
                 </div>
-              </div>
             </div>
           </div>
         )}
-      </div>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
       {/* Customize Test Popup */}
@@ -1792,180 +2771,135 @@ const GenerateRevision = () => {
                   </div>
                   <div className="question-summary-info">
                     <span className="question-summary-label">Total Questions</span>
-                    <span className="question-summary-count">14</span>
+                    <span className="question-summary-count">{calculateTotalQuestions().total}</span>
                   </div>
                 </div>
                 <div className="question-type-checkboxes">
                   <div className="checkbox-item">
                     <div className="checkbox-container">
-                      <input type="checkbox" id="basic-questions" defaultChecked />
+                      <input 
+                        type="checkbox" 
+                        id="basic-questions"
+                        checked={Object.values(customTestConfig).some(config => config.basic_enabled && config.basic_question > 0)}
+                        onChange={() => handleTotalCheckboxToggle('basic_question')}
+                      />
                       <label htmlFor="basic-questions">Basic Questions</label>
                     </div>
-                    <span className="checkbox-question-count">14</span>
+                    <span className="checkbox-question-count">{calculateTotalQuestions().basic}</span>
                   </div>
                   <div className="checkbox-item">
                     <div className="checkbox-container">
-                      <input type="checkbox" id="advanced-questions" defaultChecked />
+                      <input 
+                        type="checkbox" 
+                        id="advanced-questions"
+                        checked={Object.values(customTestConfig).some(config => config.advance_enabled && config.advance_question > 0)}
+                        onChange={() => handleTotalCheckboxToggle('advance_question')}
+                      />
                       <label htmlFor="advanced-questions">Advanced Questions</label>
                     </div>
-                    <span className="checkbox-question-count">14</span>
+                    <span className="checkbox-question-count">{calculateTotalQuestions().advance}</span>
                   </div>
                 </div>
               </div>
-
-
                 {/* Chapter Configuration */}
                 <div className="chapter-configuration-section">
-
                   <h4 className="chapter-configuration-title">Chapter Configuration</h4>
-                  
-                  {/* Number Systems */}
-                  <div className="chapter-config-item">
-
-                    <div className="chapter-config-header">
-                      <div className="chapter-config-icon">
-                        <Image src={Totalquestion} alt="Chapter Icon" width={20} height={20} />
-                      </div>
-                      <div className="chapter-config-info">
-                        <span className="class-name">Number Systems</span>
-                        <span className="class-students">Total Questions : 14</span>
-                      </div>
-                    </div>
-                    
-                    <div className="question-distribution">
-                      <div className="question-type-row">
-                        <div className="question-type-checkbox">
-                          <input type="checkbox" id="ns-basic" defaultChecked />
-                          <label htmlFor="ns-basic">Basic Questions</label>
-                        </div>
-                        <div className="question-controls">
-                          <button className="question-btn decrease"><FaMinus /></button>
-                          <span className="config-question-number">20</span>
-                          <button className="question-btn increase"><FaPlus /></button>
-                        </div>
-                      </div>
+                
+                  {/* Dynamically render selected chapters */}
+                  {chapters
+                    .filter(chapter => selectedChapters.includes(chapter.chapter_id))
+                    .map((chapter) => {
+                      const config = customTestConfig[chapter.chapter_id];
+                      if (!config) return null;
                       
-                      <div className="question-type-row">
-                        <div className="question-type-checkbox">
-                          <input type="checkbox" id="ns-advanced" defaultChecked />
-                          <label htmlFor="ns-advanced">Advanced Questions</label>
-                        </div>
-                        <div className="question-controls">
-                          <button className="question-btn decrease"><FaMinus /></button>
-                          <span className="config-question-number">20</span>
-                          <button className="question-btn increase"><FaPlus /></button>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Heat */}
-                  <div className="chapter-config-item">
-                    <div className="chapter-config-header">
-                      <div className="chapter-config-icon">
-                        <Image src={Totalquestion} alt="Chapter Icon" width={20} height={20} />
-                      </div>
-                      <div className="chapter-config-info">
-                        <span className="class-name">Heat</span>
-                        <span className="class-students">Total Questions : 14</span>
-                      </div>
-                    </div>
-                    
-                    <div className="question-distribution">
-                      <div className="question-type-row">
-                        <div className="question-type-checkbox">
-                          <input type="checkbox" id="heat-basic" defaultChecked />
-                          <label htmlFor="heat-basic">Basic Questions</label>
-                        </div>
-                        <div className="question-controls">
-                          <button className="question-btn decrease"><FaMinus /></button>
-                          <span className="config-question-number">20</span>
-                          <button className="question-btn increase"><FaPlus /></button>
-                        </div>
-                      </div>
+                      const chapterTotal = config.basic_question + config.advance_question;
                       
-                      <div className="question-type-row">
-                        <div className="question-type-checkbox">
-                          <input type="checkbox" id="heat-advanced" defaultChecked />
-                          <label htmlFor="heat-advanced">Advanced Questions</label>
+                      return (
+                        <div key={chapter.chapter_id} className="chapter-config-item">
+                          <div className="chapter-config-header">
+                            <div className="chapter-config-icon">
+                              <Image src={Totalquestion} alt="Chapter Icon" width={20} height={20} />
+                            </div>
+                            <div className="chapter-config-info">
+                              <span className="class-name">{chapter.chapter_name}</span>
+                              <span className="class-students">Total Questions : {chapterTotal}</span>
+                            </div>
+                          </div>
+                          
+                          <div className="question-distribution">
+                            <div className="question-type-row">
+                              <div className="question-type-checkbox">
+                                <input 
+                                  type="checkbox" 
+                                  id={`${chapter.chapter_id}-basic`}
+                                  checked={config.basic_enabled && config.basic_question > 0}
+                                  onChange={() => handleChapterCheckboxToggle(chapter.chapter_id, 'basic_question')}
+                                />
+                                <label htmlFor={`${chapter.chapter_id}-basic`}>Basic Questions</label>
+                              </div>
+                              <div className="question-controls">
+                                <button 
+                                  className="question-btn decrease"
+                                  onClick={() => handleDecreaseQuestion(chapter.chapter_id, 'basic_question')}
+                                >
+                                  <FaMinus />
+                                </button>
+                                <span className="config-question-number">{config.basic_question}</span>
+                                <button 
+                                  className="question-btn increase"
+                                  onClick={() => handleIncreaseQuestion(chapter.chapter_id, 'basic_question')}
+                                >
+                                  <FaPlus />
+                                </button>
+                              </div>
+                            </div>
+                            
+                            <div className="question-type-row">
+                              <div className="question-type-checkbox">
+                                <input 
+                                  type="checkbox" 
+                                  id={`${chapter.chapter_id}-advanced`}
+                                  checked={config.advance_enabled && config.advance_question > 0}
+                                  onChange={() => handleChapterCheckboxToggle(chapter.chapter_id, 'advance_question')}
+                                />
+                                <label htmlFor={`${chapter.chapter_id}-advanced`}>Advanced Questions</label>
+                              </div>
+                              <div className="question-controls">
+                                <button 
+                                  className="question-btn decrease"
+                                  onClick={() => handleDecreaseQuestion(chapter.chapter_id, 'advance_question')}
+                                >
+                                  <FaMinus />
+                                </button>
+                                <span className="config-question-number">{config.advance_question}</span>
+                                <button 
+                                  className="question-btn increase"
+                                  onClick={() => handleIncreaseQuestion(chapter.chapter_id, 'advance_question')}
+                                >
+                                  <FaPlus />
+                                </button>
+                              </div>
+                            </div>
+                          </div>
                         </div>
-                        <div className="question-controls">
-                          <button className="question-btn decrease"><FaMinus /></button>
-                          <span className="config-question-number">20</span>
-                          <button className="question-btn increase"><FaPlus /></button>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Rational Numbers */}
-                  <div className="chapter-config-item">
-                    <div className="chapter-config-header">
-                      <div className="chapter-config-icon">
-                        <Image src={Totalquestion} alt="Chapter Icon" width={20} height={20} />
-                      </div>
-                      <div className="chapter-config-info">
-                        <span className="class-name">Rational Numbers</span>
-                        <span className="class-students">Total Questions : 14</span>
-                      </div>
-                    </div>
-                    
-                    <div className="question-distribution">
-                      <div className="question-type-row">
-                        <div className="question-type-checkbox">
-                          <input type="checkbox" id="rn-basic" defaultChecked />
-                          <label htmlFor="rn-basic">Basic Questions</label>
-                        </div>
-                        <div className="question-controls">
-                          <button className="question-btn decrease"><FaMinus /></button>
-                          <span className="config-question-number">20</span>
-                          <button className="question-btn increase"><FaPlus /></button>
-                        </div>
-                      </div>
-                      
-                      <div className="question-type-row">
-                        <div className="question-type-checkbox">
-                          <input type="checkbox" id="rn-advanced" defaultChecked />
-                          <label htmlFor="rn-advanced">Advanced Questions</label>
-                        </div>
-                        <div className="question-controls">
-                          <button className="question-btn decrease"><FaMinus /></button>
-                          <span className="config-question-number">20</span>
-                          <button className="question-btn increase"><FaPlus /></button>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-
-
-
+                      );
+                    })}
 
                 </div>
               </div>
-
-
-
-
-
-
-
               {/* Modal Buttons */}
               <div className="dfjs">
                 <button
                   className="modal-no-button" 
                   style={{ width:'48%' }}
-                  onClick={() => setShowCustomizeTestPopup(false)}
+                  onClick={handleCancelCustomTestConfig}
                 >
                   Cancel
                 </button>
                 <button
                   className="modal-yes-button"
                   style={{ width:'48%' }}
-                  onClick={() => {
-                    setShowCustomizeTestPopup(false);
-                    // Add your logic here for applying the customization
-                  }}
+                  onClick={handleApplyCustomTestConfig}
                 >
                   Next
                 </button>
@@ -1975,34 +2909,10 @@ const GenerateRevision = () => {
       )}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
       {/* Customize Topics Popup */}
       {showCustomizeTopicsPopup && selectedChapterForCustomization && (
         <div className="triangle-popup-overlay">
           <div className="tch-modal-content">
-
-
               <div className="dfjs">
                 <h3>Customize Topic Selection</h3>
                 <div style={{ display: 'flex', alignItems: 'center' }}>
@@ -2113,9 +3023,300 @@ const GenerateRevision = () => {
 
 
 
+      {/* Add Question Popup */}
+      {showAddQuestionPopup && (
+        <div className="triangle-popup-overlay">
+          <div className="tch-modal-content" style={{ maxHeight: '90vh', overflowY: 'auto' }}>
+              <h4 className="chapter-configuration-title" style={{marginBottom: '20px'}}>Add Question</h4>
+                  
+              {/* Chapter Dropdown */}
+              <div className="add-question-dropdown">
+                <label>Chapter</label>
+                <Select
+                  instanceId="add-question-chapter-select"
+                  value={addQuestionData.chapter}
+                  onChange={handleAddQuestionChapterChange}
+                  options={addQuestionOptions.chapters}
+                  placeholder="Select Chapter"
+                  styles={customStyles}
+                  isSearchable={false}
+                  components={{ DropdownIndicator: () => <FiChevronDown /> }}
+                />
+              </div>
+
+              {/* Topic Dropdown */}
+              <div className="add-question-dropdown">
+                <label>Topic</label>
+                <Select
+                  instanceId="add-question-topic-select"
+                  value={addQuestionData.topic}
+                  onChange={handleAddQuestionTopicChange}
+                  options={addQuestionOptions.topics}
+                  placeholder="Select Topic"
+                  styles={customStyles}
+                  isSearchable={false}
+                  isDisabled={!addQuestionData.chapter}
+                  components={{ DropdownIndicator: () => <FiChevronDown /> }}
+                />
+              </div>
+
+              {/* Sub Topic Dropdown */}
+              <div className="add-question-dropdown">
+                <label>Sub Topic</label>
+                <Select
+                  instanceId="add-question-subtopic-select"
+                  value={addQuestionData.subTopic}
+                  onChange={(selected) => {
+                    setAddQuestionData(prev => ({ ...prev, subTopic: selected }));
+                    setFetchedQuestion(null);
+                  }}
+                  options={addQuestionOptions.subTopics}
+                  placeholder="Select Sub Topic"
+                  styles={customStyles}
+                  isSearchable={false}
+                  isDisabled={!addQuestionData.topic}
+                  components={{ DropdownIndicator: () => <FiChevronDown /> }}
+                />
+              </div>
+
+              {/* Difficulty Level Dropdown */}
+              <div className="add-question-dropdown">
+                <label>Difficulty Level</label>
+                <Select
+                  instanceId="add-question-difficulty-select"
+                  value={addQuestionData.difficultyLevel}
+                  onChange={(selected) => {
+                    setAddQuestionData(prev => ({ ...prev, difficultyLevel: selected }));
+                  }}
+                  options={[
+                    { value: 'basic', label: 'Basic' },
+                    { value: 'advanced', label: 'Advanced' }
+                  ]}
+                  placeholder="Choose difficulty level"
+                  styles={customStyles}
+                  isSearchable={false}
+                  isDisabled={!addQuestionData.subTopic}
+                  components={{ DropdownIndicator: () => <FiChevronDown /> }}
+                />
+              </div>
+
+              {/* No Preview - Question will be added directly to list when Add is clicked */}
+
+              {/* Buttons */}
+              <div className="dfjs" style={{gap:'10px', marginTop:'30px'}}>
+                <button
+                  className="modal-no-button"
+                  style={{ flex: 1 }}
+                  onClick={() => {
+                    setShowAddQuestionPopup(false);
+                    setAddQuestionData({
+                      chapter: null,
+                      topic: null,
+                      subTopic: null,
+                      difficultyLevel: null
+                    });
+                    setFetchedQuestion(null);
+                  }}
+                >
+                  Cancel
+                </button>
+                <button
+                  className="modal-yes-button"
+                  style={{ 
+                    flex: 1,
+                    opacity: !addQuestionData.subTopic || !addQuestionData.difficultyLevel ? 0.5 : 1,
+                    cursor: !addQuestionData.subTopic || !addQuestionData.difficultyLevel ? 'not-allowed' : 'pointer'
+                  }}
+                  onClick={handleAddQuestionSubmit}
+                  disabled={!addQuestionData.subTopic || !addQuestionData.difficultyLevel}
+                >
+                  Add
+                </button>
+              </div>
+          </div>
+        </div>
+      )}
+
+
+      {/* Delete Question Confirmation Popup */}
+      {showDeleteQuestionPopup && (
+        <div className="triangle-popup-overlay">
+          <div className="tch-small-modal-content">
+              <h3>
+                Delete Question
+              </h3>
+              <p>
+                If you delete, you will not be able to recover this question.
+              </p>
+              <p>
+                Are you sure you want to proceed?
+              </p>
+
+              {/* Buttons */}
+              <div  className="smallpopupbuttons">
+                <button
+                  className="modal-no-button"
+                  style={{ flex: 1 }}
+                  onClick={() => {
+                    setShowDeleteQuestionPopup(false);
+                    setQuestionToDelete(null);
+                  }}
+                >
+                  No
+                </button>
+                <button
+                  className="modal-yes-button"
+                  style={{ flex: 1 }}
+                  onClick={handleConfirmDeleteQuestion}
+                >
+                  Yes
+                </button>
+              </div>
+          </div>
+        </div>
+      )}
+
+
+      {/* Change Assignment Type Confirmation Popup */}
+      {showChangeAssignmentTypePopup && (
+        <div className="triangle-popup-overlay">
+          <div className="tch-small-modal-content">
+              <h3>
+                Change Assignment Type?
+              </h3>
+              <p>
+               All previous selections will be overwritten.
+              </p>
+              <div className="smallpopupbuttons">
+                <button
+                  className="modal-no-button"
+                  style={{ flex: 1 }}
+                  onClick={handleCancelAssignmentTypeChange}
+                >
+                  No
+                </button>
+                <button
+                  className="modal-yes-button"
+                  style={{ flex: 1 }}
+                  onClick={handleConfirmAssignmentTypeChange}
+                >
+                  Yes
+                </button>
+              </div>
+          </div>
+        </div>
+      )}
+
+      {/* Rename Test Popup */}
+      {showRenameTestPopup && (
+        <div className="triangle-popup-overlay">
+          <div className="tch-small-modal-content">
+              <h3>
+                Rename Test
+              </h3>
+              <div style={{ margin: '20px 0' }}>
+                <label style={{ display: 'block', marginBottom: '8px', color: '#5E5E5E', fontSize: '14px', fontWeight: '500' }}>
+                  Test Name
+                </label>
+                <div style={{ position: 'relative' }}>
+                  <input
+                    type="text"
+                    value={newTestName}
+                    onChange={(e) => setNewTestName(e.target.value)}
+                    placeholder="Enter test name"
+                    style={{
+                      width: '100%',
+                      padding: '10px 35px 10px 10px',
+                      borderRadius: '8px',
+                      border: '1px solid #6166AE',
+                      fontSize: '16px',
+                      outline: 'none',
+                      boxShadow: '0px 2px 5px rgba(0,0,0,0.06)'
+                    }}
+                  />
+                  {newTestName && (
+                    <button
+                      onClick={() => setNewTestName('')}
+                      style={{
+                        position: 'absolute',
+                        right: '10px',
+                        top: '50%',
+                        transform: 'translateY(-50%)',
+                        background: 'none',
+                        border: 'none',
+                        cursor: 'pointer',
+                        color: '#999',
+                        fontSize: '18px',
+                        padding: '0',
+                        width: '20px',
+                        height: '20px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center'
+                      }}
+                    >
+                      ×
+                    </button>
+                  )}
+                </div>
+              </div>
+              <div className="smallpopupbuttons">
+                <button
+                  className="modal-no-button"
+                  style={{ flex: 1 }}
+                  onClick={handleCancelRename}
+                >
+                  Cancel
+                </button>
+                <button
+                  className="modal-yes-button"
+                  style={{ 
+                    flex: 1,
+                    opacity: !newTestName.trim() ? 0.5 : 1,
+                    cursor: !newTestName.trim() ? 'not-allowed' : 'pointer'
+                  }}
+                  onClick={handleSaveRenamedTest}
+                  disabled={!newTestName.trim()}
+                >
+                  Save Changes
+                </button>
+              </div>
+          </div>
+        </div>
+      )}
 
 
 
+
+      {/* Go Back Confirmation Popup */}
+      {showGoBackConfirmPopup && (
+        <div className="triangle-popup-overlay">
+          <div className="tch-small-modal-content">
+              <h3>
+                Go Back?
+              </h3>
+              <p>
+               All changes you make will be discarded.
+              </p>
+              <div className="smallpopupbuttons">
+                <button
+                  className="modal-no-button"
+                  style={{ flex: 1 }}
+                  onClick={handleCancelGoBack}
+                >
+                  Cancel
+                </button>
+                <button
+                  className="modal-yes-button"
+                  style={{ flex: 1 }}
+                  onClick={handleConfirmGoBack}
+                >
+                  Go back
+                </button>
+              </div>
+          </div>
+        </div>
+      )}
 
 
 
@@ -2132,6 +3333,9 @@ const GenerateRevision = () => {
           </div>
         </div>
       )}
+
+
+
 
       {isLoader ? <Loader /> : ""}
     </div>

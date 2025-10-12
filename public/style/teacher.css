@@ -1256,7 +1256,8 @@ input[type="checkbox"]:checked {
 
 .tch-modal-content-accuracy,
 .quize-tch-modal-content,
-.tch-modal-content {
+.tch-modal-content,
+.tch-small-modal-content {
   background: #ffffff;
   padding: 20px;
   width: 500px;
@@ -1266,6 +1267,9 @@ input[type="checkbox"]:checked {
   text-align: center;
   overflow-y: auto;
   scrollbar-width: none;
+}
+.tch-small-modal-content{
+  width: 330px;
 }
 
 .tch-modal-content-accuracy {
@@ -1294,7 +1298,7 @@ input[type="checkbox"]:checked {
 
 .tch-modal-content-accuracy h3,
 .quize-tch-modal-content h3,
-.tch-modal-content h3 {
+.tch-modal-content h3{
   font-size: 20px;
   margin: 0px;
   font-weight: 700;
@@ -1310,6 +1314,28 @@ input[type="checkbox"]:checked {
   margin-bottom: 20px;
   padding-bottom: 10px;
   border-bottom: 1px solid #fff;
+}
+
+
+
+.smallpopupbuttons{
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 30px;
+}
+.tch-small-modal-content h3 {
+  font-size: 20px;
+  margin: 0px;
+  font-weight: 700;
+  color: #383838;
+  margin-bottom: 15px;
+}
+.tch-small-modal-content p {
+  font-size: 16px;
+  margin-bottom: 10px;
+  line-height: 1.5;
+  color: #5E5E5E;
 }
 
 /* Chapter Info */
@@ -5426,15 +5452,11 @@ mjx-mtd {
   justify-content: space-between;
   align-items: center;
   padding: 8px;
-  margin: 10px 0;
+  margin: 5px 0;
   font-weight: 700;
   transition: background-color 0.2s ease;
   border-left: 3px solid #FF8A00;
   /* border-radius: 6px; */
-}
-
-.overview-item:hover {
-  background-color: rgba(124, 131, 253, 0.05);
 }
 
 .overview-item.active {
@@ -5699,8 +5721,74 @@ mjx-mtd {
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  width: 50%;
+  width: 55%;
 }
+ 
+.add-question-dropdown{
+  width: 100%;
+  margin-bottom: 20px;
+  text-align: left;
+}
+.add-question-dropdown label{
+  display: block;
+color: #383838;
+  font-size: 16px;
+  font-weight: 500;
+  margin-bottom: 8px;  
+  text-align: left;
+}
+.assigned-to-header{
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.assigned-to-header h3 {
+  font-size: 21px;
+  font-weight: 600;
+  color: #535353;
+  margin: 0px;
+}
+
+.assignedtoFlagBadgeHeader{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+.assignedtoFlagBadgeCheckbox{
+  display: flex;
+  align-items: center;
+}
+.assignedtoFlagBadge{
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.assignedtoFlagBtn,
+.assignedtoBadgeBtn{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  background-color: #fff;
+  border: 1px solid #24AD60;
+  color:#24AD60;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 20px;
+  width: 100px;
+}
+
+.assignedtoFlagBtn{
+  border: 1px solid #FD6845;
+  color:#FD6845;
+}
+
+
 
 /* 
 .classes-grid {
@@ -7481,14 +7569,14 @@ mjx-msqrt * {
 }
 
 
-.question-count {
+/* .question-count {
   color: #6166AE;
   font-size: 14px;
   font-weight: 600;
   background: #F0F1FF;
   padding: 4px 8px;
   border-radius: 4px;
-}
+} */
 
 .chapter-configuration-section {
   margin: 20px 0px;
