@@ -88,6 +88,31 @@ export const fetchStudentsList = async (class_id, course_id) => {
   }
 }
 
+// Fetch all students across all classes with optional filters
+export const fetchAllStudents = async (class_id = null, course_id = null, activity_log = null) => {
+  try {
+    const params = new URLSearchParams();
+    
+    if (class_id) params.append('class_id', class_id);
+    if (course_id) params.append('course_id', course_id);
+    if (activity_log) params.append('activity_log', activity_log);
+    
+    const queryString = params.toString();
+    const url = `/teacherapis/class/students/${queryString ? `?${queryString}` : ''}`;
+    console.log('Fetching from URL:', url);
+    
+    const response = await axiosInstance.get(url);
+    console.log('Raw API response:', response);
+    console.log('Response data:', response.data);
+    console.log('Response data.students:', response.data?.data?.students);
+    
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching all students data:', error);
+    throw error;
+  }
+}
+
 export const fetchMilestonePopupData = async (class_id, course_id, chapter_id) => {
   try {
     const response = await axiosInstance.get(`/teacherapis/milestone_popup_data/?class_id=${class_id}&course_id=${course_id}&chapter_id=${chapter_id}`);

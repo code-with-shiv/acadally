@@ -52,6 +52,7 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
         'dashboard': '/teacher/dashboard',
         'classOverview': '/teacher/class_overview',
         'reports': '/teacher/reports',
+        'allStudents': '/teacher/all_students',
         'lesson_plans': '/teacher/lesson_plans',
         'todo': '/teacher/todo',
         'revision': '/teacher/revision',
@@ -141,6 +142,14 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
                 >
                     <Image src={DataAnalytics} alt="Reports" className="hover-image3" width={24} height={24} />
                     <span>Reports</span>
+                </button>
+                <button 
+                    onClick={() => handleLinkClick('allStudents')} 
+                    className={`tch-navink ${pathname.startsWith('/teacher/all_students') ? 'tch-active' : ''}`}
+                    disabled={isNavigating.current}
+                >
+                    <Image src={Assessment} alt="All Students" className="hover-image2" width={24} height={24} />
+                    <span>All Students</span>
                 </button>
                 <button 
                     onClick={() => handleLinkClick('todo')} 
