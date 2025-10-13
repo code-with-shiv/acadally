@@ -7,8 +7,8 @@ import { FiChevronDown, FiSearch } from "react-icons/fi";
 import Select from 'react-select';
 import Loader from './Loader';
 import Left from '../../../../public/images/teacher/left.svg';
-import ReportBadge from '../../../../public/images/teacher/reportBadge.svg';
-import ReportFlag from '../../../../public/images/teacher/reportFlag.svg';
+import ReportBadge from '../../../../public/images/teacher/ReportBadge.svg';
+import ReportFlag from '../../../../public/images/teacher/ReportFlag.svg';
 import { fetchRevisionStudents, assignRevisionTest } from '../../api/teacherAPI';
 
 const RevisionAssignMore = () => {
