@@ -270,6 +270,29 @@ const [isReportLoading, setIsReportLoading] = useState(false);
     router.push(`/teacher/revisionquestion?revision_test_id=${revisionTestId}`);
   };
 
+  const handleAssignMore = (revision) => {
+    // Build URL with all necessary parameters
+    const params = new URLSearchParams({
+      grade: revision.grade,
+      course_id: revision.course_id,
+      chapter_ids: revision.chapter_ids.join(','),
+      test_id: revision.test_id,
+      assignment_mode: revision.assignment_mode,
+      test_name: revision.test_name,
+      // test_code: revision.test_code,
+      // subject: revision.subject
+    });
+
+    // Add assigned IDs based on assignment mode
+    if (revision.assignment_mode === 'byclasses' && revision.assigned_section_ids) {
+      params.append('assigned_section_ids', revision.assigned_section_ids.join(','));
+    } else if (revision.assignment_mode === 'bystudents' && revision.assigned_student_ids) {
+      params.append('assigned_student_ids', revision.assigned_student_ids.join(','));
+    }
+
+    router.push(`/teacher/revision/revisonassignmore?${params.toString()}`);
+  };
+
   // Filter revisionData based on search query
   const filteredRevisionData = revisionData.filter(revision => {
     const search = searchQuery.trim().toLowerCase();
@@ -451,8 +474,14 @@ const [isReportLoading, setIsReportLoading] = useState(false);
                     ))}
                   </div>
                   <div className="revision-actions">
-                    {revision.is_all_classes_assigned && (
-                      <button className="modal-no-button" style={{width:'170px'}}>Assign to More</button>
+                    {!revision.is_all_classes_assigned && (
+                      <button 
+                        className="modal-no-button" 
+                        style={{width:'170px'}}
+                        onClick={() => handleAssignMore(revision)}
+                      >
+                        Assign to More
+                      </button>
                     )}
                     <button className="modal-yes-button" 
                     style={{width:'170px'}} 

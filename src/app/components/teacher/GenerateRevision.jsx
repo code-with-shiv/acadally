@@ -94,7 +94,8 @@ const GenerateRevision = () => {
   const [lastTestPayload, setLastTestPayload] = useState(null);
   
   // Replace question state
-  const [replacementQuestions, setReplacementQuestions] = useState({}); // {question_id: [alt1, alt2, alt3]}
+  const [replacementQuestions, setReplacementQuestions] = useState({}); // {question_id: [displayed replacements]}
+  const [allFetchedReplacements, setAllFetchedReplacements] = useState({}); // {question_id: [all fetched from API]}
   const [currentSlideIndex, setCurrentSlideIndex] = useState({}); // {question_id: slideIndex}
   const [isReplacingQuestion, setIsReplacingQuestion] = useState({});  // {question_id: boolean}
   
@@ -126,13 +127,17 @@ const GenerateRevision = () => {
   // Dynamic class options from API data
   const classOptions = useMemo(() => {
     if (!assignStudentsData || !assignStudentsData.classes) {
-      return [];
+      return [{ value: 'all', label: 'All' }];
     }
-    return assignStudentsData.classes.map(classData => ({
+    
+    const allOption = { value: 'all', label: 'All' };
+    const classOptionsArray = assignStudentsData.classes.map(classData => ({
       value: classData.section_id,
       label: classData.class_name,
       studentCount: classData.students ? classData.students.length : 0
     }));
+    
+    return [allOption, ...classOptionsArray];
   }, [assignStudentsData]);
 
   // Handlers
@@ -217,14 +222,14 @@ const GenerateRevision = () => {
       if (checked && assignStudentsData && assignStudentsData.classes) {
         let studentsToSelect = [];
         
-        if (selectedClass) {
+        if (selectedClass && selectedClass.value !== 'all') {
           // Get students from selected class only
           const selectedClassData = assignStudentsData.classes.find(
             classData => classData.section_id == selectedClass.value
           );
           studentsToSelect = selectedClassData ? selectedClassData.students : [];
         } else {
-          // Get all students from all classes
+          // Get all students from all classes (when "All" is selected or no selection)
           studentsToSelect = assignStudentsData.classes.flatMap(classData => classData.students);
         }
         
@@ -251,15 +256,17 @@ const GenerateRevision = () => {
     }
   };
 
-  // Handler for badge filter button
+  // Handler for badge filter button (mutually exclusive with flag)
   const handleBadgeFilter = () => {
     setFilterByBadge(prev => !prev);
+    setFilterByFlag(false); // Disable flag when badge is selected
     setSelectAll(false); // Reset select all when filter changes
   };
 
-  // Handler for flag filter button
+  // Handler for flag filter button (mutually exclusive with badge)
   const handleFlagFilter = () => {
     setFilterByFlag(prev => !prev);
+    setFilterByBadge(false); // Disable badge when flag is selected
     setSelectAll(false); // Reset select all when filter changes
   };
 
@@ -679,6 +686,13 @@ const GenerateRevision = () => {
       fetchAssignStudentsData();
     }
   }, [currentStep, modalData.selectedCourseId, selectedChapters]);
+  
+  // Set "All" as default selection when data is loaded in step 5
+  useEffect(() => {
+    if (currentStep === 5 && assignTo.value === 'student' && assignStudentsData && !selectedClass) {
+      setSelectedClass({ value: 'all', label: 'All' });
+    }
+  }, [currentStep, assignStudentsData, assignTo.value]);
 
   // Handle customize topics popup
   const handleCustomizeTopicsClick = async (chapter) => {
@@ -1064,7 +1078,7 @@ const GenerateRevision = () => {
         // Save backup for cancel functionality
         setTempTestConfig(JSON.parse(JSON.stringify(testConfig)));
         
-        // Update all chapters with their question configurations
+        // Update all chapters with their question configurations and icons
         setChapters(prevChapters => 
           prevChapters.map(chapter => {
             // Find if this chapter has configuration in the response
@@ -1073,6 +1087,7 @@ const GenerateRevision = () => {
             if (chapterConfig) {
               return {
                 ...chapter,
+                icon: chapterConfig.icon || chapter.icon, // Add icon from API
                 default_basic_question: chapterConfig.default_basic_question || 0,
                 default_advance_question: chapterConfig.default_advance_question || 0,
                 min_question: chapterConfig.min_question || 0,
@@ -1143,7 +1158,7 @@ const GenerateRevision = () => {
 
     // Build chapter options from last test payload
     const chapterOptions = lastTestPayload.chapters.map(chapterData => {
-      const chapterInfo = chapters.find(ch => ch.chapter_id === chapterData.chapter_id);
+      const chapterInfo = chapters.find(ch => ch.chapter_id == chapterData.chapter_id);
       return {
         value: chapterData.chapter_id,
         label: chapterInfo?.chapter_name || `Chapter ${chapterData.chapter_id}`,
@@ -1412,44 +1427,83 @@ const GenerateRevision = () => {
   const handleReplaceQuestionClick = async (question) => {
     const questionId = question.question_id;
     
-    // Check if already fetched 3 replacements
-    if (replacementQuestions[questionId] && replacementQuestions[questionId].length >= 3) {
-      // Already have max replacements, just show slides
-      setIsReplacingQuestion(prev => ({ ...prev, [questionId]: true }));
-      return;
+    // Check if we already have all fetched replacements stored
+    const fetchedReplacements = allFetchedReplacements[questionId];
+    const currentDisplayedCount = replacementQuestions[questionId]?.length || 0;
+    
+    if (fetchedReplacements && fetchedReplacements.length > 0) {
+      // We have fetched replacements from API
+      
+      // Check if we can show more
+      if (currentDisplayedCount < fetchedReplacements.length) {
+        // Add one more replacement to display
+        const nextReplacement = fetchedReplacements[currentDisplayedCount];
+        
+        setReplacementQuestions(prev => ({
+          ...prev,
+          [questionId]: [...(prev[questionId] || []), nextReplacement]
+        }));
+        
+        setIsReplacingQuestion(prev => ({ ...prev, [questionId]: true }));
+        
+        // Move to the newly added replacement
+        setCurrentSlideIndex(prev => ({
+          ...prev,
+          [questionId]: currentDisplayedCount + 1
+        }));
+        
+        console.log(`Showing replacement ${currentDisplayedCount + 1} of ${fetchedReplacements.length}`);
+        return;
+      } else {
+        // Already showing all fetched replacements
+        console.log('All replacements already displayed');
+        return;
+      }
     }
 
+    // No fetched replacements yet, fetch from API
     try {
       setIsReplacingQuestion(prev => ({ ...prev, [questionId]: true }));
       
-      // Fetch replacement question
+      // Fetch ALL replacement questions from API
       const response = await fetchReplacementQuestion(
-        question.lu_id || 'LU000270', // Use question's lu_id
-        question.level === 'basic' ? 1 : 2,
+        question.lu_id,
+        question.level == 'basic' ? 1 : 2,
         questionId
       );
 
       if (response && response.data && response.data.questions && response.data.questions.length > 0) {
-        const newReplacement = response.data.questions[0];
+        const allReplacements = response.data.questions;
         
-        // Add chapter_id and icon to maintain consistency
-        newReplacement.chapter_id = question.chapter_id;
-        newReplacement.icon = question.icon;
+        // Add chapter_id and icon to all replacement questions
+        const processedReplacements = allReplacements.map(replacement => ({
+          ...replacement,
+          chapter_id: question.chapter_id,
+          icon: question.icon
+        }));
         
-        // Store replacement question
+        // Store ALL fetched replacements (hidden)
+        setAllFetchedReplacements(prev => ({
+          ...prev,
+          [questionId]: processedReplacements
+        }));
+        
+        // Show only the FIRST replacement
         setReplacementQuestions(prev => ({
           ...prev,
-          [questionId]: [...(prev[questionId] || []), newReplacement]
+          [questionId]: [processedReplacements[0]]
         }));
         
-        // Set current slide to the new replacement
+        // Set current slide to the first replacement (index 1)
         setCurrentSlideIndex(prev => ({
           ...prev,
-          [questionId]: (prev[questionId] || 0) + 1
+          [questionId]: 1
         }));
+        
+        console.log(`Fetched ${processedReplacements.length} replacement questions, showing 1st`);
       }
     } catch (error) {
-      console.error('Error fetching replacement question:', error);
+      console.error('Error fetching replacement questions:', error);
     }
   };
 
@@ -1640,14 +1694,21 @@ const GenerateRevision = () => {
         return;
       }
       
+      // Get all question IDs from current questions (including replaced ones)
+      const questionIds = generatedTestData?.questions?.map((question) => {
+        const currentQuestion = getCurrentQuestion(question);
+        return currentQuestion.question_id;
+      }) || [];
+
       // Prepare payload based on assignment mode
       let payload = {
         revision_test_id: revisionTestId,
-        test_name: testName
+        test_name: testName,
+        question_ids: questionIds  // Include question_ids for both modes
       };
 
       if (assignTo.value === 'classes') {
-        // Classes mode - send section_ids
+        // Classes mode - send section_ids and question_ids
         if (selectedClasses.length == 0) {
           console.error('No classes selected');
           return;
@@ -1663,15 +1724,8 @@ const GenerateRevision = () => {
           return;
         }
         
-        // Get all question IDs from current questions (including replaced ones)
-        const questionIds = generatedTestData?.questions?.map((question) => {
-          const currentQuestion = getCurrentQuestion(question);
-          return currentQuestion.question_id;
-        }) || [];
-        
         payload.assignment_mode = 'bystudents';
         payload.student_ids = selectedStudents;
-        payload.question_ids = questionIds;
       }
       
       console.log('Assigning test with payload:', payload);
@@ -1973,14 +2027,18 @@ const GenerateRevision = () => {
                 const slideIndex = currentSlideIndex[questionId] || 0;
                 const totalSlides = 1 + (replacementQuestions[questionId]?.length || 0);
                 const isReplacing = isReplacingQuestion[questionId];
-                const canFetchMore = (replacementQuestions[questionId]?.length || 0) < 3;
+                
+                // Check how many replacements are available
+                const fetchedCount = allFetchedReplacements[questionId]?.length || 0;
+                const displayedCount = replacementQuestions[questionId]?.length || 0;
+                const canAddMore = fetchedCount > displayedCount;
 
                 return (
                 <div key={item.question_id || index} className="question-card">
                   <div className="question-header">
 
                     <div className="question-icontextbox">
-                      <Image src={currentQuestion.icon} alt="Assignment Icon" width={50} height={50} />
+                      <Image src={generatedTestData?.icon} alt="Assignment Icon" width={50} height={50} />
                       <div className="revision-details" style={{gap:'0px'}}>
                         <h3>{getChapterName(currentQuestion.chapter_id)}
                           <button className={`filter-btn-${currentQuestion.level === 'basic' ? 'green' : 'blue'}`} style={{padding:'5px 10px' , marginLeft:'10px'}}>
@@ -2028,13 +2086,16 @@ const GenerateRevision = () => {
                     <button 
                       className="replace-btn"
                       onClick={() => handleReplaceQuestionClick(item)}
-                      disabled={!canFetchMore && isReplacing}
+                      disabled={!canAddMore && fetchedCount > 0}
                       style={{
-                        opacity: (!canFetchMore && isReplacing) ? 0.5 : 1,
-                        cursor: (!canFetchMore && isReplacing) ? 'not-allowed' : 'pointer'
+                        opacity: (!canAddMore && fetchedCount > 0) ? 0.5 : 1,
+                        cursor: (!canAddMore && fetchedCount > 0) ? 'not-allowed' : 'pointer'
                       }}
                     >
-                      Replace {isReplacing && !canFetchMore ? '(Max)' : ''}
+                      {fetchedCount > 0 
+                        ? `Replace (${displayedCount}/${fetchedCount})` 
+                        : 'Replace'
+                      }
                     </button>
                   </div>
                    
@@ -2206,7 +2267,7 @@ const GenerateRevision = () => {
                     <h3>
                       {assignStudentsData && assignTo.value === 'classes' 
                         ? `Classes (${assignStudentsData.classes ? assignStudentsData.classes.length : 0})` 
-                        : assignTo.value === 'student' && selectedClass 
+                        : assignTo.value === 'student' && selectedClass && selectedClass.value !== 'all'
                           ? `Students from ${classOptions.find(c => c.value === selectedClass.value)?.label || 'Selected Class'}`
                           : assignTo.value === 'student'
                             ? 'All Students'
@@ -2221,7 +2282,7 @@ const GenerateRevision = () => {
                           checked={selectAll}
                           onChange={(e) => handleSelectAll(e.target.checked)}
                         />
-                        select all
+                        Select All
                       </div>
 
                       {/* Show filter buttons only when Assign To is "Student" */}
@@ -2230,24 +2291,30 @@ const GenerateRevision = () => {
                           <button 
                             className={`assignedtoBadgeBtn ${filterByBadge ? 'active' : ''}`}
                             onClick={handleBadgeFilter}
+                            disabled={filterByFlag}
                             style={{
-                              backgroundColor: filterByBadge ? '#6166AE' : 'transparent',
-                              color: filterByBadge ? '#fff' : '#6166AE'
+                              backgroundColor: filterByBadge ? '#D1FFE5' : 'transparent',
+                              color: filterByBadge ? '#24AD60' : '#24AD60',
+                              opacity: filterByFlag ? 0.5 : 1,
+                              cursor: filterByFlag ? 'not-allowed' : 'pointer'
                             }}
                           >
                             <Image src={ReportBadge} alt="Badge Icon" width={15} height={15} />
-                            badge
+                            Select Badged
                           </button>
                           <button 
                             className={`assignedtoFlagBtn ${filterByFlag ? 'active' : ''}`}
                             onClick={handleFlagFilter}
+                            disabled={filterByBadge}
                             style={{
-                              backgroundColor: filterByFlag ? '#6166AE' : 'transparent',
-                              color: filterByFlag ? '#fff' : '#6166AE'
+                              backgroundColor: filterByFlag ? '#FFE2DB' : 'transparent',
+                              color: filterByFlag ? '#FD6845' : '#FD6845',
+                              opacity: filterByBadge ? 0.5 : 1,
+                              cursor: filterByBadge ? 'not-allowed' : 'pointer'
                             }}
                           >
                             <Image src={ReportFlag} alt="Flag Icon" width={15} height={15} />
-                            flag
+                            Select Flagged
                           </button>
                         </div>
                       )}
@@ -2277,8 +2344,8 @@ const GenerateRevision = () => {
                       ) : (
                         (() => {
                           let studentsToShow = [];
-                          if (selectedClass) {
-                            // Show students from selected class only
+                          if (selectedClass && selectedClass.value !== 'all') {
+                            // Show students from specific selected class
                             const selectedClassData = assignStudentsData.classes.find(
                               classData => classData.section_id == selectedClass.value
                             );
@@ -2288,7 +2355,7 @@ const GenerateRevision = () => {
                               className: selectedClassData.class_name
                             })) : [];
                           } else {
-                            // Show all students from all classes
+                            // Show all students from all classes (when "All" is selected or no selection)
                             studentsToShow = assignStudentsData.classes.flatMap(classData => 
                               classData.students.map(student => ({
                                 ...student,
@@ -2421,7 +2488,7 @@ const GenerateRevision = () => {
                       <Image src={Summary1} className="icon-container" alt="Assignment Icon" width={25} height={25} />
                       <div className="class-info" style={{ flexDirection:'column' , alignItems:'flex-start' , margin:'0px'}}> 
                         <h5 style={{fontSize:'20px'}}>Assignment Type</h5>
-                        <p>{assignTo.value === 'classes' ? 'Classes' : 'Students'}</p>
+                        <p>{assignTo.value === 'classes' ? 'Classes' : 'Individual Students'}</p>
                       </div>
                     </div>
 
@@ -2716,17 +2783,13 @@ const GenerateRevision = () => {
             Assign Test
           </button>
         )}
-
-
-
-
-
-
-  
-
       </div>
 
-            {/* Confirmation Popup */}
+
+
+
+
+        {/* Confirmation Popup */}
         {showConfirmAssignPopup && (
           <div className="triangle-popup-overlay">
             <div className="tch-small-modal-content">
@@ -2818,7 +2881,7 @@ const GenerateRevision = () => {
                         <div key={chapter.chapter_id} className="chapter-config-item">
                           <div className="chapter-config-header">
                             <div className="chapter-config-icon">
-                              <Image src={Totalquestion} alt="Chapter Icon" width={20} height={20} />
+                              <Image src={chapter.icon} alt="Chapter Icon" width={40} height={40} />
                             </div>
                             <div className="chapter-config-info">
                               <span className="class-name">{chapter.chapter_name}</span>
