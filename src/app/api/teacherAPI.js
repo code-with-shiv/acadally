@@ -660,14 +660,16 @@ export const assignRevisionTest = async (revision_test_id, assignment_mode, ids,
       test_name: test_name
     };
 
+    // Add question_ids if provided (for both modes)
+    if (question_ids && question_ids.length > 0) {
+      payload.question_ids = question_ids;
+    }
+
     // Add appropriate IDs based on assignment mode
     if (assignment_mode === 'byclasses') {
       payload.section_ids = ids;
     } else if (assignment_mode === 'bystudents') {
       payload.student_ids = ids;
-      if (question_ids && question_ids.length > 0) {
-        payload.question_ids = question_ids;
-      }
     }
 
     const response = await axiosInstance.patch('/teacherapis/revision/test/assignees/', payload);

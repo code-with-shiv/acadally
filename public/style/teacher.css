@@ -1269,7 +1269,7 @@ input[type="checkbox"]:checked {
   scrollbar-width: none;
 }
 .tch-small-modal-content{
-  width: 330px;
+  width: 340px;
 }
 
 .tch-modal-content-accuracy {
@@ -5778,9 +5778,9 @@ color: #383838;
   color:#24AD60;
   font-size: 12px;
   font-weight: 600;
-  padding: 4px 10px;
+  padding: 5px 10px;
   border-radius: 20px;
-  width: 100px;
+  width: 130px;
 }
 
 .assignedtoFlagBtn{
@@ -5788,47 +5788,29 @@ color: #383838;
   color:#FD6845;
 }
 
-
-
-/* 
-.classes-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(32%, 1fr));
-  gap: 15px;
-}
-
-.class-card-assign {
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
-  padding: 16px;
+.revision-assign-more-name{
   display: flex;
-  align-items: center;
-  gap: 12px;
-  cursor: pointer;
-  transition: all 0.2s;
+  align-items: flex-start;
+  gap: 5px;
+  margin-bottom: 25px;
+  flex-direction: column;
 }
 
-.class-card-assign:hover {
-  border-color: #6166AE;
-  background-color: #f8faff; }
-*/
-
-/* .class-card-assign input[type="checkbox"] {
-  width: 16px;
-  height: 16px;
-  accent-color: #6166AE;
-} */
-
-/* .class-card-assign h4 {
-  color: #111827;
-  font-size: 14px;
-  margin-bottom: 4px;
+.revision-assign-more-name span{
+  font-size: 16px;
+  font-weight: 700;
+  color: #666666;
 }
 
-.class-card-assign p {
-  color: #6b7280;
-  font-size: 12px;
-} */
+.revision-assign-more-name h3{
+  font-size: 21px;
+  font-weight: 700;
+  color: #6166AE;
+  margin: 0px;
+  padding: 10px 20px;
+  border: 1px solid #6166AE;
+  border-radius: 8px;
+}
 
 /* Step 6: Summary */
 .assigned-questions {
@@ -7610,8 +7592,8 @@ mjx-msqrt * {
 .chapter-config-icon {
   width: 36px;
   height: 36px;
-  background: #F0F1FF;
-  border-radius: 6px;
+  /* background: #F0F1FF; */
+  /* border-radius: 6px; */
   display: flex;
   align-items: center;
   justify-content: center;
