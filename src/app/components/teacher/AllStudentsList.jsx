@@ -15,6 +15,8 @@ import { useTeacherClassesList } from '../../hooks/teacher/useTeacherClassesList
 import { useAllStudents } from '../../hooks/teacher/useAllStudents';
 import Skeleton from '../../components/Skeleton';
 import { useRouter } from "next/navigation";
+import PasswordPopup from './PasswordPopup';
+import { restoreStudentPassword, exportStudents } from '../../api/teacherAPI';
 
 const AllStudents = () => {
     const router = useRouter();
@@ -22,6 +24,15 @@ const AllStudents = () => {
     const [selectedClass, setSelectedClass] = useState(null);
     const [selectedCourse, setSelectedCourse] = useState(null);
     const [selectedActivityFilter, setSelectedActivityFilter] = useState(null);
+    
+    // Password popup state
+    const [showPasswordPopup, setShowPasswordPopup] = useState(false);
+    const [passwordData, setPasswordData] = useState(null);
+    const [selectedStudentName, setSelectedStudentName] = useState('');
+    const [isRestoringPassword, setIsRestoringPassword] = useState(false);
+    
+    // Export state
+    const [isExporting, setIsExporting] = useState(false);
 
     const { classesList, loading: classesLoading, error: classesError } = useTeacherClassesList(18);
     
@@ -155,6 +166,48 @@ const AllStudents = () => {
         setSelectedActivityFilter(null);
     };
 
+    const handleRestorePassword = async (studentId, studentName, event) => {
+        event.stopPropagation(); // Prevent row click when button is clicked
+        
+        try {
+            setIsRestoringPassword(true);
+            const response = await restoreStudentPassword(studentId);
+            
+            if (response.status === 'success') {
+                setPasswordData(response.data);
+                setSelectedStudentName(studentName);
+                setShowPasswordPopup(true);
+            } else {
+                alert('Failed to restore password: ' + response.message);
+            }
+        } catch (error) {
+            console.error('Error restoring password:', error);
+            alert('Error restoring password. Please try again.');
+        } finally {
+            setIsRestoringPassword(false);
+        }
+    };
+
+    const handleClosePasswordPopup = () => {
+        setShowPasswordPopup(false);
+        setPasswordData(null);
+        setSelectedStudentName('');
+    };
+
+    // Export students function
+    const handleExportStudents = async () => {
+        setIsExporting(true);
+        try {
+            await exportStudents(classId, courseId, activityLog);
+            // Success is handled by the download
+        } catch (error) {
+            console.error('Export failed:', error);
+            alert('Failed to export students. Please try again.');
+        } finally {
+            setIsExporting(false);
+        }
+    };
+
     return (
         <div className="child-page">
             <div className="class-overview-header">
@@ -198,20 +251,22 @@ const AllStudents = () => {
                         />
                     </div>
 
-                    <button 
-                        onClick={clearFilters}
-                        style={{
-                            padding: '8px 16px',
-                            backgroundColor: '#f5f5f5',
-                            border: '1px solid #ddd',
-                            borderRadius: '8px',
-                            cursor: 'pointer',
-                            fontSize: '14px',
-                            color: '#666'
-                        }}
-                    >
-                        Clear Filters
-                    </button>
+                    <div style={{ display: 'flex', gap: '10px', marginTop: '25px' }}>
+                        <button 
+                            onClick={clearFilters}
+                            style={{
+                                padding: '8px 16px',
+                                backgroundColor: '#f5f5f5',
+                                border: '1px solid #ddd',
+                                borderRadius: '8px',
+                                cursor: 'pointer',
+                                fontSize: '14px',
+                                color: '#666'
+                            }}
+                        >
+                            Clear Filters
+                        </button>
+                    </div>
                 </div>
             </div>
 
@@ -235,6 +290,39 @@ const AllStudents = () => {
                         }
                     </p>
                 </div>
+
+                {/* Only show export button when "Not Logged In" is selected */}
+                {selectedActivityFilter && selectedActivityFilter.value === 'not_logged_in' && (
+                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '5px' }}>
+                        <button 
+                            onClick={handleExportStudents}
+                            disabled={isExporting || loading}
+                            style={{
+                                padding: '8px 16px',
+                                backgroundColor: isExporting ? '#ccc' : '#6166AE',
+                                border: 'none',
+                                borderRadius: '8px',
+                                cursor: isExporting ? 'not-allowed' : 'pointer',
+                                fontSize: '14px',
+                                color: 'white',
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '5px'
+                            }}
+                        >
+                            {isExporting ? 'Exporting...' : 'Export CSV'}
+                        </button>
+                        <p style={{ 
+                            margin: 0, 
+                            fontSize: '11px', 
+                            color: '#666', 
+                            fontStyle: 'italic',
+                            textAlign: 'right'
+                        }}>
+                            Export CSV Button will only show when "Not Logged In" is selected
+                        </p>
+                    </div>
+                )}
             </div>
 
             <div className="students-table-container">
@@ -245,6 +333,7 @@ const AllStudents = () => {
                             <th>Completion Rate (C.R.)</th>
                             <th>Proficiency</th>
                             <th>Activity Log</th>
+                            <th>Actions</th>
                         </tr>
                     </thead>
                     <tbody style={{ width: '100%' }}>
@@ -269,11 +358,14 @@ const AllStudents = () => {
                                     <td className="skelet0n15020">
                                         <Skeleton width="150px" height="15px" />
                                     </td>
+                                    <td className="skelet0n15020">
+                                        <Skeleton width="120px" height="32px" />
+                                    </td>
                                 </tr>
                             ))
                         ) : error ? (
                             <tr>
-                                <td colSpan="4" style={{ textAlign: 'center', padding: '40px', color: '#666' }}>
+                                <td colSpan="5" style={{ textAlign: 'center', padding: '40px', color: '#666' }}>
                                     <p>Error loading students: {error}</p>
                                     <button 
                                         onClick={() => refetch()} 
@@ -292,7 +384,7 @@ const AllStudents = () => {
                             </tr>
                         ) : studentsData.length === 0 ? (
                             <tr>
-                                <td colSpan="4" style={{ textAlign: 'center', padding: '40px', color: '#666' }}>
+                                <td colSpan="5" style={{ textAlign: 'center', padding: '40px', color: '#666' }}>
                                     <p>No students found with the current filters.</p>
                                     <button 
                                         onClick={clearFilters}
@@ -354,6 +446,27 @@ const AllStudents = () => {
                                             'Not logged in'
                                         }
                                     </td>
+                                    <td className="action">
+                                        <button 
+                                            className="restore-password-button"
+                                            onClick={(e) => handleRestorePassword(student.student_id, student.student_name, e)}
+                                            disabled={isRestoringPassword}
+                                            style={{
+                                                background: '#6166AE',
+                                                color: 'white',
+                                                border: 'none',
+                                                padding: '8px 16px',
+                                                borderRadius: '6px',
+                                                cursor: isRestoringPassword ? 'not-allowed' : 'pointer',
+                                                fontSize: '12px',
+                                                fontWeight: '500',
+                                                opacity: isRestoringPassword ? 0.6 : 1,
+                                                transition: 'all 0.2s ease'
+                                            }}
+                                        >
+                                            {isRestoringPassword ? 'Restoring...' : 'Restore Password'}
+                                        </button>
+                                    </td>
                                 </tr>
                             ))
                         )}
@@ -361,6 +474,31 @@ const AllStudents = () => {
                 </table>
             </div>
             {isLoader ? <Loader /> : ""}
+            
+            {/* Password Popup */}
+            <PasswordPopup
+                isOpen={showPasswordPopup}
+                onClose={handleClosePasswordPopup}
+                passwordData={passwordData}
+                studentName={selectedStudentName}
+            />
+            
+            <style jsx>{`
+                .restore-password-button:hover {
+                    background: #4f5a9e !important;
+                    transform: translateY(-1px);
+                    box-shadow: 0 2px 4px rgba(97, 102, 174, 0.3);
+                }
+                
+                .restore-password-button:active {
+                    transform: translateY(0);
+                }
+                
+                .action {
+                    text-align: center;
+                    vertical-align: middle;
+                }
+            `}</style>
         </div>
     );
 };
