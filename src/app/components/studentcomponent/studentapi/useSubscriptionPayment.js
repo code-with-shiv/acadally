@@ -131,6 +131,13 @@ export function useSubscriptionPayment({ onSuccess, onError, onUserUpdate, getPl
             email: response.data.data.user_details.email,
             contact: response.data.data.user_details.phone,
           },
+//            method: {
+//   upi: false,
+//   card: true,
+//   netbanking: false,
+//   wallet: false
+// },
+             
           theme: { color: "#FF8A00" },
           modal: {
     ondismiss: function () {
