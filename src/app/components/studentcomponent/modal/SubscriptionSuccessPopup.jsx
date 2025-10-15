@@ -48,7 +48,8 @@ const SubscriptionSuccessPopup = ({
               : `Your subscription has been upgraded to our premium ${plan.title} plan`}
           </p>
           <div
-            className={`subscription-card ${plan.name.replace("_", "-")}-card`}
+            // className={`subscription-card b2b-elite-card ${plan.name.replace("_", "-")}-card`}
+            className={`subscription-card b2b-elite-card`}
             style={{ padding: "20px" }}
           >
             <div

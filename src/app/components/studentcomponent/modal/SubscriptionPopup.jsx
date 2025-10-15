@@ -255,6 +255,19 @@ useEffect(() => {
    
   };
   
+
+  const getMaxDiscountPercentage = () => {
+  if (!plansData?.available_plans?.length) return 0;
+  
+  const maxDiscount = Math.max(
+    ...plansData.available_plans.map(plan => 
+      Math.round(((plan.config.original_price - plan.config.discounted_price) / plan.config.original_price) * 100)
+    )
+  );
+  
+  return maxDiscount;
+};
+
 useEffect(() => {
   if (selectedPlanData) {
     setSelectedPlanId(selectedPlanData.name);
@@ -345,7 +358,7 @@ useEffect(() => {
       </div>
 
       <div className="subscription-plans-container" style={{gap:'0'}}>
-        <div className="early-bird-offer">
+        {/* <div className="early-bird-offer">
           <p>
             Upto{" "}
             <span className="discount-text" style={{ color: "#ff8a00" }}>
@@ -353,8 +366,18 @@ useEffect(() => {
             </span>{" "}
             on Early Bird Offers!
           </p>
-        </div>
+        </div> */}
         
+        <div className="early-bird-offer">
+  <p>
+    Upto{" "}
+    <span className="discount-text" style={{ color: "#ff8a00" }}>
+      {getMaxDiscountPercentage()}% off
+    </span>{" "}
+    on Early Bird Offers!
+  </p>
+</div>
+
         {/* Get all plans for the selected plan type */}
         {groupedPlans[selectedPlanData.plan_name]?.map((plan) => {
           const isActive = plan.name === selectedPlanData.name;

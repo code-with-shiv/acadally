@@ -1361,7 +1361,7 @@ const Progress = ({
 
       </div>
       {/* {isLoader || isApiLoader ? <Loader /> : ""} */}
-      {isLoader || isApiLoader || isVasApiLoader ? <Loader /> : ""}
+      {isLoader || isApiLoader || isVasApiLoader || isApiLoaderUp ? <Loader /> : ""}
     </div>
   );
 };

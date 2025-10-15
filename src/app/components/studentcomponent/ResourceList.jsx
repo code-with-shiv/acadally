@@ -1767,7 +1767,7 @@ const ResourceList = ({
             </button>
           </div>
         )}
-        {isLoader || isApiLoader || isVasApiLoader ? <Loader /> : ""}
+        {isLoader || isApiLoader || isVasApiLoader || isApiLoaderUp ? <Loader /> : ""}
         
       </div>
     </>
