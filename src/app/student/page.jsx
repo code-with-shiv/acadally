@@ -1505,7 +1505,7 @@ useEffect(() => {
         </div>
       ))}
 
-      <ChatBotOpen
+      {/* <ChatBotOpen
         aiOpen={aiOpen}
         onClick={() => setAiOpen(true)}
         // title="Chat with AI Assistant"
@@ -1513,7 +1513,7 @@ useEffect(() => {
         chatIconUrl={chatIconUrl}
       />
 
-      <ChatBotScreen isOpen={aiOpen} onToggle={() => setAiOpen(!aiOpen)} chatIconUrl={chatIconUrl} onAllyIconUpdate={() => setAllyIconUpdateTrigger(prev => prev + 1)}/>
+      <ChatBotScreen isOpen={aiOpen} onToggle={() => setAiOpen(!aiOpen)} chatIconUrl={chatIconUrl} onAllyIconUpdate={() => setAllyIconUpdateTrigger(prev => prev + 1)}/> */}
 
       {isLoader || isLoaderApi || cardLoading ? <Loader /> : ""}
     </div>

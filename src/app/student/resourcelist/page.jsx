@@ -89,8 +89,6 @@ export default function ProgressChpt() {
   const [errorMessage, setErrorMessage] = useState("");
   const [isLoaderApi, setIsLoaderApi] = useState(false);
 
-  const [aiOpen, setAiOpen] = useState(false);
-  
 
   useEffect(() => {
     // Set state based on query parameters
@@ -123,6 +121,8 @@ export default function ProgressChpt() {
     lu_idparam,
   ]);
 
+  const [aiOpen, setAiOpen] = useState(false);
+  
   const [allyIconUpdateTrigger, setAllyIconUpdateTrigger] = useState(0);
     const [chatIconUrl, setChatIconUrl] = useState(null);
   const fetchAllyIcon = async () => {
@@ -680,7 +680,7 @@ export default function ProgressChpt() {
 />
 
 
-
+{/* 
 <ChatBotOpen
         aiOpen={aiOpen}
         onClick={() => setAiOpen(true)}
@@ -689,7 +689,7 @@ export default function ProgressChpt() {
         chatIconUrl={chatIconUrl}
       />
 
-      <ChatBotScreen isOpen={aiOpen} onToggle={() => setAiOpen(!aiOpen)} chatIconUrl={chatIconUrl} onAllyIconUpdate={() => setAllyIconUpdateTrigger(prev => prev + 1)}/>
+      <ChatBotScreen isOpen={aiOpen} onToggle={() => setAiOpen(!aiOpen)} chatIconUrl={chatIconUrl} onAllyIconUpdate={() => setAllyIconUpdateTrigger(prev => prev + 1)}/> */}
 
         {visibleBadges.map((badge, index) => (
           <div className="modal-overlay" key={index}>

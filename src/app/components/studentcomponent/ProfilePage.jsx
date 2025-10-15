@@ -44,6 +44,7 @@ const ProfilePage = ({ subjectData, studentId }) => {
   const [errorMessage, setErrorMessage] = useState("");
   const [isLoaderApi, setIsLoaderApi] = useState(false);
 
+  
   const showApiError = (apiUrl, error, requestData = null) => {
     let msg = `API Error: ${apiUrl}`;
     if (error?.response?.data?.message) {
@@ -794,8 +795,8 @@ const ProfilePage = ({ subjectData, studentId }) => {
           selectedPlan={selectedPlan}
           onSelectPlan={handlePlanSelect}
           // onPayNow={handlePayNow}
-          onPayNow={(appliedCoupon) =>
-            handlePayNowUpgrade(selectedPlan, appliedCoupon)
+          onPayNow={(new_plan_id,appliedCoupon,amount) =>
+            handlePayNowUpgrade(new_plan_id,appliedCoupon, amount)
           }
           formatDate={formatDate}
           calculateRemainingAmount={calculateRemainingAmount}

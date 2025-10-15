@@ -45,9 +45,7 @@ const faqList = [
   },
   {
     question: "What happens to my present subscription if I upgrade my plan?",
-    answer: `
-        The added duration of the new plan you choose will be added to your subscription period.
-      `,
+    answer: `The amount for the remaining days of your present subscription will be refunded and the expiry date of your subscription will be updated.`,
   },
   {
     question: "Is the payment I make on AcadAlly secure?",
@@ -1259,15 +1257,28 @@ const SubscriptionDetails = ({ studentId }) => {
 
       {isSubscriptionsPopup && (
         <SubscriptionPopup
+          // open={isSubscriptionsPopup}
+          // onClose={() => setIsSubscriptionsPopup(false)}
+          // plansData={isSubscriptionsData}
+          // selectedPlan={selectedPlan}
+          // onSelectPlan={handlePlanSelect}
+          // // onPayNow={() => handlePayNow(selectedPlan, userData)}
+          // onPayNow={(appliedCoupon) =>
+          //   handlePayNow(selectedPlan, userData, appliedCoupon)
+          // }
           open={isSubscriptionsPopup}
-          onClose={() => setIsSubscriptionsPopup(false)}
-          plansData={isSubscriptionsData}
-          selectedPlan={selectedPlan}
-          onSelectPlan={handlePlanSelect}
-          // onPayNow={() => handlePayNow(selectedPlan, userData)}
-          onPayNow={(appliedCoupon) =>
-            handlePayNow(selectedPlan, userData, appliedCoupon)
-          }
+    onClose={() => setIsSubscriptionsPopup(false)}
+    plansData={isSubscriptionsData}
+    // onPayNow={(planId) => {
+    //   console.log('Received planId in HomeAssignedChapter:', planId);
+    //   console.log('Type of planId:', typeof planId);
+    //   handlePayNow(planId);
+    // }}
+    onPayNow={(planId,appliedCoupon,amount) => {
+      console.log('Received planId in HomeAssignedChapter:', planId);
+      console.log('Type of planId:', typeof planId);
+      handlePayNow(planId,appliedCoupon,amount);
+    }}
         />
       )}
 
@@ -1288,6 +1299,24 @@ const SubscriptionDetails = ({ studentId }) => {
         />
       )}
 
+
+
+
+{/* 
+<UpgradePlanPopup
+          open={upgradePlanPopup}
+          onClose={() => setUpgradePlanPopup(false)}
+          plansData={isSubscriptionsData.data}
+          selectedPlan={selectedPlan}
+          onSelectPlan={handlePlanSelect}
+          // onPayNow={handlePayNow}
+          onPayNow={(new_plan_id,appliedCoupon,amount) =>
+            handlePayNowUpgrade(new_plan_id,appliedCoupon, amount)
+          }
+          formatDate={formatDate}
+          calculateRemainingAmount={calculateRemainingAmount}
+        /> */}
+
       {upgradePlanPopup && (
         <UpgradePlanPopup
           open={upgradePlanPopup}
@@ -1297,8 +1326,8 @@ const SubscriptionDetails = ({ studentId }) => {
           onSelectPlan={handlePlanSelect}
           // onPayNow={handlePayNowUpgrade}
           // onPayNow={() => handlePayNowUpgrade(selectedPlan)}
-          onPayNow={(appliedCoupon) =>
-            handlePayNowUpgrade(selectedPlan, appliedCoupon)
+          onPayNow={(new_plan_id,appliedCoupon,amount) =>
+            handlePayNowUpgrade(new_plan_id,appliedCoupon, amount)
           }
           formatDate={formatDate}
           calculateRemainingAmount={calculateRemainingAmount}

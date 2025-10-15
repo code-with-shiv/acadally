@@ -91,7 +91,7 @@ export default function StudentWeb() {
         const res = await axiosInstance.get(
           `/studentapis/r-tab?made_by=student`
         );
-        setMyRevisionTests(res.data?.data || []);
+        setMyRevisionTests(res?.data || []);
       } catch (error) {
         setMyRevisionTests([]);
       } finally {

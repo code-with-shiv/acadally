@@ -646,7 +646,7 @@ const handleOverlayClick = (e) => {
   handleBuyGemsFromCoins={handleBuyGemsFromCoins}
 />
 
-
+{/* 
 <ChatBotOpen
         aiOpen={aiOpen}
         onClick={() => setAiOpen(true)}
@@ -655,7 +655,7 @@ const handleOverlayClick = (e) => {
         chatIconUrl={chatIconUrl}
       />
 
-      <ChatBotScreen isOpen={aiOpen} onToggle={() => setAiOpen(!aiOpen)} chatIconUrl={chatIconUrl} onAllyIconUpdate={() => setAllyIconUpdateTrigger(prev => prev + 1)}/>
+      <ChatBotScreen isOpen={aiOpen} onToggle={() => setAiOpen(!aiOpen)} chatIconUrl={chatIconUrl} onAllyIconUpdate={() => setAllyIconUpdateTrigger(prev => prev + 1)}/> */}
 
       {showErrorPopup && (
         <ErrorPopup

@@ -1905,16 +1905,24 @@ const Progress = ({
 
           {isSubscriptionsPopup && (
             <SubscriptionPopup
+              // open={isSubscriptionsPopup}
+              // onClose={() => setIsSubscriptionsPopup(false)}
+              // plansData={isSubscriptionsData.data}
+              // selectedPlan={selectedPlan}
+              // onSelectPlan={handlePlanSelect}
+              // // onPayNow={handlePayNow}
+              // // onPayNow={() => handlePayNow(selectedPlan, userData)}
+              // onPayNow={(appliedCoupon) =>
+              //   handlePayNow(selectedPlan, userData, appliedCoupon)
+              // }
               open={isSubscriptionsPopup}
-              onClose={() => setIsSubscriptionsPopup(false)}
-              plansData={isSubscriptionsData.data}
-              selectedPlan={selectedPlan}
-              onSelectPlan={handlePlanSelect}
-              // onPayNow={handlePayNow}
-              // onPayNow={() => handlePayNow(selectedPlan, userData)}
-              onPayNow={(appliedCoupon) =>
-                handlePayNow(selectedPlan, userData, appliedCoupon)
-              }
+    onClose={() => setIsSubscriptionsPopup(false)}
+    plansData={isSubscriptionsData.data}
+    onPayNow={(planId,appliedCoupon,amount) => {
+      console.log('Received planId in HomeAssignedChapter:', planId);
+      console.log('Type of planId:', typeof planId);
+      handlePayNow(planId,appliedCoupon,amount);
+    }}
             />
           )}
 

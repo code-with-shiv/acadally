@@ -1119,6 +1119,39 @@ const BoosterQuiz = ({
                     height={85}
                   />
                 </div>
+
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                    marginTop: "22px",
+                    gap: "4px",
+                  }}
+                >
+                  <span
+                    style={{
+                      fontWeight: "bold",
+                      fontSize: "18px",
+                      color: "#3EA8FF",
+                    }}
+                  >
+                    You’ve Earned
+                  </span>
+                  <span
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      fontWeight: "bold",
+                      fontSize: "20px",
+                      color: "#535353",
+                    }}
+                  >
+                    <Image src={coin} alt="Coin" style={{ marginRight: "6px" }} /> 30 Coins
+                  </span>
+                </div>
+
                 <div className="quiz-popup-btn" style={{ marginTop: "60px" }}>
                   <button
                     className="btn-rgt"

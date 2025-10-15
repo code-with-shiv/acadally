@@ -9,9 +9,6 @@ import { MathJax, MathJaxContext } from "better-react-mathjax";
 import Arrowcollapse from "../../../../../public/images/studentimg/Arrowcollapse.svg";
 import Arrowexpand from "../../../../../public/images/studentimg/Arrowexpand.svg";
 
-
-
-
 import {
   submitChatFeedback,
   getStudentCounter,
@@ -88,7 +85,11 @@ const ChatBotScreen = ({
   setFirstReviewCall,
   firstReviewCall = false,
   chatIconUrl,
-  onAllyIconUpdate
+  onAllyIconUpdate,
+  setAcadAllyProPopup =false,
+  userData,
+  setIsSubscriptionsPopup = false,
+  setUpgradePlanPopup = false
 }) => {
   console.log("ChatBotScreen props:", {
     review_my_attempt,
@@ -3142,9 +3143,37 @@ const selectedText = cleanUserInput(option.text);
                   queries used today
                 </span>
               </div>
-              {/* <button className="ai-subscribe-btn">
+              {!userData?.plan_access?.chat_bot_access && (
+              <button className="ai-subscribe-btn" 
+              disabled={aiStreaming}
+              style={{cursor: aiStreaming ? "not-allowed" : "pointer"}}
+              onClick={()=>{
+                  // Close the chatbot
+                    onToggle();
+                    handleNewChat();
+
+                if(userData?.is_valid_plan && userData?.plan_access?.chat_bot_access){ 
+
+                    console.log("Upgrade button clicked");
+                    }else{
+                      if(userData?.is_b2c){
+                       
+                         if(userData?.subscription_id != null && userData?.plan_access?.unlimited_revision_access == false){
+                            setUpgradePlanPopup(true);
+                          }else{
+                          setIsSubscriptionsPopup(true);
+                        }
+
+                      }else{
+
+                        setAcadAllyProPopup(true);
+                      }
+                    }
+
+              }}>
                 {subscribeButtonText}
-              </button> */}
+              </button>
+              )}
             </div>
           </div>
 
@@ -4012,12 +4041,12 @@ const selectedText = cleanUserInput(option.text);
                                   rows="4" // Default to 3 rows
                                   autoFocus
                                   ref={(el) => {
-        if (el) {
-          // Move cursor to end
-          const length = el.value.length;
-          el.setSelectionRange(length, length);
-          el.focus();
-        }
+        // if (el) {
+        //   // Move cursor to end
+        //   const length = el.value.length;
+        //   el.setSelectionRange(length, length);
+        //   el.focus();
+        // }
       }}
                                   onKeyDown={(e) => {
                                     if (aiStreaming) return;
@@ -5054,17 +5083,42 @@ const selectedText = cleanUserInput(option.text);
                 />
                 <h2 className="limit-reached-title">Daily Limit Reached!</h2>
                 <p className="limit-reached-text">
-                  Subscribe to unlock the full experience.
+                  {userData?.is_valid_plan && userData?.plan_access?.chat_bot_access ? (
+                    <>
+                      New queries unlock at <strong>12:00 AM</strong> - Ally will be waiting with fresh answers!
+                    </>
+                  ) : (
+                    "Subscribe to unlock the full experience."
+                  )}
                 </p>
                 <button
                   className="selected-btn"
                   onClick={() => {
+
+                     // Close the chatbot
+                    onToggle();
+                    handleNewChat();
                     // Handle upgrade button click - you can add your upgrade logic here
+                    if(userData?.is_valid_plan && userData?.plan_access?.chat_bot_access){ 
                     console.log("Upgrade button clicked");
+                    }else{
+                      if(userData?.is_b2c){
+                      // setIsSubscriptionsPopup(true);
+
+                      if(userData?.subscription_id != null && userData?.plan_access?.unlimited_revision_access == false){
+        setUpgradePlanPopup(true);
+      }else{
+      setIsSubscriptionsPopup(true);
+    }
+                      }else{
+                        setAcadAllyProPopup(true);
+                      }
+                    }
+                    
                     // For example, redirect to subscription page or open upgrade modal
                   }}
                 >
-                  Upgrade
+                 {userData?.is_valid_plan && userData?.plan_access?.chat_bot_access ? 'Go to journey' : "Upgrade"} 
                 </button>
               </div>
             )}

@@ -41,15 +41,17 @@ export function useSubscriptionPayment({ onSuccess, onError, onUserUpdate, getPl
     }
   };
 
-  const handlePayNow = async (selectedPlan, userDetails,appliedCoupon = '') => {
+  const handlePayNow = async (selectedPlan,appliedCoupon = '',amount = 0) => {
     if (!selectedPlan) return;
     setIsApiLoader(true);
+    console.log('Selected plan in useSubscriptionPayment:', selectedPlan);
     try {
       const response = await axiosInstance.post(
         "/studentapis/create_subscription",
         { 
       plan_name: selectedPlan,
       ...(appliedCoupon && { coupon_code: appliedCoupon }),
+      ...(amount > 0 && { amount: amount })
     }
       );
       if (

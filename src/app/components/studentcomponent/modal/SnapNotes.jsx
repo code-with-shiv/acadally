@@ -729,12 +729,14 @@ const SnapNotes = ({
                             return;
                             // }
                           }
-                          // Default logic
-                          userData?.is_valid_plan
-                            ? handleVideoClick(
-                                flashcards[currentCard]?.videoUrl
-                              )
-                            : setShowUpgradePopup(true);
+                          // B2B user logic (when is_b2c is false) - Your current case
+                        if (userData?.is_valid_plan && userData?.plan_access?.video_access) {
+                          // User has valid plan and video access - play video
+                          handleVideoClick(flashcards[currentCard]?.videoUrl);
+                        } else {
+                          // User doesn't have valid plan or video access - show upgrade popup
+                          setShowUpgradePopup(true);
+                        }
                         }}
                       >
                         <Image
