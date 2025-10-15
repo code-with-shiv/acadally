@@ -143,6 +143,7 @@ export default function StudentWeb() {
                             
                               const { handlePayNowUpgrade, isApiLoaderUp } = useUpgradeSubscription({
                                 onSuccess: (plan) => {
+                                  setReCallUserData((prev) => (prev === 1 ? 0 : 1));
                                   setPlanData(plan);
                                   setUpgradeSuccessfulPopup(true);
                                   setUpgradePlanPopup(false);
@@ -162,14 +163,15 @@ export default function StudentWeb() {
                     
                       const { handlePayNow, isApiLoader } = useSubscriptionPayment({
                         onSuccess: (plan) => {
+                          
+                          setPlanData(plan);
+                          setReCallUserData((prev) => (prev === 1 ? 0 : 1));
+                          setSubscribeSuccessfulPopup(true);
+                          setIsSubscriptionsPopup(false);
                           moengage.track_event("subscription_successful", {
                             user_id: userData?.student_id || "",
                             platform: "Web",
                           });
-                          setPlanData(plan);
-                    
-                          setSubscribeSuccessfulPopup(true);
-                          setIsSubscriptionsPopup(false);
                         },
                         onError: (msg, endpoint, param = null) => {
                           // showApiError(endpoint, msg, param);
