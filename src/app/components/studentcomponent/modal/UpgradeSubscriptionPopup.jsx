@@ -11,7 +11,7 @@ import CurrentPlancalender from "../../../../../public/images/studentimg/current
 
 import CurrentPlanwallet from "../../../../../public/images/studentimg/currentPlanwallet.svg";
 import Nextbillingrightarrow from "../../../../../public/images/studentimg/nextbillingrightarrow.svg";
-import InfoTooltip from "../../../../../public/images/studentimg/infoTooltip.svg"; // Add this import
+import InfoTooltip from "../../../../../public/images/studentimg/InfoTooltip.svg"; // Add this import
 
 const UpgradePlanPopup = ({
   open,
