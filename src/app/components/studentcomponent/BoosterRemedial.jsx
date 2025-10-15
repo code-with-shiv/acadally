@@ -2754,6 +2754,7 @@ const BoosterRemedial = ({
       )}
 
       {isLoader || isApiLoader || isVasApiLoader ? <LoaderPaa /> : ""}
+      
     </div>
   );
 };

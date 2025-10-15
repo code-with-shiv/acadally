@@ -2199,6 +2199,7 @@ const Progress = ({
             )}
         </div>
       {isLoader || isApiLoader ? <Loader /> : ""}
+      
     </div>
   );
 }; 

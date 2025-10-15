@@ -1218,6 +1218,7 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
           </div>
         </div>
       )}
+      {/* {isLoader ? <Loader /> : ""} */}
       {isLoader ? <Loader /> : ""}
     </div>
   );

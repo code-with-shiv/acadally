@@ -1559,6 +1559,7 @@ if(userData?.is_b2c === true){
       )}
 
       {isLoader || isApiLoader || isVasApiLoader ? <Loader /> : ""}
+      
     </div>
   );
 };

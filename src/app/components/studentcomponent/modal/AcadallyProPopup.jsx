@@ -57,16 +57,6 @@ const toggleOrderSummary = () => {
   };
 
 
-
-  
-// Update useEffect:
-useEffect(() => {
-  if (open) {
-
-    clearCouponState(); // Clear coupon state when popup opens
-  }
-}, [open]);
-
   // Add these functions after your existing helper functions:
 
   const formatDateForUpgrade = (dateString) => {
@@ -268,8 +258,34 @@ const calculateFinalTotal = () => {
   }, []);
 
 
-  useEffect(() => {
+//   useEffect(() => {
+//   if (open) {
+//     const fetchData = async () => {
+//       setIsLoadingPlans(true);
+//       try {
+//         // Fetch plans data using the imported function
+//         const plansResponse = await getStudentPlans();
+//         if (plansResponse && plansResponse.data) {
+//           console.log("Plans data:", plansResponse);
+//           console.log("Upgrade plans:", plansResponse.data.upgrade_plan);
+//           setPlansData(plansResponse);
+//         }
+//       } catch (error) {
+//         console.error("Error fetching data:", error);
+//       } finally {
+//         setIsLoadingPlans(false);
+//       }
+//     };
+//     fetchData();
+//   }
+// }, [open]);
+
+
+// Update the useEffect that fetches plans data:
+useEffect(() => {
   if (open) {
+    clearCouponState(); // Clear coupon state when popup opens
+    setShowEliteSmartProPopup(false); // Reset popup state when main popup opens
     const fetchData = async () => {
       setIsLoadingPlans(true);
       try {
@@ -279,6 +295,30 @@ const calculateFinalTotal = () => {
           console.log("Plans data:", plansResponse);
           console.log("Upgrade plans:", plansResponse.data.upgrade_plan);
           setPlansData(plansResponse);
+          
+          // AUTO-SELECT THE HIGHEST PRICED PLAN (Elite) AS DEFAULT
+          if (plansResponse.data.upgrade_plan && plansResponse.data.upgrade_plan.length > 0) {
+            // Find the plan with highest price (Elite)
+            const highestPricedPlan = plansResponse.data.upgrade_plan.reduce((prev, current) => {
+              return (prev.plan_price > current.plan_price) ? prev : current;
+            });
+            
+            // Determine plan type based on name
+            const planType = highestPricedPlan.plan_name.toLowerCase().includes('elite') ? 'elite' :
+                             highestPricedPlan.plan_name.toLowerCase().includes('smart') ? 'smart' : 'pro';
+            
+            // Set as default selected plan
+            setActivePlan(planType);
+            setSelectedPlanType(planType);
+            setPlanType(planType);
+            setCurrentPlan(highestPricedPlan);
+            
+            // Get plan content for the selected plan
+            const content = getPlanContent(planType);
+            setPlanContent(content);
+            
+            console.log("Auto-selected highest priced plan:", highestPricedPlan.plan_name);
+          }
         }
       } catch (error) {
         console.error("Error fetching data:", error);
@@ -447,11 +487,12 @@ const getCurrentPlanDisplayName = (planName) => {
             >
               <div className="subscription-card-left">
                 <h3>{getPlanByName("Elite")?.plan_name || "AcadAlly Elite"}</h3>
+
                 <p className="duration">
                   Academic year :{" "}
                   <span style={{ fontWeight: "700" }}>
-                    {`${currentPlan?.start_date} to ${currentPlan?.end_date}`}
-                  </span>
+                  {`${getPlanByName("Elite")?.start_date} to ${getPlanByName("Elite")?.end_date}`}
+                </span>
                 </p>
 
                 <ul style={{ padding: "0px", margin: "0px" }}>
@@ -538,7 +579,7 @@ const getCurrentPlanDisplayName = (planName) => {
                 <p className="duration">
                   Academic year :{" "}
                   <span style={{ fontWeight: "700" }}>
-                    {`${currentPlan?.start_date} to ${currentPlan?.end_date}`}
+                   {`${getPlanByName("Smart")?.start_date} to ${getPlanByName("Smart")?.end_date}`}
                   </span>
                 </p>
 
@@ -623,7 +664,7 @@ const getCurrentPlanDisplayName = (planName) => {
                 <p className="duration">
                   Academic year :{" "}
                   <span style={{ fontWeight: "700" }}>
-                    {`${currentPlan?.start_date} to ${currentPlan?.end_date}`}
+                    {`${getPlanByName("pro")?.start_date} to ${getPlanByName("pro")?.end_date}`}
                   </span>
                 </p>
 
@@ -766,7 +807,7 @@ const getCurrentPlanDisplayName = (planName) => {
                   </div>
                 </div>
 
-                {/* Render features dynamically from API */}
+               
                 {currentPlan?.details?.map((feature, index) => (
                   <div key={index} className="b2b-feature-item">
                     <Image
@@ -803,54 +844,11 @@ const getCurrentPlanDisplayName = (planName) => {
                                   handleTooltipClick("videos-tooltip-1", e)
                                 }
                                 className={planContent.highlightClass}
+                                style={{ cursor: "pointer" }}
                               >
                                 {videoUrlData?.lu_name?.length} bite-sized
                                 Videos
                               </span>
-                              {/* {activeTooltip === "videos-tooltip-1" && (
-                            <div className="locktooltip-container-click">
-                              <div
-                                className="locktooltip-click1"
-                                ref={tooltipRef}
-                                style={{
-                                  top: "15px",
-                                  left: "0px",
-                                  position: "absolute",
-                                  zIndex: 1000,
-                                }}
-                              >
-                                <div className="locktooltip-content-video">
-                                  <div className="locktooltip-row">
-                                    <div className="locktooltip-icon">
-                                      <Image
-                                        src={lockVideoIcon}
-                                        alt="Video Icon"
-                                        width={15}
-                                        height={15}
-                                      />
-                                    </div>
-                                    <span className="locktooltip-text">
-                                      Introduction to Algebra
-                                    </span>
-                                  </div>
-                                  <div className="locktooltip-row">
-                                    <div className="locktooltip-icon">
-                                      <Image
-                                        src={lockVideoIcon}
-                                        alt="Video Icon"
-                                        width={15}
-                                        height={15}
-                                      />
-                                    </div>
-                                    <span className="locktooltip-text">
-                                      And 149+ more videos...
-                                    </span>
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                          )} */}
-
                               {activeTooltip === "videos-tooltip-1" && (
                                 <div className="locktooltip-container-click">
                                   <div
@@ -907,6 +905,7 @@ const getCurrentPlanDisplayName = (planName) => {
                                   handleTooltipClick("videos-tooltip-2", e)
                                 }
                                 className={planContent.highlightClass}
+                                 style={{ cursor: "pointer" }}
                               >
                                 {videoUrlData?.topic_list?.length} long-form
                                 Videos
@@ -964,7 +963,6 @@ const getCurrentPlanDisplayName = (planName) => {
                 ))}
               </div>
 
-              {/* Coupon Section */}
              <div className="coupon-section" style={{ margin: "0px" }}>
   <label className="coupon-label">Coupon Code</label>
   <div className={`coupon-input-row ${couponStatus === 'success' ? 'coupon-applied' : ''}`}>
@@ -1010,7 +1008,7 @@ const getCurrentPlanDisplayName = (planName) => {
     )}
   </div>
   
-  {/* Show coupon message */}
+  
   {couponMessage && (
     <div 
       className={`coupon-message ${couponStatus}`}
@@ -1037,24 +1035,7 @@ const getCurrentPlanDisplayName = (planName) => {
                 }}
               >
                 <div style={{ width: "70%" }}>
-                  {/* <div className={planContent.amountSectionClass}>
-                    <p>₹{currentPlan?.plan_price || 4999}</p>
-                    <div
-                      className="original-price-container"
-                      style={{ margin: "0px" }}
-                    >
-                      <span className="original-price">
-                        ₹{currentPlan?.strike_price || 12000}
-                      </span>
-                      <Image
-                        src={Originalpriceline}
-                        alt="strikethrough"
-                        width={60}
-                        height={8}
-                        className="price-strikethrough-img"
-                      />
-                    </div>
-                  </div> */}
+                  
 
 
 
@@ -1144,20 +1125,7 @@ const getCurrentPlanDisplayName = (planName) => {
 
                 </div>
 
-                {/* <button
-                  className={planContent.payButtonClass}
-                  onClick={() => handleVasPayNow(currentPlan?.plan_id)}
-                   disabled={isVasApiLoader}
-                   style={{
-                      opacity: isVasApiLoader ? 0.6 : 1,
-                      cursor: isVasApiLoader ? 'not-allowed' : 'pointer',
-                      backgroundColor: isVasApiLoader ? '#cccccc' : undefined,
-                      transition: 'all 0.3s ease',
-                    }}
-                >
-                 {isVasApiLoader ? 'Processing...' : 'Pay now'}
-                </button> */}
-
+              
                 <button
   className={planContent.payButtonClass}
   onClick={() => handleVasPayNow(currentPlan?.plan_id, appliedCoupon)}

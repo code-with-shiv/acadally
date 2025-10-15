@@ -1449,7 +1449,8 @@ const Quiz = () => {
       )} 
 
 
-        {isLoader || (loading && <Loader />)}
+        {/* {isLoader || (loading && <Loader />)} */}
+        {isLoader || isApiLoader || isVasApiLoader || loading? <Loader /> : ""}
       </MathJaxContext>
     </div>
   );

@@ -1722,6 +1722,7 @@ const SubscriptionDetails = ({ studentId }) => {
       )}
 
       {isLoader || isApiLoader || isApiLoaderUp ? <Loader /> : ""}
+      
     </div>
   );
 };

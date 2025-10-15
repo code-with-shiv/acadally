@@ -56,7 +56,8 @@ const Prepare = () => {
                 <FaChevronRight style={{ color: '#FF8A00'}} />
             </div> */}
       </div>
-      {isLoader && <Loader />}
+      {/* {isLoader && <Loader />} */}
+      {isLoader ? <Loader /> : ""}
     </div>
   );
 };

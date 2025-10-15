@@ -283,7 +283,7 @@ const UpgradePlanPopup = ({
                 <h4>Next Billing on</h4>
                 <div className="next-billing-dates">
                   <p>{formatTimestamp(plansData.current_plan.charge_at)}</p>
-                  <button>
+                  {/* <button>
                     Change Plan
                     <Image
                       src={Nextbillingrightarrow}
@@ -291,7 +291,7 @@ const UpgradePlanPopup = ({
                       width={20}
                       height={20}
                     />
-                  </button>
+                  </button> */}
                 </div>
               </div>
             </div>
