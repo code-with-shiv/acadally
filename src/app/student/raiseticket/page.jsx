@@ -402,7 +402,7 @@ export default function StudentWeb() {
   handleBuyGemsFromCoins={handleBuyGemsFromCoins}
 />
 
-
+{/* 
 <ChatBotOpen
         aiOpen={aiOpen}
         onClick={() => setAiOpen(true)}
@@ -412,7 +412,7 @@ export default function StudentWeb() {
       />
 
       <ChatBotScreen isOpen={aiOpen} onToggle={() => setAiOpen(!aiOpen)} chatIconUrl={chatIconUrl} onAllyIconUpdate={() => setAllyIconUpdateTrigger(prev => prev + 1)}/>
-
+ */}
 
     </div>
   );

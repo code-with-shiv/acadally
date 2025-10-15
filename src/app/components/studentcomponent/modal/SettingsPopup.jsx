@@ -99,7 +99,7 @@ export default function SettingsPopup({ onClose }) {
           </div>
 
           {/* Half Yearly Plan */}
-          {/* <div className="subscription-card b2c-half-yearly-card">
+          <div className="subscription-card b2c-half-yearly-card">
             <div className="subscription-card-left">
               <h3>Half Yearly</h3>
               <p className="duration">6 Months</p>
@@ -130,7 +130,7 @@ export default function SettingsPopup({ onClose }) {
                 </div>
               </div>
             </div>
-          </div> */}
+          </div>
 
           {/* Quarterly Plan */}
           <div className="subscription-card b2c-quarterly-card">
