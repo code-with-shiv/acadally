@@ -175,6 +175,7 @@ const ResourceList = ({
                               
                                 const { handlePayNowUpgrade, isApiLoaderUp } = useUpgradeSubscription({
                                   onSuccess: (plan) => {
+                                    setReCallUserData((prev) => (prev === 1 ? 0 : 1))
                                     setPlanData(plan);
                                     setUpgradeSuccessfulPopup(true);
                                     setUpgradePlanPopup(false);
@@ -403,22 +404,7 @@ const ResourceList = ({
       setIsloader(true);
       try {
         const storedData = localStorage.getItem("userData");
-        // if (storedData) {
-        //   const parsedData = JSON.parse(storedData);
-
-        // --- STATIC TESTING BLOCK START ---
-        // Simulate trial started 0 days ago (shows 14 Days Left)
-        // parsedData.start_on = Math.floor(Date.now() / 1000);
-
-        // Simulate trial started 13 days ago (shows 1 Day Left)
-        // parsedData.start_on = Math.floor(Date.now() / 1000) - (13 * 24 * 60 * 60);
-
-        // Simulate trial started 13 days and 23 hours ago (shows countdown)
-        // parsedData.start_on = Math.floor(Date.now() / 1000) - (13 * 24 * 60 * 60) - (23 * 60 * 60);
-
-        // Simulate trial expired (shows Trial Expired)
-        // parsedData.start_on = Math.floor(Date.now() / 1000) - (14 * 24 * 60 * 60) - 1;
-        // --- STATIC TESTING BLOCK END ---
+       console.log("Stored userData:new", storedData);
         if (storedData) {
           const parsedData = JSON.parse(storedData);
           setUserData(parsedData);

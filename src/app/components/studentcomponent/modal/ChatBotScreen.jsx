@@ -2888,7 +2888,7 @@ const selectedText = cleanUserInput(option.text);
                 className="ai-header-icon" 
                 onClick={!ExploreKnowledge && !review_my_attempt ? handleAllyProfileOpen : undefined}
                 style={{ 
-                  cursor: !ExploreKnowledge && !review_my_attempt ? 'pointer' : 'default' 
+                  cursor: !ExploreKnowledge && !review_my_attempt ? 'pointer' : 'default'
                 }}
               >
                 <Image
@@ -2899,11 +2899,12 @@ const selectedText = cleanUserInput(option.text);
                 />
               </div>
               <span>{headerTitle}</span>
+              {/* !ExploreKnowledge && !review_my_attempt ?  */}
               <div 
                 className="ai-header-icon" 
-                onClick={!ExploreKnowledge && !review_my_attempt ? handleAllyProfileOpen : undefined}
+                onClick={ !aiStreaming ? handleAllyProfileOpen : undefined}
                 style={{ 
-                  cursor: !ExploreKnowledge && !review_my_attempt ? 'pointer' : 'default' 
+                  cursor: !aiStreaming ? 'pointer' : 'default' 
                 }}
               >
                 <Image
