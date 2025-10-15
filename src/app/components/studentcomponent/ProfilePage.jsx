@@ -434,35 +434,38 @@ const ProfilePage = ({ subjectData, studentId }) => {
                             </div>
                             <div className="renewal-info">
                               {(() => {
-                                const planMap = {
-                                  yearly: {
-                                    label: "yearly",
-                                    multiplier: 12,
-                                    months: 12,
-                                  },
-                                  half_yearly: {
-                                    label: "half yearly",
-                                    multiplier: 6,
-                                    months: 6,
-                                  },
-                                  quarterly: {
-                                    label: "quarterly",
-                                    multiplier: 3,
-                                    months: 3,
-                                  },
-                                  monthly: {
-                                    label: "monthly",
-                                    multiplier: 1,
-                                    months: 1,
-                                  },
-                                };
-                                const plan = planMap[userData?.plan_name];
-                                if (!plan || !userData?.per_month) return "—";
-                                const total =
-                                  userData.per_month * plan.multiplier;
+                                // const planMap = {
+                                //   yearly: {
+                                //     label: "yearly",
+                                //     multiplier: 12,
+                                //     months: 12,
+                                //   },
+                                //   half_yearly: {
+                                //     label: "half yearly",
+                                //     multiplier: 6,
+                                //     months: 6,
+                                //   },
+                                //   quarterly: {
+                                //     label: "quarterly",
+                                //     multiplier: 3,
+                                //     months: 3,
+                                //   },
+                                //   monthly: {
+                                //     label: "monthly",
+                                //     multiplier: 1,
+                                //     months: 1,
+                                //   },
+                                // };
+                                // const plan = planMap[userData?.plan_name];
+                                // if (!plan || !userData?.per_month) return "—";
+                                // const total =
+                                //   userData.per_month * plan.multiplier;
                                 return (
                                   <p>
-                                    ₹{userData?.discounted_price} {plan.label}
+                                    {/* ₹{userData?.discounted_price} {plan.label}
+                                     */}
+
+                                     ₹{userData?.per_month} / month
                                   </p>
                                 );
                               })()}
