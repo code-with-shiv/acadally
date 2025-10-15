@@ -41,8 +41,17 @@ const ResourceSnapnote = () => {
     const [paginationData, setPaginationData] = useState(null);
     const [currentPage, setCurrentPage] = useState(1);
     const [pageSize] = useState(12); // Fixed page size
-    const [globalSearchQuery, setGlobalSearchQuery] = useState("");
-    const [searchTimeout, setSearchTimeout] = useState(null);
+    const [debouncedSearchQuery, setDebouncedSearchQuery] = useState("");
+
+    // Debounce search query to avoid excessive API calls
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            setDebouncedSearchQuery(searchQuery);
+            setCurrentPage(1); // Reset to first page on new search
+        }, 500); // 500ms delay
+
+        return () => clearTimeout(timer);
+    }, [searchQuery]);
 
     // Dynamic class options from API
     const classOptions = [
@@ -271,9 +280,10 @@ const ResourceSnapnote = () => {
                     topic_id = selectedTopic.value;
                 }
 
-                console.log('Fetching snapnotes with params:', { course_id, chapter_id, topic_id, page: currentPage, page_size: pageSize, search: globalSearchQuery });
+                const searchParam = debouncedSearchQuery.trim() || null;
+                console.log('Fetching snapnotes with params:', { course_id, chapter_id, topic_id, page: currentPage, page_size: pageSize, search: searchParam });
 
-                const response = await fetchSnapnotes(course_id, chapter_id, topic_id, currentPage, pageSize, globalSearchQuery);
+                const response = await fetchSnapnotes(course_id, chapter_id, topic_id, currentPage, pageSize, searchParam);
                 console.log('Snapnotes API Response:', response);
                 
                 if (response?.data?.resources) {
@@ -320,7 +330,7 @@ const ResourceSnapnote = () => {
         };
 
         fetchSnapnotesData();
-    }, [selectedClass, selectedChapter, selectedTopic, currentPage, globalSearchQuery]);
+    }, [selectedClass, selectedChapter, selectedTopic, currentPage, debouncedSearchQuery]);
 
     const handleGoBack = () => {
         if (router && typeof router.back === "function") {
@@ -359,29 +369,6 @@ const ResourceSnapnote = () => {
         setIsModalOpen(false);
         setSelectedSnapnote(null);
     };
-
-    // Handle global search with debouncing
-    const handleGlobalSearch = (value) => {
-        setGlobalSearchQuery(value);
-        setCurrentPage(1); // Reset to first page when searching
-    };
-
-    // Debounce search input
-    useEffect(() => {
-        if (searchTimeout) {
-            clearTimeout(searchTimeout);
-        }
-        const timeout = setTimeout(() => {
-            if (searchQuery !== globalSearchQuery) {
-                handleGlobalSearch(searchQuery);
-            }
-        }, 500);
-        setSearchTimeout(timeout);
-
-        return () => {
-            if (timeout) clearTimeout(timeout);
-        };
-    }, [searchQuery]);
 
     // Pagination handlers
     const handlePageChange = (newPage) => {
@@ -482,7 +469,7 @@ const ResourceSnapnote = () => {
                             type="text"
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
-                            placeholder="Search across all snapnotes..."
+                            placeholder="Search snapnotes..."
                             style={{
                                 width: "100%",
                                 padding: "10px 10px 10px 35px",

@@ -295,7 +295,7 @@ useEffect(() => {
           </button>
         </div>
 
-        <div className="subscription-plans-container">
+        <div className="subscription-plans-container" style={{margin:'0px'}}>
           {Object.entries(groupedPlans).map(([planName, plans]) => {
             // Get the best plan (yearly first, then quarterly)
             const bestPlan = plans.find(p => p.config.plan_type === 'yearly') || plans[0];
