@@ -1721,7 +1721,7 @@ const SubscriptionDetails = ({ studentId }) => {
         </div>
       )}
 
-      {isLoader || isApiLoader || isApiLoaderUp ? <Loader /> : ""}
+      {isLoader || isApiLoader || isApiLoaderUp || isApiLoaderUp? <Loader /> : ""}
       
     </div>
   );

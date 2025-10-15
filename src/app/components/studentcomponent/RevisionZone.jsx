@@ -1558,7 +1558,7 @@ if(userData?.is_b2c === true){
         </div>
       )}
 
-      {isLoader || isApiLoader || isVasApiLoader ? <Loader /> : ""}
+      {isLoader || isApiLoader || isVasApiLoader || isApiLoaderUp? <Loader /> : ""}
       
     </div>
   );

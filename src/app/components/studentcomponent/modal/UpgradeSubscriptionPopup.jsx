@@ -31,6 +31,7 @@ const UpgradePlanPopup = ({
   const [appliedCoupon, setAppliedCoupon] = useState("");
 
     const [selectedPlan, setSelectedPlan] = useState('core');
+  const [isPaymentLoading, setIsPaymentLoading] = useState(false);
   
     
   // ADD MISSING STATE VARIABLES
@@ -136,8 +137,45 @@ const UpgradePlanPopup = ({
     }
   }, [plansData]);
 
+// Reset loading state when popup opens/closes
+  // useEffect(() => {
+  //   if (open) {
 
-  const handleContinue = () => {
+  //      setCouponCode("");
+  //   setCouponStatus(null);
+  //   setCouponMessage("");
+  //   setCouponDiscount(0);
+  //   setAppliedCoupon("");
+
+  //     setIsPaymentLoading(false);
+  //   }
+  // }, [open]);
+
+
+  useEffect(() => {
+  if (open) {
+    // Reset coupon states
+    setCouponCode("");
+    setCouponStatus(null);
+    setCouponMessage("");
+    setCouponDiscount(0);
+    setAppliedCoupon("");
+    
+    // Reset payment loading state
+    setIsPaymentLoading(false);
+    
+    // Reset order summary tooltip
+    setShowOrderSummary(false);
+    
+    // Reset to first available plan (optional)
+    if (plansData?.available_plans?.length > 0) {
+      setSelectedPlan(plansData.available_plans[0].name);
+    }
+  }
+}, [open, plansData]);
+
+
+  const handleContinue = async () => {
     console.log(`Selected plan: ${selectedPlan}`);
     console.log(`Applied coupon: ${appliedCoupon}`);
     console.log(`Final amount: ${calculateFinalTotal()}`);
@@ -148,9 +186,17 @@ const UpgradePlanPopup = ({
   
 
     if (onPayNow) {
-      // Pass plan ID, coupon, and final amount
-      onPayNow(selectedPlan, appliedCoupon, originalAmount);
+      setIsPaymentLoading(true); // Show loading state
+      try {
+        // Pass plan ID, coupon, and original amount
+        await onPayNow(selectedPlan, appliedCoupon, originalAmount);
+      } catch (error) {
+        console.error('Payment error:', error);
+      } finally {
+        setIsPaymentLoading(false); // Hide loading state
+      }
     }
+
   };
 
   // Calculate discount percentage for early bird offer
@@ -202,7 +248,7 @@ const UpgradePlanPopup = ({
           className="popup-header"
           style={{ justifyContent: "space-between", padding: '20px 20px 0px 20px', margin:'0px'}}
         >
-          <h2>Subscription</h2>
+          <h2>Upgrade Plan</h2>
           <div
             style={{
               position: "relative",
@@ -552,14 +598,23 @@ const UpgradePlanPopup = ({
           
           <button 
             className="understood-btn" 
-            onClick={handleContinue}
-            disabled={!selectedPlan}
-            style={{
-              opacity: !selectedPlan ? 0.5 : 1,
-              cursor: !selectedPlan ? 'not-allowed' : 'pointer'
-            }}
+            // onClick={handleContinue}
+            // disabled={!selectedPlan}
+            // style={{
+            //   opacity: !selectedPlan ? 0.5 : 1,
+            //   cursor: !selectedPlan ? 'not-allowed' : 'pointer'
+            // }}
+             onClick={handleContinue}
+  disabled={!selectedPlan || isPaymentLoading}
+  style={{
+    opacity: (!selectedPlan || isPaymentLoading) ? 0.5 : 1,
+    cursor: (!selectedPlan || isPaymentLoading) ? 'not-allowed' : 'pointer',
+    transition: 'all 0.2s ease'
+  }}
           >
-            Pay now
+            {/* Pay now
+             */}
+               {isPaymentLoading ? "Processing..." : "Pay now"}
           </button>
         </div>
         

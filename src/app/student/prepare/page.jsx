@@ -785,7 +785,7 @@ export default function StudentWeb() {
       )} 
       
       {/* {isloader ? <Loader /> : ""} */}
-      {isLoader || isApiLoader || isVasApiLoader ? <Loader /> : ""}
+      {isLoader || isApiLoader || isVasApiLoader || isApiLoaderUp? <Loader /> : ""}
     </div>
   );
 }
