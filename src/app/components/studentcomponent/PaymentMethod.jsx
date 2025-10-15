@@ -54,6 +54,7 @@ const PaymentMethod = ({ subjectData }) => {
         </div>
       </div>
 
+      {/* {isLoader ? <Loader /> : ""} */}
       {isLoader ? <Loader /> : ""}
     </div>
   );

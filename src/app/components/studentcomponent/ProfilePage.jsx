@@ -814,6 +814,7 @@ const ProfilePage = ({ subjectData, studentId }) => {
       />
 
       {isLoader || isApiLoaderUp ? <Loader /> : ""}
+      
     </div>
   );
 };

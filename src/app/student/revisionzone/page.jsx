@@ -473,6 +473,7 @@ export default function StudentWeb() {
 
 
       {isLoader && <Loader />}
+      
     </div>
   );
 }

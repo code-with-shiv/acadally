@@ -852,7 +852,8 @@ const MainContent = ({ courseId, studentId }) => {
           handleChapterClick={handleChapterClick}
         />
       )}
-      {isApiLoader || isLoader ? <Loader /> : ""}
+      {/* {isApiLoader || isLoader ? <Loader /> : ""} */}
+      {isLoader || isApiLoader || isVasApiLoader ? <Loader /> : ""}
     </div>
   );
 };

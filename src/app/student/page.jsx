@@ -1515,7 +1515,7 @@ useEffect(() => {
 
       <ChatBotScreen isOpen={aiOpen} onToggle={() => setAiOpen(!aiOpen)} chatIconUrl={chatIconUrl} onAllyIconUpdate={() => setAllyIconUpdateTrigger(prev => prev + 1)}/> */}
 
-      {isLoader || isLoaderApi || cardLoading ? <Loader /> : ""}
+      {isLoader || isLoaderApi || cardLoading  ? <Loader /> : ""}
     </div>
   );
 }

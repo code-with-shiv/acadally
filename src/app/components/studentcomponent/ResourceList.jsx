@@ -1768,6 +1768,7 @@ const ResourceList = ({
           </div>
         )}
         {isLoader || isApiLoader || isVasApiLoader ? <Loader /> : ""}
+        
       </div>
     </>
   );

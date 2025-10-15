@@ -1424,7 +1424,8 @@ userAnswer={
         />
       )} 
 
-          {isLoader ? <LoaderPaa /> : ""}
+          {/* {isLoader ? <LoaderPaa /> : ""} */}
+          {isLoader || isApiLoader || isVasApiLoader ? <LoaderPaa /> : ""}
         </div>
       </MathJaxContext>
     </div>

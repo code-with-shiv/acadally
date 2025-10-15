@@ -1267,6 +1267,7 @@ const BoosterQuiz = ({
             pauseOnHover
             theme="colored"
           />
+          {/* {isLoader ? <LoaderPaa /> : ""} */}
           {isLoader ? <LoaderPaa /> : ""}
         </div>
       </MathJaxContext>

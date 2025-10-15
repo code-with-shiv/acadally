@@ -366,6 +366,7 @@ const BoosterPaa = ({
           </div>
         </>
       )}
+      {/* {isLoader ? <LoaderPaa /> : ""} */}
       {isLoader ? <LoaderPaa /> : ""}
     </div>
   );

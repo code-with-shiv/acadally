@@ -1913,7 +1913,8 @@ const [isSubscriptionEndedPopUp, setIsSubscriptionEndedPopUp] =
       )} 
 
 
-      {isLoader || isApiLoader ? <Loader /> : ""}
+      {/* {isLoader || isApiLoader ? <Loader /> : ""} */}
+      {isLoader || isApiLoader || isVasApiLoader ? <Loader /> : ""}
     </div>
   );
 };

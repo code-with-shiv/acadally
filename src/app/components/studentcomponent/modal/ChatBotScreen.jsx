@@ -2915,7 +2915,7 @@ const selectedText = cleanUserInput(option.text);
               </div>
             </div>
             <div className="ai-header-btns">
-              {!review_my_attempt && (
+              {!review_my_attempt && !showLimitReachedScreen &&(
                 <div className="ai-settings-container">
                   <button
                     className="ai-settings"
