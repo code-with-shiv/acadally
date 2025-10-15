@@ -12,8 +12,8 @@ const ChatBotOpen = ({
   ariaLabel = "Open AI assistant",
   title = "Ask AcadAlly AI",
   icon = Chatboticon,
-  iconWidth = 60,
-  iconHeight = 60,
+  iconWidth = 50,
+  iconHeight = 50,
   iconAlt = "Chatbot Icon",
   className = "",
   style = {},
@@ -28,6 +28,15 @@ const ChatBotOpen = ({
 }) => {
   const [showButtons, setShowButtons] = useState(false);
 
+
+  
+  // Add debug logging to see when and why component re-renders
+  console.log("ChatBotOpen render - chatIconUrl:", chatIconUrl);
+  console.log("ChatBotOpen render - aiOpen:", aiOpen);
+  console.log("ChatBotOpen render - timestamp:", Date.now());
+
+
+  
   const handleFabClick = () => {
     if (showActionButtons) {
       // If showActionButtons is true, toggle the action buttons
@@ -57,7 +66,7 @@ console.log("ChatBotOpen render - chatIconUrl:", chatIconUrl);
         >
           <button
             className="review-chatbot-action-btn"
-            onClick={handleAttemptSimilar}
+            onClick={()=>{handleAttemptSimilar()}}
             disabled={buttonsDisabled}
           >
             <Image
@@ -70,7 +79,7 @@ console.log("ChatBotOpen render - chatIconUrl:", chatIconUrl);
           </button>
           <button
             className="review-chatbot-action-btn"
-            onClick={handleLearnWithAlly}
+            onClick={()=>{handleLearnWithAlly()}}
             disabled={buttonsDisabled}
           >
             <Image
@@ -103,7 +112,7 @@ console.log("ChatBotOpen render - chatIconUrl:", chatIconUrl);
       >
         <button
           className="ai-fab"
-          onClick={handleFabClick}
+          onClick={()=>{handleFabClick()}}
           disabled={disabled}
           aria-label={ariaLabel}
           title={title}
@@ -116,10 +125,11 @@ console.log("ChatBotOpen render - chatIconUrl:", chatIconUrl);
           }}
         >
           <Image
-            src={chatIconUrl?.icon_url || ''}
+            // src={chatIconUrl?.icon_url || Chatboticon}
+            src={chatIconUrl?.icon_url ? chatIconUrl.icon_url : icon}
             alt={iconAlt}
-            width={50}
-            height={50}
+            width={iconWidth}
+              height={iconHeight}
           />
         </button>
       </div>
@@ -136,7 +146,7 @@ console.log("ChatBotOpen render - chatIconUrl:", chatIconUrl);
             zIndex: 995,
             backgroundColor: "transparent",
           }}
-          onClick={() => setShowButtons(false)}
+          onClick={() => {setShowButtons(false)}}
         />
       )}
     </>

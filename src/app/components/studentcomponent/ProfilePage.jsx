@@ -401,17 +401,25 @@ const ProfilePage = ({ subjectData, studentId }) => {
                       <>
                         <div
                           className="subscription-plan-card"
-                          onClick={() => {
-                            userData?.plan_name !== "yearly"
-                              ? setUpgradePlanPopup(true)
-                              : null;
-                          }}
-                          style={{
-                            cursor:
-                              userData?.plan_name !== "yearly"
-                                ? "pointer"
-                                : "default",
-                          }}
+                         onClick={() => {
+  // Check if user has all three access types
+  const hasAllAccess = userData?.plan_access?.chat_bot_access === true &&
+                      userData?.plan_access?.video_access === true &&
+                      userData?.plan_access?.unlimited_revision_access === true;
+  
+  // Show upgrade popup only if user doesn't have full access (removed plan_name check)
+  if (!hasAllAccess) {
+    setUpgradePlanPopup(true);
+  }
+}}
+                            style={{
+    cursor: (() => {
+      const hasAllAccess = userData?.plan_access?.chat_bot_access === true &&
+                          userData?.plan_access?.video_access === true &&
+                          userData?.plan_access?.unlimited_revision_access === true;
+      return !hasAllAccess ? "pointer" : "default";
+    })()
+  }}
                         >
                           <div>
                             <div className="plan-info">

@@ -152,6 +152,8 @@ const RevisionZone = ({
           setPlanData(plan);
           setUpgradeSuccessfulPopup(true);
           setUpgradePlanPopup(false);
+          setReCallUserData((prev) => (prev === 1 ? 0 : 1));
+        setRstudentRecall((prev) => (prev == 0 ? 1 : 0));
         },
         onError: (msg, endpoint, param = null) => {
           showApiError(endpoint, msg, param);
@@ -167,18 +169,21 @@ const RevisionZone = ({
 
   const { handlePayNow, isApiLoader } = useSubscriptionPayment({
     onSuccess: (plan) => {
-      moengage.track_event("subscription_successful", {
-        user_id: userData?.student_id || "",
-        platform: "Web",
-      });
+     
 
+      
+        setRstudentRecall((prev) => (prev == 0 ? 1 : 0))
       setShowFlashcard(false);
       setReCallUserData((prev) => (prev === 1 ? 0 : 1));
-      setRstudentRecall((prev) => (prev == 0 ? 1 : 0));
+      
       setIsSubscriptionsPopup(false);
       setPlanData(plan);
 
       setSubscribeSuccessfulPopup(true);
+       moengage.track_event("subscription_successful", {
+        user_id: userData?.student_id || "",
+        platform: "Web",
+      });
     },
     onError: (msg, endpoint, param = null) => {
       // showApiError(endpoint, msg, param);
@@ -250,7 +255,7 @@ const RevisionZone = ({
 
   const handleBuyPlan = () => {
 if(userData?.is_b2c === true){
-    if (userData?.is_b2c === true && userData?.is_valid_plan === true && userData?.plan_access?.unlimited_revision_access === false) {
+    if (userData?.is_b2c === true &&  userData?.plan_access?.unlimited_revision_access === false) {
       // B2C user without valid plan - show subscription popup
       // setUpgradePlanPopup
       const plans = isSubscriptionsData?.data?.available_plans || [];
@@ -270,7 +275,7 @@ if(userData?.is_b2c === true){
         setUpgradePlanPopup(true);
       }else{
 
-      if (userData?.subscription_id == null) {
+      if (userData?.is_valid_plan === false && userData?.subscription_id == null) {
         setFreeTrialBtcNew1(true);
       } else {
         setIsSubscriptionEndedPopUp(true);
@@ -287,35 +292,36 @@ if(userData?.is_b2c === true){
 
   const handleCreateRevisionTest = () => {
     console.log("myRevisionTestssssssss", myRevisionTests);
-    // if (userData?.is_b2c === true && userData?.is_valid_plan === true && userData?.plan_access?.unlimited_revision_access === false) {
-    //   // B2C user without valid plan - show subscription popup
-    //   // setUpgradePlanPopup
-    //   const plans = isSubscriptionsData?.data?.available_plans || [];
-    //   let highestPlan = "yearly";
-    //   if (plans.length) {
-    //     const order = { yearly: 3, half_yearly: 2, quarterly: 1 };
-    //     highestPlan =
-    //       plans
-    //         .slice()
-    //         .sort((a, b) => (order[b.name] || 0) - (order[a.name] || 0))[0]
-    //         ?.name || "yearly";
-    //   }
-    //   setSelectedPlan(highestPlan);
+    if(userData?.is_b2c === true){
+    if (userData?.is_b2c === true &&  userData?.plan_access?.unlimited_revision_access === false) {
+      // B2C user without valid plan - show subscription popup
+      // setUpgradePlanPopup
+      const plans = isSubscriptionsData?.data?.available_plans || [];
+      let highestPlan = "yearly";
+      if (plans.length) {
+        const order = { yearly: 3, half_yearly: 2, quarterly: 1 };
+        highestPlan =
+          plans
+            .slice()
+            .sort((a, b) => (order[b.name] || 0) - (order[a.name] || 0))[0]
+            ?.name || "yearly";
+      }
+      setSelectedPlan(highestPlan);
 
-    //   // B2C user without valid plan - show appropriate popup based on subscription status
-    //   if(userData?.subscription_id != null && userData?.plan_access?.unlimited_revision_access == false){
-    //     setUpgradePlanPopup(true);
-    //   }else{
+      // B2C user without valid plan - show appropriate popup based on subscription status
+      if(userData?.subscription_id != null && userData?.plan_access?.unlimited_revision_access == false){
+        setUpgradePlanPopup(true);
+      }else{
 
-      
-    //   if (userData?.subscription_id == null) {
-    //     setFreeTrialBtcNew1(true);
-    //   } else {
-    //     setIsSubscriptionEndedPopUp(true);
-    //   }
-    // }
-    //   return; // Exit early, don't proceed with test creation
-    // }
+      if (userData?.is_valid_plan === false && userData?.subscription_id == null) {
+        setFreeTrialBtcNew1(true);
+      } else {
+        setIsSubscriptionEndedPopUp(true);
+      }
+    }
+      return; // Exit early, don't proceed with test creation
+    }
+  }
     setShowCreatePopup(true);
     setCurrentStep(1);
     setSelectedSubject("");
