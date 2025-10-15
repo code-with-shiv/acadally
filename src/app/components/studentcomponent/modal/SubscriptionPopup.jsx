@@ -688,7 +688,8 @@ useEffect(() => {
   className="understood-btn"
   onClick={() => {
     const planId = selectedPlanId;
-    const amount = calculateFinalTotal();
+    // const amount = calculateFinalTotal();
+    const amount = selectedPlanData?.config?.discounted_price || 0;
     console.log('Sending plan ID:', planId);
     console.log('Applied coupon:', appliedCoupon);
 
