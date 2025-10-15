@@ -6154,7 +6154,7 @@ color: #383838;
 
 .resource-library-card-top{
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 15px;
   width: 100%;
 }

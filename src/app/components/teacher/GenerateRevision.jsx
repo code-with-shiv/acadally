@@ -1848,7 +1848,7 @@ const GenerateRevision = () => {
                 fontWeight: "700",
               }}
             >
-              Select upto 3 chapters to include. Only chapters you&lsquo;ve assigned will be available.
+              Select upto 3 chapters to include.
             </p>
 
             <div className="chapters-grid">

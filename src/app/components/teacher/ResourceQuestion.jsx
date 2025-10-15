@@ -38,8 +38,17 @@ const ResourceQuestion = () => {
     const [paginationData, setPaginationData] = useState(null);
     const [currentPage, setCurrentPage] = useState(1);
     const [pageSize] = useState(12); // Fixed page size
-    const [globalSearchQuery, setGlobalSearchQuery] = useState("");
-    const [searchTimeout, setSearchTimeout] = useState(null);
+    const [debouncedSearchQuery, setDebouncedSearchQuery] = useState("");
+
+    // Debounce search query to avoid excessive API calls
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            setDebouncedSearchQuery(searchQuery);
+            setCurrentPage(1); // Reset to first page on new search
+        }, 500); // 500ms delay
+
+        return () => clearTimeout(timer);
+    }, [searchQuery]);
     
     // Dynamic class options from API
     const classOptions = [
@@ -268,9 +277,10 @@ const ResourceQuestion = () => {
                     topic_id = selectedTopic.value;
                 }
                 
-                console.log('Fetching tests with params:', { course_id, chapter_id, topic_id, page: currentPage, page_size: pageSize, search: globalSearchQuery });
+                const searchParam = debouncedSearchQuery.trim() || null;
+                console.log('Fetching tests with params:', { course_id, chapter_id, topic_id, page: currentPage, page_size: pageSize, search: searchParam });
                 
-                const response = await fetchTests(course_id, chapter_id, topic_id, currentPage, pageSize, globalSearchQuery);
+                const response = await fetchTests(course_id, chapter_id, topic_id, currentPage, pageSize, searchParam);
                 
                 if (response?.data?.resources) {
                     setApiTests(response.data.resources);
@@ -292,7 +302,7 @@ const ResourceQuestion = () => {
         };
 
         fetchTestsData();
-    }, [selectedClass, selectedChapter, selectedTopic, currentPage, globalSearchQuery]);
+    }, [selectedClass, selectedChapter, selectedTopic, currentPage, debouncedSearchQuery]);
 
     const handleGoBack = () => {
         if (router && typeof router.back === "function") {
@@ -327,29 +337,6 @@ const ResourceQuestion = () => {
         setIsQuestionsModalOpen(false);
         setSelectedTest(null);
     };
-
-    // Handle global search with debouncing
-    const handleGlobalSearch = (value) => {
-        setGlobalSearchQuery(value);
-        setCurrentPage(1); // Reset to first page when searching
-    };
-
-    // Debounce search input
-    useEffect(() => {
-        if (searchTimeout) {
-            clearTimeout(searchTimeout);
-        }
-        const timeout = setTimeout(() => {
-            if (searchQuery !== globalSearchQuery) {
-                handleGlobalSearch(searchQuery);
-            }
-        }, 500);
-        setSearchTimeout(timeout);
-
-        return () => {
-            if (timeout) clearTimeout(timeout);
-        };
-    }, [searchQuery]);
 
     // Pagination handlers
     const handlePageChange = (newPage) => {
@@ -447,7 +434,7 @@ const ResourceQuestion = () => {
                         type="text"
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        placeholder="Search across all questions..."
+                        placeholder="Search questions..."
                         style={{
                             width: "100%",
                             padding: "10px 10px 10px 35px",
@@ -489,8 +476,8 @@ const ResourceQuestion = () => {
                                 style={{ cursor: 'pointer' }}
                             >
                                 <div className="resource-library-card-top">
-                                    <div className="resource-library-icon">
-                                        <Image src={test.icon} alt={test.type} width={30} height={30} />
+                                    <div>
+                                        <Image src={test.icon} alt={test.type} width={50} height={50} />
                                     </div>
                                     <div className="resources-library-card-content">
                                         <h4>{test.chapter_name}</h4>

@@ -654,25 +654,25 @@ const GradeSection = () => {
                                                     now={chapter.proficiency_level.master * 100}
                                                     key={1}
                                                     style={{ backgroundColor: '#24AD60' }}
-                                                    label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level.master * 100)}%</span>}
+                                                    label={Math.floor(chapter.proficiency_level.master * 100) >= 10 ? <span style={{ fontSize: '12px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level.master * 100)}%</span> : ''}
                                                 />
                                                 <ProgressBar
                                                     now={chapter.proficiency_level.proficiency * 100}
                                                     key={2}
                                                     style={{ backgroundColor: '#9DCA45' }}
-                                                    label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level.proficiency * 100)}%</span>}
+                                                    label={Math.floor(chapter.proficiency_level.proficiency * 100) >= 10 ? <span style={{ fontSize: '12px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level.proficiency * 100)}%</span> : ''}
                                                 />
                                                 <ProgressBar
                                                     now={chapter.proficiency_level.developing * 100}
                                                     key={3}
                                                     style={{ backgroundColor: '#FFCA28' }}
-                                                    label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level.developing * 100)}%</span>}
+                                                    label={Math.floor(chapter.proficiency_level.developing * 100) >= 10 ? <span style={{ fontSize: '12px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level.developing * 100)}%</span> : ''}
                                                 />
                                                 <ProgressBar
                                                     now={chapter.proficiency_level.critical * 100}
                                                     key={4}
                                                     style={{ backgroundColor: '#FD6845' }}
-                                                    label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level.critical * 100)}%</span>}
+                                                    label={Math.floor(chapter.proficiency_level.critical * 100) >= 10 ? <span style={{ fontSize: '12px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level.critical * 100)}%</span> : ''}
                                                 />
                                             </ProgressBar>
                                         </div>
@@ -781,10 +781,10 @@ const GradeSection = () => {
                                             <p className="subheading" style={{ fontSize: "14px" }}>Proficiency</p>
                                             <div style={{ width: '100%' }}>
                                                 <ProgressBar style={{ height: '20px', borderRadius: '5px' }}>
-                                                    <ProgressBar now={student.proficiency_level?.master * 100} style={{ backgroundColor: '#24AD60' }} label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{Math.floor(student.proficiency_level?.master * 100)}%</span>} />
-                                                    <ProgressBar now={student.proficiency_level?.proficiency * 100} style={{ backgroundColor: '#9DCA45' }} label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{Math.floor(student.proficiency_level?.proficiency * 100)}%</span>} />
-                                                    <ProgressBar now={student.proficiency_level?.developing * 100} style={{ backgroundColor: '#FFCA28' }} label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{Math.floor(student.proficiency_level?.developing * 100)}%</span>} />
-                                                    <ProgressBar now={student.proficiency_level?.critical * 100} style={{ backgroundColor: '#FD6845' }} label={<span style={{ fontSize: '12px', fontWeight: '700' }}>{Math.floor(student.proficiency_level?.critical * 100)}%</span>} />
+                                                    <ProgressBar now={student.proficiency_level?.master * 100} style={{ backgroundColor: '#24AD60' }} label={Math.floor(student.proficiency_level?.master * 100) >= 10 ? <span style={{ fontSize: '12px', fontWeight: '700' }}>{Math.floor(student.proficiency_level?.master * 100)}%</span> : ''} />
+                                                    <ProgressBar now={student.proficiency_level?.proficiency * 100} style={{ backgroundColor: '#9DCA45' }} label={Math.floor(student.proficiency_level?.proficiency * 100) >= 10 ? <span style={{ fontSize: '12px', fontWeight: '700' }}>{Math.floor(student.proficiency_level?.proficiency * 100)}%</span> : ''} />
+                                                    <ProgressBar now={student.proficiency_level?.developing * 100} style={{ backgroundColor: '#FFCA28' }} label={Math.floor(student.proficiency_level?.developing * 100) >= 10 ? <span style={{ fontSize: '12px', fontWeight: '700' }}>{Math.floor(student.proficiency_level?.developing * 100)}%</span> : ''} />
+                                                    <ProgressBar now={student.proficiency_level?.critical * 100} style={{ backgroundColor: '#FD6845' }} label={Math.floor(student.proficiency_level?.critical * 100) >= 10 ? <span style={{ fontSize: '12px', fontWeight: '700' }}>{Math.floor(student.proficiency_level?.critical * 100)}%</span> : ''} />
                                                 </ProgressBar>
                                             </div>
                                         </div>

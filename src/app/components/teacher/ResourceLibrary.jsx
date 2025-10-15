@@ -49,6 +49,16 @@ const ResourceLibrary = () => {
   const [testsCount, setTestsCount] = useState(0);
   const [isQuestionsModalOpen, setIsQuestionsModalOpen] = useState(false);
   const [selectedTest, setSelectedTest] = useState(null);
+  const [debouncedSearchQuery, setDebouncedSearchQuery] = useState("");
+
+  // Debounce search query to avoid excessive API calls
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearchQuery(searchQuery);
+    }, 500); // 500ms delay
+
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
 
   // Function to format duration from seconds to MM:SS format
   const formatDuration = (seconds) => {
@@ -303,9 +313,12 @@ const ResourceLibrary = () => {
           topic_id = selectedTopic.value;
         }
 
-        console.log('Fetching videos with params:', { course_id, chapter_id, topic_id }); // Debug log
+        const searchParam = debouncedSearchQuery.trim() || null;
+        // Increase page_size when searching to get all results
+        const pageSize = searchParam ? 1000 : 12;
+        console.log('Fetching videos with params:', { course_id, chapter_id, topic_id, search: searchParam, page_size: pageSize }); // Debug log
 
-        const response = await fetchTopicVideos(course_id, chapter_id, topic_id);
+        const response = await fetchTopicVideos(course_id, chapter_id, topic_id, 1, pageSize, searchParam);
         console.log('API Response:', response); // Debug log to see the response structure
         
         if (response?.data?.resources) {
@@ -333,7 +346,7 @@ const ResourceLibrary = () => {
     };
 
     fetchVideos();
-  }, [selectedClass, selectedChapter, selectedTopic]);
+  }, [selectedClass, selectedChapter, selectedTopic, debouncedSearchQuery]);
 
   // Fetch snapnotes when filters change
   useEffect(() => {
@@ -355,9 +368,12 @@ const ResourceLibrary = () => {
           topic_id = selectedTopic.value;
         }
 
-        console.log('Fetching snapnotes with params:', { course_id, chapter_id, topic_id });
+        const searchParam = debouncedSearchQuery.trim() || null;
+        // Increase page_size when searching to get all results
+        const pageSize = searchParam ? 1000 : 12;
+        console.log('Fetching snapnotes with params:', { course_id, chapter_id, topic_id, search: searchParam, page_size: pageSize });
 
-        const response = await fetchSnapnotes(course_id, chapter_id, topic_id);
+        const response = await fetchSnapnotes(course_id, chapter_id, topic_id, 1, pageSize, searchParam);
         console.log('Snapnotes API Response:', response);
         
         if (response?.data?.resources) {
@@ -393,7 +409,7 @@ const ResourceLibrary = () => {
     };
 
     fetchSnapnotesData();
-  }, [selectedClass, selectedChapter, selectedTopic]);
+  }, [selectedClass, selectedChapter, selectedTopic, debouncedSearchQuery]);
 
   // Fetch concept videos when filters change
   useEffect(() => {
@@ -415,9 +431,12 @@ const ResourceLibrary = () => {
           topic_id = selectedTopic.value;
         }
 
-        console.log('Fetching concept videos with params:', { course_id, chapter_id, topic_id });
+        const searchParam = debouncedSearchQuery.trim() || null;
+        // Increase page_size when searching to get all results
+        const pageSize = searchParam ? 1000 : 12;
+        console.log('Fetching concept videos with params:', { course_id, chapter_id, topic_id, search: searchParam, page_size: pageSize });
 
-        const response = await fetchSnapnotes(course_id, chapter_id, topic_id);
+        const response = await fetchSnapnotes(course_id, chapter_id, topic_id, 1, pageSize, searchParam);
         console.log('Concept Videos API Response:', response);
         
         if (response?.data?.resources) {
@@ -484,7 +503,7 @@ const ResourceLibrary = () => {
     };
 
     fetchConceptVideosData();
-  }, [selectedClass, selectedChapter, selectedTopic]);
+  }, [selectedClass, selectedChapter, selectedTopic, debouncedSearchQuery]);
 
   // Fetch tests when filters change
   useEffect(() => {
@@ -504,7 +523,11 @@ const ResourceLibrary = () => {
         if (selectedTopic && selectedTopic.value !== 'all') {
           topic_id = selectedTopic.value;
         }
-        const response = await fetchTests(course_id, chapter_id, topic_id);
+        const searchParam = debouncedSearchQuery.trim() || null;
+        // Increase page_size when searching to get all results
+        const pageSize = searchParam ? 1000 : 12;
+        console.log('Fetching tests with params:', { course_id, chapter_id, topic_id, search: searchParam, page_size: pageSize });
+        const response = await fetchTests(course_id, chapter_id, topic_id, 1, pageSize, searchParam);
         if (response?.data?.resources) {
           setApiTests(response.data.resources);
           // Count tests that have questions
@@ -528,7 +551,7 @@ const ResourceLibrary = () => {
     };
 
     fetchTestsData();
-  }, [selectedClass, selectedChapter, selectedTopic]);
+  }, [selectedClass, selectedChapter, selectedTopic, debouncedSearchQuery]);
 
   const handleGoBack = () => {
     if (router && typeof router.back === "function") router.back();
@@ -857,8 +880,8 @@ const ResourceLibrary = () => {
                             style={{ cursor: 'pointer' }}
                         >
                             <div className="resource-library-card-top">
-                                <div className="resource-library-icon">
-                                    <Image src={test.icon || CLT} alt={test.type} width={30} height={30} />
+                                <div className="">
+                                    <Image src={test.icon} alt={test.type} width={50} height={50} />
                                 </div>
                                 <div className="resources-library-card-content">
                                     <h4>{test.chapter_name}</h4>

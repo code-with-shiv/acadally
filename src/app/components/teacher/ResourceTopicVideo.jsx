@@ -31,6 +31,18 @@ const ResourceTopicVideo = () => {
     const [paginationData, setPaginationData] = useState(null);
     const [currentPage, setCurrentPage] = useState(1);
     const [pageSize] = useState(12);
+    const [searchQuery, setSearchQuery] = useState("");
+    const [debouncedSearchQuery, setDebouncedSearchQuery] = useState("");
+
+    // Debounce search query to avoid excessive API calls
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            setDebouncedSearchQuery(searchQuery);
+            setCurrentPage(1); // Reset to first page on new search
+        }, 500); // 500ms delay
+
+        return () => clearTimeout(timer);
+    }, [searchQuery]);
 
     // Function to format duration from seconds to MM:SS format
     const formatDuration = (seconds) => {
@@ -285,9 +297,10 @@ const ResourceTopicVideo = () => {
                     topic_id = selectedTopic.value;
                 }
 
-                // console.log('Fetching videos with params:', { course_id, chapter_id, topic_id, page: currentPage, page_size: pageSize, search: globalSearchQuery });
+                const searchParam = debouncedSearchQuery.trim() || null;
+                console.log('Fetching videos with params:', { course_id, chapter_id, topic_id, page: currentPage, page_size: pageSize, search: searchParam });
 
-                const response = await fetchTopicVideos(course_id, chapter_id, topic_id, currentPage, pageSize, );
+                const response = await fetchTopicVideos(course_id, chapter_id, topic_id, currentPage, pageSize, searchParam);
                 console.log('API Response:', response);
                 
                 if (response?.data?.resources) {
@@ -313,10 +326,10 @@ const ResourceTopicVideo = () => {
         };
 
         fetchVideos();
-    }, [selectedClass, selectedChapter, selectedTopic, currentPage, ]);
+    }, [selectedClass, selectedChapter, selectedTopic, currentPage, debouncedSearchQuery]);
 
     const handleGoBack = () => {
-        if (router && typeof router.back === "function") {
+        if (router && typeof router.back == "function") {
             router.back();
         }
     };
@@ -381,11 +394,6 @@ const ResourceTopicVideo = () => {
                     <h2>Topic Videos ({paginationData ? paginationData.total_count : filteredVideos.length})</h2>
                 </div>
             </div>
-
-
-
-
-
             <div className="resource-library-filters">
                 <div className="left-filters">
                     {/* Class Dropdown */}
@@ -439,8 +447,8 @@ const ResourceTopicVideo = () => {
                     <div className="search-container">
                         <input
                             type="text"
-                            // value={searchQuery}
-                            // onChange={(e) => setSearchQuery(e.target.value)}
+                            value={searchQuery}
+                            onChange={(e) => setSearchQuery(e.target.value)}
                             placeholder="Search topic videos..."
                             style={{
                                 width: "100%",
@@ -660,17 +668,29 @@ const ResourceTopicVideo = () => {
                         </p>
                         <div className="video-container" style={{ marginTop: "30px" }}>
                             {selectedMedia?.url ? (
-                                <video
+
+                                <iframe
+                                    id="videoFrame"
                                     width="100%"
                                     height="400px"
-                                    controls
-                                    controlsList="nodownload noremoteplayback"
-                                    onContextMenu={(e) => e.preventDefault()}
-                                    autoPlay={true}
-                                    playsInline
-                                >
-                                    <source src={selectedMedia.url} type="video/mp4" />
-                                </video>
+                                    src={selectedMedia.url}
+                                    frameBorder="0"
+                                    onContextMenu={(e) => e.preventDefault()}                 
+                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                    allowFullScreen
+                                ></iframe>
+
+                                // <video
+                                //     width="100%"
+                                //     height="400px"
+                                //     controls
+                                //     controlsList="nodownload noremoteplayback"
+                                //     onContextMenu={(e) => e.preventDefault()}
+                                //     autoPlay={true}
+                                //     playsInline
+                                // >
+                                //     <source src={selectedMedia.url} type="video/mp4" />
+                                // </video>
                             ) : (
                                 <p>No video available</p>
                             )}
