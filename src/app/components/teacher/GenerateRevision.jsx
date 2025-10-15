@@ -66,6 +66,7 @@ const GenerateRevision = () => {
   const [showChangeAssignmentTypePopup, setShowChangeAssignmentTypePopup] = useState(false);
   const [showGoBackConfirmPopup, setShowGoBackConfirmPopup] = useState(false);
   const [showRenameTestPopup, setShowRenameTestPopup] = useState(false);
+  const [showAssignChaptersTopicsPopup, setShowAssignChaptersTopicsPopup] = useState(false);
   const [newTestName, setNewTestName] = useState('');
   const [pendingAssignToChange, setPendingAssignToChange] = useState(null);
   const [questionToDelete, setQuestionToDelete] = useState(null);
@@ -1463,6 +1464,7 @@ const GenerateRevision = () => {
 
     // No fetched replacements yet, fetch from API
     try {
+      setIsLoader(true);
       setIsReplacingQuestion(prev => ({ ...prev, [questionId]: true }));
       
       // Fetch ALL replacement questions from API
@@ -1504,6 +1506,8 @@ const GenerateRevision = () => {
       }
     } catch (error) {
       console.error('Error fetching replacement questions:', error);
+    } finally {
+      setIsLoader(false);
     }
   };
 
@@ -1949,6 +1953,10 @@ const GenerateRevision = () => {
         const { meta, questions } = generatedTestData;
         const filteredQuestions = getFilteredQuestions();
         
+        // Calculate actual current counts from questions array
+        const currentBasicCount = generatedTestData.questions?.filter(q => q.level == 'basic').length || 0;
+        const currentAdvancedCount = generatedTestData.questions?.filter(q => q.level == 'advanced').length || 0;
+        
         return (
           <div className="generate-revision-content">
             <h2 style={{marginBottom:'20px'}}>Review Questions</h2>
@@ -1957,20 +1965,24 @@ const GenerateRevision = () => {
                 <h5>Questions Overview</h5>
                 <p>{meta.total_question_count} Questions</p>
                 <div className="question-filters">
-                  <button 
-                    className={`filter-btn-green ${selectedDifficultyFilter === 'basic' ? 'active' : ''}`} 
-                    style={{padding:'5px 10px'}}
-                    onClick={() => handleDifficultyFilterClick('basic')}
-                  >
-                    {meta.basic_questions_count} Basic
-                  </button>
-                  <button 
-                    className={`filter-btn-blue ${selectedDifficultyFilter === 'advanced' ? 'active' : ''}`} 
-                    style={{padding:'5px 10px'}}
-                    onClick={() => handleDifficultyFilterClick('advanced')}
-                  >
-                    {meta.advance_questions_count} Advanced
-                  </button>
+                  {currentBasicCount > 0 && (
+                    <button 
+                      className={`filter-btn-green ${selectedDifficultyFilter === 'basic' ? 'active' : ''}`} 
+                      style={{padding:'5px 10px'}}
+                      onClick={() => handleDifficultyFilterClick('basic')}
+                    >
+                      {currentBasicCount} Basic
+                    </button>
+                  )}
+                  {currentAdvancedCount > 0 && (
+                    <button 
+                      className={`filter-btn-blue ${selectedDifficultyFilter === 'advanced' ? 'active' : ''}`} 
+                      style={{padding:'5px 10px'}}
+                      onClick={() => handleDifficultyFilterClick('advanced')}
+                    >
+                      {currentAdvancedCount} Advanced
+                    </button>
+                  )}
                 </div>
               </div>
 
@@ -2037,17 +2049,17 @@ const GenerateRevision = () => {
                 <div key={item.question_id || index} className="question-card">
                   <div className="question-header">
 
-                    <div className="question-icontextbox">
-                      <Image src={generatedTestData?.icon} alt="Assignment Icon" width={50} height={50} />
-                      <div className="revision-details" style={{gap:'0px'}}>
-                        <h3>{getChapterName(currentQuestion.chapter_id)}
-                          <button className={`filter-btn-${currentQuestion.level === 'basic' ? 'green' : 'blue'}`} style={{padding:'5px 10px' , marginLeft:'10px'}}>
-                            {currentQuestion.level === 'basic' ? 'Basic' : 'Advanced'}
-                          </button>
-                        </h3>
-                        <p>Subtopic : {currentQuestion.lu_name}</p>
-                      </div>
+                  <div className="question-icontextbox">
+                    <Image src={generatedTestData?.icon} alt="Assignment Icon" width={50} height={50} />
+                    <div className="revision-details" >
+                      <h3>{getChapterName(currentQuestion.chapter_id)}
+                        <button className={`filter-btn-${currentQuestion.level === 'basic' ? 'green' : 'blue'}`} style={{padding:'5px 10px' , marginLeft:'10px'}}>
+                          {currentQuestion.level === 'basic' ? 'Basic' : 'Advanced'}
+                        </button>
+                      </h3>
+                      <p>Subtopic : {currentQuestion.lu_name}</p>
                     </div>
+                  </div>
 
                   {/* Show slide buttons only if Replace was clicked */}
                   {isReplacing && totalSlides > 1 && (
@@ -2138,7 +2150,7 @@ const GenerateRevision = () => {
                       <div
                         key={optIdx}
                         className={`option-item ${
-                          showAnswers && item.correctoption === String.fromCharCode(65 + optIdx) ? "correct" : ""
+                          showAnswers && currentQuestion.correctoption === String.fromCharCode(65 + optIdx) ? "correct" : ""
                         }`}
                       >
                         <div
@@ -2517,7 +2529,7 @@ const GenerateRevision = () => {
               </div>
 
               <div className="revision-item">
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '15px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between'}}>
                   <h3 className="assigned-questions-title">Assigned to</h3>
  
                 </div>
@@ -2541,14 +2553,15 @@ const GenerateRevision = () => {
                           ))
                       ) : (<></>)
                     ) : (
-                      // Show selected students
+                      // Show selected students grouped by class
                       assignStudentsData && assignStudentsData.classes && assignStudentsData.classes.length > 0 ? (
                         (() => {
-                          // Get all students from all classes with class name
+                          // Get all students from all classes with class info
                           const allStudents = assignStudentsData.classes.flatMap(classData => 
                             classData.students.map(student => ({
                               ...student,
-                              className: classData.class_name
+                              className: classData.class_name,
+                              section_id: classData.section_id
                             }))
                           );
                           
@@ -2557,14 +2570,27 @@ const GenerateRevision = () => {
                             selectedStudents.includes(student.student_id)
                           );
                           
-                          return selectedStudentsData.map((student, index) => (
+                          // Group students by class
+                          const groupedByClass = selectedStudentsData.reduce((acc, student) => {
+                            if (!acc[student.section_id]) {
+                              acc[student.section_id] = {
+                                className: student.className,
+                                count: 0
+                              };
+                            }
+                            acc[student.section_id].count++;
+                            return acc;
+                          }, {});
+                          
+                          // Convert to array and render
+                          return Object.entries(groupedByClass).map(([section_id, classInfo], index) => (
                             <div 
                               key={index} 
                               className={`revision-class-card `}
                             >
                               <div className="class-info" style={{ flexDirection:'column' , alignItems:'flex-start' , margin:'0px'}}> 
-                                <h5 style={{fontSize:'18px'}}>{student.student_name}</h5>
-                                <p>{student.className}</p>
+                                <h5 style={{fontSize:'18px'}}>{classInfo.className}</h5>
+                                <p>Students : {classInfo.count}</p>
                               </div>
                             </div>
                           ));
@@ -2726,6 +2752,11 @@ const GenerateRevision = () => {
           <div style={{ display: 'flex', gap: '10px' }}>
             <button
               className="customize-topics-button"
+              style={{
+                opacity: selectedChapters.length < 1 ? 0.5 : 1,
+                cursor: selectedChapters.length < 1 ? 'not-allowed' : 'pointer'
+              }}
+              disabled={selectedChapters.length < 1}
               onClick={handleCustomizeTestClick}
             >
               <Image src={CustomizeTest} alt="Customize Test Icon" width={15} height={15} />
@@ -2769,7 +2800,7 @@ const GenerateRevision = () => {
               opacity: (selectedClasses.length == 0 && selectedStudents.length == 0) ? 0.5 : 1,
               cursor: (selectedClasses.length == 0 && selectedStudents.length == 0) ? 'not-allowed' : 'pointer'
             }}
-            onClick={handleNextStep}
+            onClick={() => setShowAssignChaptersTopicsPopup(true)}
             disabled={selectedClasses.length == 0 && selectedStudents.length == 0}
           >
             Next
@@ -3278,7 +3309,7 @@ const GenerateRevision = () => {
                 Rename Test
               </h3>
               <div style={{ margin: '20px 0' }}>
-                <label style={{ display: 'block', marginBottom: '8px', color: '#5E5E5E', fontSize: '14px', fontWeight: '500' }}>
+                <label style={{ display: 'block', margin: '0px', color: '#5E5E5E', fontSize: '14px', fontWeight: '500' , textAlign:'left' }}>
                   Test Name
                 </label>
                 <div style={{ position: 'relative' }}>
@@ -3381,6 +3412,39 @@ const GenerateRevision = () => {
         </div>
       )}
 
+
+      {/* Assign Chapters/Topics Popup */}
+      {showAssignChaptersTopicsPopup && (
+        <div className="triangle-popup-overlay">
+          <div className="tch-small-modal-content">
+              <h3>
+                Assign Chapters/Topics
+              </h3>
+              <p>
+                Certain chapters or topics are not yet assigned to the selected class(es). Proceeding will automatically assign them. Would you like to continue?
+              </p>
+              <div className="smallpopupbuttons">
+                <button
+                  className="modal-no-button"
+                  style={{ flex: 1 }}
+                  onClick={() => setShowAssignChaptersTopicsPopup(false)}
+                >
+                  Cancel
+                </button>
+                <button
+                  className="modal-yes-button"
+                  style={{ flex: 1 }}
+                  onClick={() => {
+                    setShowAssignChaptersTopicsPopup(false);
+                    handleNextStep();
+                  }}
+                >
+                  Yes
+                </button>
+              </div>
+          </div>
+        </div>
+      )}
 
 
 

@@ -8967,8 +8967,8 @@ mjx-msqrt * {
 
 .ai-widget {
     position: fixed;
-    right: 35px;
-    bottom: 30px;
+    right: 40px;
+    bottom: 65px;
     z-index: 10;
 }
 
@@ -9517,6 +9517,17 @@ mjx-msqrt * {
 /* ==================================== */
 /* ===== Chatbot Second Screen ===== */
 /* ==================================== */
+
+
+/* .ai-widget {
+    position: sticky;
+    display: inline;
+    left: 90%;
+    bottom: 65px;
+    z-index: 10;
+} */
+
+
 
 .chatbot-second-screen {
     display: flex;
@@ -10299,22 +10310,24 @@ mjx-msqrt * {
 
 .review-chatbot-action-buttons {
   position: fixed;
-  bottom: 160px;
+  /* bottom: 160px; */
+  bottom: 130px;
   right: 40px;
   display: flex;
   flex-direction: column;
+  cursor: pointer;
   gap: 10px;
-  z-index: 1000;
+  z-index: 999;
   animation: reviewSlideUp 0.3s ease-out;
 }
 
 .review-chatbot-action-btn {
-  padding: 12px 15px;
-  color: white;
-  background: radial-gradient(circle at center, #FFD18E, #FF8A00);
+  padding: 5px;
+  color: #ff8a00;
+  background: #fff;
   border: 2px solid #ff8a00;
   border-radius: 7px;
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.3s ease;
@@ -10401,7 +10414,7 @@ mjx-msqrt * {
 
         .ally-popup-main-icon {
           width: 160px;
-          height: 130px;
+          height: 160px;
         }
 
         .ally-popup-content{
@@ -10414,6 +10427,8 @@ mjx-msqrt * {
 
         .ally-popup-grid {
           display: grid;
+          align-items: center;
+          justify-content: center;
           grid-template-columns: repeat(auto-fill,minmax(18%,1fr));
           gap: 5px;
           margin-bottom: 20px;
@@ -10613,6 +10628,126 @@ mjx-msqrt * {
     color: #666666;
     text-align: left;
 }
+
+
+
+
+
+
+
+
+
+
+
+/* Order Summary Tooltip */
+.order-summary-tooltip {
+    position: absolute;
+    bottom: 35px;
+    left: 60px;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0px 8px 24px rgba(0, 0, 0, 0.15);
+    padding: 0;
+    width: 250px;
+    z-index: 1000;
+    animation: tooltipFadeIn 0.3s ease;
+}
+
+@keyframes tooltipFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.order-summary-header {
+    background: #FF8A00;
+    border-radius: 16px 16px 0 0;
+    padding: 10px;
+}
+
+.order-summary-header h3 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: #FFFFFF;
+}
+
+.order-summary-content {
+    padding: 10px;
+}
+
+.order-summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 5px;
+}
+
+.order-summary-row.total {
+    margin-bottom: 0;
+}
+
+.order-summary-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: #5E5E5E;
+}
+
+.order-summary-row.total .order-summary-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: #FF8A00;
+}
+
+.order-summary-value {
+    font-size: 12px;
+    font-weight: 600;
+    color: #5E5E5E;
+}
+
+.order-summary-value.discount {
+    color: #24AD60;
+}
+
+.order-summary-row.total .order-summary-value {
+    font-size: 12px;
+    font-weight: 700;
+    color: #5E5E5E;
+}
+
+.order-summary-divider {
+    height: 1px;
+    background: #D1D1D1;
+    margin: 10px 0;
+}
+
+.order-summary-arrow {
+    position: absolute;
+    bottom: -10px;
+    left:35px;
+    width: 0;
+    height: 0;
+    border-left: 10px solid transparent;
+    border-right: 10px solid transparent;
+    border-top: 10px solid #fff;
+}
+
+
+
+
+
+
+
+
+
+
+
+
 
 .b2c-currentplan-price h4{
     font-size: 22px;

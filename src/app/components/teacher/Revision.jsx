@@ -21,7 +21,7 @@ const Revision = () => {
   const [isTooltipVisible, setIsTooltipVisible] = useState(false);
   const [selectedOption, setSelectedOption] = useState('date-assigned-new-to-old');
   const [searchQuery, setSearchQuery] = useState('');
-const [isReportLoading, setIsReportLoading] = useState(false);
+  const [isLoader, setIsLoader] = useState(false);
   const tooltipRef = useRef(null);
   const buttonRef = useRef(null);
 
@@ -247,30 +247,33 @@ const [isReportLoading, setIsReportLoading] = useState(false);
   }, [selectedGrade]);
 
   const handleRevisionReportForTest = (revisionTestId, sectionId) => {
-    setIsReportLoading(true);
+    setIsLoader(true);
     router.push(`/teacher/revision-report?revision_test_id=${revisionTestId}${sectionId ? `&section_id=${sectionId}` : ''}`);
   };
 
   const handleRevisionReportForClass = (revisionTestId, sectionId) => {
-    setIsReportLoading(true);
+    setIsLoader(true);
     handleRevisionReportForTest(revisionTestId, sectionId);
   };
    // Reset loading when component unmounts or route changes
   useEffect(() => {
     return () => {
-      setIsReportLoading(false);
+      setIsLoader(false);
     };
   }, []);
 
   const handleGenerateRevision = () => {
+    setIsLoader(true);
     router.push('/teacher/generate-revision');
   };
 
   const handleViewQuestions = (revisionTestId) => {
+    setIsLoader(true);
     router.push(`/teacher/revisionquestion?revision_test_id=${revisionTestId}`);
   };
 
   const handleAssignMore = (revision) => {
+    setIsLoader(true);
     // Build URL with all necessary parameters
     const params = new URLSearchParams({
       grade: revision.grade,
@@ -306,9 +309,6 @@ const [isReportLoading, setIsReportLoading] = useState(false);
 
   return (
     <div className="parent-page">
-      {/* Show loader overlay when report is loading */}
-      {isReportLoading && <Loader />}
-      
       {/* Header Section */}
       <div className="revision-header">
         <h1>Revision</h1>
@@ -318,6 +318,7 @@ const [isReportLoading, setIsReportLoading] = useState(false);
             className="modal-yes-button" 
             style={{width:'170px'}}
             onClick={handleGenerateRevision}
+            disabled={isLoader}
           >
             Generate Revision
           </button>
@@ -479,6 +480,7 @@ const [isReportLoading, setIsReportLoading] = useState(false);
                         className="modal-no-button" 
                         style={{width:'170px'}}
                         onClick={() => handleAssignMore(revision)}
+                        disabled={isLoader}
                       >
                         Assign to More
                       </button>
@@ -486,7 +488,7 @@ const [isReportLoading, setIsReportLoading] = useState(false);
                     <button className="modal-yes-button" 
                     style={{width:'170px'}} 
                     onClick={() => handleRevisionReportForTest(revision.test_id, revision.assignment_info[0]?.section_id)}
-                    disabled={isReportLoading}
+                    disabled={isLoader}
                     >
                       Reports
                     </button>
@@ -501,6 +503,7 @@ const [isReportLoading, setIsReportLoading] = useState(false);
           )}
         </div>
       </div>
+      {isLoader ? <Loader /> : ""}
     </div>
   );
 };

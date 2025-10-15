@@ -569,6 +569,19 @@ export default function StudentWeb() {
         }`}
       >
         <Prepare />
+        <ChatBotOpen
+          aiOpen={aiOpen}
+          onClick={() => setAiOpen(true)}
+          // title="Chat with AI Assistant"
+          ariaLabel="Toggle AI chat"
+          chatIconUrl={chatIconUrl}
+        />
+
+        <ChatBotScreen isOpen={aiOpen} onToggle={() => setAiOpen(!aiOpen)} chatIconUrl={chatIconUrl} onAllyIconUpdate={() => setAllyIconUpdateTrigger(prev => prev + 1)} setAcadAllyProPopup ={setAcadAllyProPopup} userData={userData} 
+          setIsSubscriptionsPopup={setIsSubscriptionsPopup} 
+        setUpgradePlanPopup={setUpgradePlanPopup}
+          />
+
       </div>
 
       {/* {isPopupOpenBuy && (
@@ -698,7 +711,7 @@ export default function StudentWeb() {
 
 
 
-    <ChatBotOpen
+    {/* <ChatBotOpen
         aiOpen={aiOpen}
         onClick={() => setAiOpen(true)}
         // title="Chat with AI Assistant"
@@ -709,7 +722,7 @@ export default function StudentWeb() {
       <ChatBotScreen isOpen={aiOpen} onToggle={() => setAiOpen(!aiOpen)} chatIconUrl={chatIconUrl} onAllyIconUpdate={() => setAllyIconUpdateTrigger(prev => prev + 1)} setAcadAllyProPopup ={setAcadAllyProPopup} userData={userData} 
         setIsSubscriptionsPopup={setIsSubscriptionsPopup} 
       setUpgradePlanPopup={setUpgradePlanPopup}
-        />
+        /> */}
 
   <AcadallyProPopup
           open={acadAllyProPopup}
