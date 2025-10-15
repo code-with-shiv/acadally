@@ -13,10 +13,12 @@ import CurrentPlancalender from "../../../../../public/images/studentimg/current
 
 import CurrentPlanwallet from "../../../../../public/images/studentimg/currentPlanwallet.svg";
 import Nextbillingrightarrow from "../../../../../public/images/studentimg/nextbillingrightarrow.svg";
+import InfoTooltip from "../../../../../public/images/studentimg/InfoTooltip.svg";
 
 
 export default function UpgradePlanPopup({ onClose }) {
   const [selectedPlan, setSelectedPlan] = useState('core');
+  const [showOrderSummary, setShowOrderSummary] = useState(false);
 
   const handlePlanSelect = (planType) => {
     setSelectedPlan(planType);
@@ -25,6 +27,10 @@ export default function UpgradePlanPopup({ onClose }) {
   const handleContinue = () => {
     console.log(`Selected plan: ${selectedPlan}`);
     onClose();
+  };
+
+  const toggleOrderSummary = () => {
+    setShowOrderSummary(!showOrderSummary);
   };
 
   return (
@@ -232,8 +238,46 @@ export default function UpgradePlanPopup({ onClose }) {
                     </div>
                 </div>
 
-                <div className='amount-payable-section'>
+                <div className='amount-payable-section' style={{ position: 'relative' }}>
                     <p>Amount payable</p>
+                    <Image
+                        src={InfoTooltip}
+                        alt="info"
+                        width={20}
+                        height={20}
+                        style={{ cursor: 'pointer' }}
+                        onClick={toggleOrderSummary}
+                    />
+                    
+                    {showOrderSummary && (
+                        <div className="order-summary-tooltip">
+                            <div className="order-summary-header">
+                                <h3>Order Summary</h3>
+                            </div>
+                            <div className="order-summary-content">
+                                <div className="order-summary-row">
+                                    <span className="order-summary-label">Acadally Pro</span>
+                                    <span className="order-summary-value">Rs. 12,000</span>
+                                </div>
+                                <div className="order-summary-row">
+                                    <span className="order-summary-label">Limited Time Discount</span>
+                                    <span className="order-summary-value discount">-Rs. 7,001</span>
+                                </div>
+
+                              <div className="order-summary-row">
+                                  <span className="order-summary-label">Coupon Discount</span>
+                                  <span className="order-summary-value discount">-Rs. 7,001</span>
+                                </div>
+
+                                <div className="order-summary-divider"></div>
+                                <div className="order-summary-row total">
+                                    <span className="order-summary-label">Total</span>
+                                    <span className="order-summary-value">Rs. 999</span>
+                                </div>
+                            </div>
+                            <div className="order-summary-arrow"></div>
+                        </div>
+                    )}
                 </div>
             </div>
             <button className="understood-btn" onClick={handleContinue}>

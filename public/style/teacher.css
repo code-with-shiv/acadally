@@ -148,10 +148,10 @@
 
 .tch-navink {
   color: white;
-  padding: 8px 16px;
+  padding: 5px 10px;
   border-radius: 7px;
-  font-size: 16px;
-  margin: 10px 0;
+  font-size: 14px;
+  margin: 5px 0;
   display: flex;
   gap: 10px;
   align-items: center;
@@ -4942,8 +4942,8 @@ mjx-mtd {
 .class-cards-container {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 20px;
-  margin-bottom: 20px;
+  gap: 10px;
+  margin-bottom: 0px;
 }
 
 .revision-class-card {
@@ -4988,6 +4988,7 @@ mjx-mtd {
   font-size: 13px;
   color: #B3B3B3;
   font-weight: 500;
+  margin: 0px;
 }
 
 .class-metrics {
@@ -5018,6 +5019,7 @@ mjx-mtd {
   display: flex;
   gap: 10px;
   justify-content: flex-end;
+  margin-top: 15px;
 }
 
 .revision-question-number {
@@ -5063,7 +5065,7 @@ mjx-mtd {
   font-weight: 700;
   font-size: 18px;
   position: relative;
-  z-index: 2;
+  z-index: 1;
 }
 
 .gen-step.completed .gen-step-number {
@@ -5108,7 +5110,7 @@ mjx-mtd {
   left: calc(50% + 1px);
   width: 100%;
   height: 4px;
-  z-index: 1;
+  z-index: 0;
   border-radius: 20px;
 }
 
@@ -5780,7 +5782,7 @@ color: #383838;
   font-weight: 600;
   padding: 5px 10px;
   border-radius: 20px;
-  width: 130px;
+  width: 150px;
 }
 
 .assignedtoFlagBtn{
@@ -5924,7 +5926,7 @@ color: #383838;
   bottom: 0;
   /* border-top: 1px solid #e5e5e5; */
   padding: 15px 20px;
-  z-index: 1;
+  z-index: 0;
   margin-top: auto;
 }
 
@@ -6463,7 +6465,7 @@ color: #383838;
 
 .enhanced-flashcard-content {
     padding: 15px;
-    height: calc(100% - 125px);
+    height: calc(100% - 105px);
     overflow-y: auto;
 }
 
@@ -6590,13 +6592,13 @@ color: #383838;
     align-items: center;
     gap: 70px;
     justify-content: center;
-    padding: 10px;
+    padding: 5px;
     border-top: 1px solid #f0f0f0;
 }
 
 .enhanced-flashcard-nav-btn {
-    width: 48px;
-    height: 48px;
+    width: 40px;
+    height: 40px;
     border-radius: 50%;
     background-color: transparent;
     cursor: pointer;

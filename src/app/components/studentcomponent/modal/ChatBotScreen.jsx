@@ -2894,8 +2894,8 @@ const selectedText = cleanUserInput(option.text);
                 <Image
                   src={chatIconUrl?.icon_url || headerIcon}
                   alt="Header Icon"
-                  width={50}
-                  height={50}
+                  width={35}
+                  height={35}
                 />
               </div>
               <span>{headerTitle}</span>
@@ -3865,11 +3865,11 @@ const selectedText = cleanUserInput(option.text);
                           <h3 className="chatbot-curiosity-title">
                             Curiosity Sparks here!
                           </h3>
-                          <Image
+                          {/* <Image
                             src={Chatbotcuriosity}
                             alt="Curiosity"
                             className="chatbot-curiosity-image"
-                          />
+                          /> */}
                           <div className="chatbot-curiosity-buttons">
                             {/* {curiosityQuestions.map((question, index) => (
                               <button

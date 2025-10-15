@@ -165,15 +165,15 @@ console.log("Selected icon:", icon);
         borderColor: (currentSelectedIcon?.icon_id === icon.icon_id || 
                      (!currentSelectedIcon && chatIconUrl?.icon_url === icon.icon_url))
           ? icon.icon_bg 
-          : "#FF8A00",
+          : "#fff",
       }}
       onClick={() => handleAllySelect(icon)}
     >
       <Image
         src={icon.icon_url}
         alt={`Ally ${icon.icon_id}`}
-        width={70}
-        height={70}
+        width={50}
+        height={50}
       />
     </div>
   ))}

@@ -84,10 +84,22 @@ console.log("ChatBotOpen render - chatIconUrl:", chatIconUrl);
         </div>
       )}
 
+      {!showActionButtons && (
+        <div className="review-chatbot-action-buttons">
+          <button
+            className="review-chatbot-action-btn"
+          >
+            Ally, your AI tutor. 
+          </button>
+        </div>
+)}
+
+
+
       {/* Main FAB Widget */}
       <div
         className={`ai-widget ${aiOpen ? "open" : ""} ${className}`}
-        style={{bottom:'95px'}}
+        // style={{bottom:'95px'}}
       >
         <button
           className="ai-fab"
@@ -106,8 +118,8 @@ console.log("ChatBotOpen render - chatIconUrl:", chatIconUrl);
           <Image
             src={chatIconUrl?.icon_url || ''}
             alt={iconAlt}
-            width={60}
-            height={60}
+            width={50}
+            height={50}
           />
         </button>
       </div>
