@@ -32,7 +32,7 @@ import moengage from "@moengage/web-sdk";
 import UnlockVideoPopup from "../../components/studentcomponent/modal/UnlockVideoPopup";
 import AcadallyProPopup from "../../components/studentcomponent/modal/AcadallyProPopup";
 import ShowPlanPopupVas from "../../components/studentcomponent/modal/ShowPlanPopupVas";
-import ReviewLimitReached from "../../../../public/images/studentimg/ReviewLimitReached.svg";
+import ReviewLimitReached from "../../../../public/images/studentimg/reviewlimitreached.svg";
 import UpgradePlanPopup from "../../components/studentcomponent/modal/UpgradeSubscriptionPopup";
 import { useUpgradeSubscription } from "../../components/studentcomponent/studentapi/useUpgradeSubscription";
 const RevisionZone = ({
