@@ -1513,7 +1513,7 @@ if(userData?.is_b2c === true){
                   margin: "0 auto",
                 }}
               >
-                You've created all your free revision tests.
+                You&apos;ve created all your free revision tests.
               </h3>
               <p style={{ margin: "10px 0px" }}>
                 Upgrade now to design your own revision quizzes and revisit key concepts.
