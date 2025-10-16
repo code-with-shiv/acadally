@@ -392,7 +392,7 @@ const getCurrentPlanDisplayName = (planName) => {
             margin: "0px",
           }}
         >
-          <h2>Upgrade</h2>
+          <h2>My Plan</h2>
           <button
             className="close-btn"
             style={{ position: "relative" }}
@@ -472,11 +472,12 @@ const getCurrentPlanDisplayName = (planName) => {
 </div>
 )}
 
+      {plansData?.data?.upgrade_plan && (  
           <div className="popular-plans-header">
             <h3>Popular plans</h3>
           </div>
 
-
+      )}
           {plansData?.data?.upgrade_plan && getPlanByName("Elite") && (
             <div
               className={`subscription-card b2b-elite-card ${

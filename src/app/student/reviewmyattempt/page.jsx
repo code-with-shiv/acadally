@@ -335,7 +335,7 @@ const Quiz = () => {
                 setResourceSuccessPopUp(true);
                 setShowPlanPopup(false);
                 setTimeout(() => {
-                  setRecallResource((prev) => (prev === 1 ? 0 : 1));
+                  // setRecallResource((prev) => (prev === 1 ? 0 : 1));
                   setResourceSuccessPopUp(false);
                 }, 1000);
               },
