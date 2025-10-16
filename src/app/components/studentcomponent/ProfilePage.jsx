@@ -916,7 +916,7 @@ const [showPlanPopup, setShowPlanPopup] = useState(false);
         />
 
 
-      {isLoader || isApiLoaderUp ? <Loader /> : ""}
+      {isLoader || isApiLoaderUp || isVasApiLoader ? <Loader /> : ""}
       
     </div>
   );
