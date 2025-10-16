@@ -968,7 +968,7 @@ const BoosterQuiz = ({
                     : "Beginner"}
                 </p>
 
-                <div
+                {/* <div
                   style={{
                     display: "flex",
                     flexDirection: "column",
@@ -998,7 +998,7 @@ const BoosterQuiz = ({
                   >
                     <Image src={coin} alt="Coin" style={{ marginRight: "6px" }} /> 10 Coins
                   </span>
-                </div>
+                </div> */}
                 <p
                   style={{
                     fontSize: "18px",
