@@ -323,8 +323,8 @@ const RightSection = ({
               <Image
                 src={subject.icon}
                 alt={`${subject.subject_name} Icon`}
-                width={30}
-                height={30}
+                width={20}
+                height={20}
                 className="responsive-img1"
               />
             </div>

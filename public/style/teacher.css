@@ -5278,6 +5278,7 @@ mjx-mtd {
 .gen-chapter-card p {
   font-size: 12px;
   color: #949494;
+  margin: 0px;
   /* flex: 1; */
 }
 .chapters-grid-customTopic{
@@ -7543,10 +7544,10 @@ mjx-msqrt * {
   gap: 5px;
 }
 .checkbox-question-count{
-  color: #6166AE;
+  color: #fff;
   font-size: 12px;
   font-weight: 700;
-  background: #fff;
+  background: #6166AE;
   padding: 5px;
   border-radius: 4px;
   width: 50px;

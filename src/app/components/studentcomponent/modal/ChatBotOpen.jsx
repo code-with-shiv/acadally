@@ -94,14 +94,14 @@ console.log("ChatBotOpen render - chatIconUrl:", chatIconUrl);
       )}
 
       {!showActionButtons && (
-        <div className="review-chatbot-action-buttons">
+        <div className="ally-tutor-banner">
           <button
-            className="review-chatbot-action-btn"
+            className="ally-tutor-btn animated-pulse"
           >
-            Ally, your AI tutor. 
+            <span className="typing-text">Ally, your AI tutor</span>
           </button>
         </div>
-)}
+      )}
 
 
 

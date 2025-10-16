@@ -30,7 +30,7 @@ const SubscriptionSuccessPopup = ({
           width={100}
           height={100}
         />
-        <div className="popup-content" style={{ marginTop: "20px" }}>
+        <div style={{ marginTop: "20px" }}>
           <h3
             style={{
               color: "#5E5E5E",
@@ -112,7 +112,7 @@ const SubscriptionSuccessPopup = ({
           <div className="popup-content" style={{ marginTop: "0px" }}>
             <p>You now have access for</p>
             <h3
-              style={{ color: "#FF8A00", fontWeight: "700", margin: "10px 0" }}
+              style={{ color: "#FF8A00", fontWeight: "700", margin: "0px" }}
             >
               {plan.config?.duration_months} months
             </h3>

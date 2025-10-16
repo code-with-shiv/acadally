@@ -39,7 +39,7 @@ export default function B2bUpgradePopup({ onClose }) {
           className="popup-header"
           style={{
             justifyContent: "space-between",
-            padding: "20px",
+            padding: "15px",
             margin: "0px",
           }}
         >

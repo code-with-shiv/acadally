@@ -84,7 +84,7 @@ export default function EliteSmartProUpgradePopup({ onClose, planType = 'elite' 
         <div className="popup-header"
           style={{
               justifyContent: "space-between",
-              padding: "20px 20px 0px 20px",
+              padding: "15px 15px 0px 15px",
               margin: "0px",
             }}
           >

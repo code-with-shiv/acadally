@@ -416,7 +416,7 @@ const getCurrentPlanDisplayName = (planName) => {
           className="popup-header"
           style={{
             justifyContent: "space-between",
-            padding: "20px",
+            padding: "15px 15px 0px 15px",
             margin: "0px",
           }}
         >
@@ -764,7 +764,7 @@ const getCurrentPlanDisplayName = (planName) => {
 {plansData?.data?.upgrade_plan && (
         <div
           className="subscription-footer"
-          style={{ backgroundColor: "#FFF" }}
+          style={{ backgroundColor: "#FFF" , margin:"0px"}}
         >
          
           <button className="understood-btn" onClick={handleContinue}
@@ -793,7 +793,7 @@ const getCurrentPlanDisplayName = (planName) => {
               className="popup-header"
               style={{
                 justifyContent: "space-between",
-                padding: "20px 20px 0px 20px",
+                padding: "15px 15px 0px 15px",
                 margin: "0px",
               }}
             >
@@ -1179,7 +1179,7 @@ const getCurrentPlanDisplayName = (planName) => {
               </div>
 
               <p className={planContent.termsClass}>
-                By proceeding, you agree to our <br />
+                By proceeding, you agree to our 
                 <span>
                   <Link
                     href={"/login/term?id=1"}
