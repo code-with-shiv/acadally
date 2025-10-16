@@ -742,7 +742,7 @@ if(userData?.is_b2c === true){
                             </div>
                             <div
                               className="revision-accuracy-percentage-openflashcard"
-                              style={{ cursor: "pointer" }}
+                              style={{ cursor: "pointer", flexShrink: 0, minWidth: "40px", minHeight: "40px" }}
                               onClick={() => {
                                 // Open flashcard for completed test
                                 const chapterData = chapterList.find(
@@ -768,8 +768,9 @@ if(userData?.is_b2c === true){
                             >
                               <Image
                                 src={reviewflashcard}
-                                width={40}
-                                height={40}
+                                width={30}
+                                height={30}
+                                style={{ width: "30px", height: "30px", objectFit: "contain" }}
                               />
                             </div>
                           </>
@@ -881,7 +882,7 @@ if(userData?.is_b2c === true){
 
                             <div
                               className="revision-accuracy-percentage-openflashcard"
-                              style={{ cursor: "pointer" }}
+                              style={{ cursor: "pointer", flexShrink: 0, minWidth: "40px", minHeight: "40px" }}
                               onClick={() => {
                                 // Open flashcard for completed test
                                 const chapterData = chapterList.find(
@@ -909,6 +910,7 @@ if(userData?.is_b2c === true){
                                 src={reviewflashcard}
                                 width={40}
                                 height={40}
+                                style={{ width: "40px", height: "40px", objectFit: "contain" }}
                               />
                             </div>
                           </>
@@ -1033,7 +1035,7 @@ if(userData?.is_b2c === true){
 
                           <div
                             className="revision-accuracy-percentage-openflashcard"
-                            style={{ cursor: "pointer" }}
+                            style={{ cursor: "pointer", flexShrink: 0, minWidth: "40px", minHeight: "40px" }}
                             onClick={() => {
                               // Open flashcard for completed test
                               const chapterData = chapterList.find(
@@ -1061,6 +1063,7 @@ if(userData?.is_b2c === true){
                               src={reviewflashcard}
                               width={40}
                               height={40}
+                              style={{ width: "40px", height: "40px", objectFit: "contain" }}
                             />
                           </div>
                         </>
