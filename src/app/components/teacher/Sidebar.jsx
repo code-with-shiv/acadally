@@ -66,11 +66,27 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
             return;
         }
         
+        const path = navigationMap[link];
+        if (!path) return;
+
+        // Check if user is in Generate Revision page with in-progress steps
+        const isGenerateRevisionInProgress = sessionStorage.getItem('generateRevisionInProgress') === 'true';
+        const currentStep = sessionStorage.getItem('generateRevisionStep');
+        
+        if (isGenerateRevisionInProgress && (currentStep === '4' || currentStep === '5' || currentStep === '6')) {
+            // Dispatch custom event to show confirmation popup in GenerateRevision component
+            const event = new CustomEvent('requestNavigation', {
+                detail: { path }
+            });
+            window.dispatchEvent(event);
+            return;
+        }
+
+        // Normal navigation
         isNavigating.current = true;
         setIsLoader(true);
         
         try {
-            const path = navigationMap[link];
             if (path) {
                 router.push(path);
                 

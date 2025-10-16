@@ -28,7 +28,7 @@ export default function SettingsPopup({ onClose }) {
 
         <div
             className="popup-header"
-            style={{ justifyContent: "space-between" , padding: '20px 20px 0px 20px' , margin:'0px'}}
+            style={{ justifyContent: "space-between" , padding: '15px 15px 0px 15px' , margin:'0px'}}
         >
             <h2>Subscription</h2>
             <button

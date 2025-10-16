@@ -275,7 +275,7 @@ const UpgradePlanPopup = ({
       <div className="popup-box" style={{padding: '0px'}}>
         <div
           className="popup-header"
-          style={{ justifyContent: "space-between", padding: '20px 20px 0px 20px', margin:'0px'}}
+          style={{ justifyContent: "space-between", padding: '15px 15px 0px 15px', margin:'0px'}}
         >
           <h2>Upgrade Plan</h2>
           <div
@@ -565,6 +565,9 @@ const UpgradePlanPopup = ({
           )}
         </div>
 
+        
+        
+        </div>
         {/* FIXED Footer Section */}
         <div className="subscription-footer">
           <div style={{width: '70%'}}>
@@ -655,20 +658,18 @@ const UpgradePlanPopup = ({
             //   cursor: !selectedPlan ? 'not-allowed' : 'pointer'
             // }}
              onClick={handleContinue}
-  disabled={!selectedPlan || isPaymentLoading}
-  style={{
-    opacity: (!selectedPlan || isPaymentLoading) ? 0.5 : 1,
-    cursor: (!selectedPlan || isPaymentLoading) ? 'not-allowed' : 'pointer',
-    transition: 'all 0.2s ease'
-  }}
+              disabled={!selectedPlan || isPaymentLoading}
+              style={{
+                opacity: (!selectedPlan || isPaymentLoading) ? 0.5 : 1,
+                cursor: (!selectedPlan || isPaymentLoading) ? 'not-allowed' : 'pointer',
+                transition: 'all 0.2s ease'
+              }}
           >
-            {/* Pay now
-             */}
-               {isPaymentLoading ? "Processing..." : "Pay now"}
-          </button>
-        </div>
-        
-        </div>
+              {/* Pay now
+              */}
+                {isPaymentLoading ? "Processing..." : "Pay now"}
+            </button>
+          </div>
 
         {/* <div className="subscription-footer">
           <div style={{width: '70%'}}>

@@ -22,7 +22,7 @@ export default function B2cSubscriptionPopup({ onClose }) {
 
         <div
             className="popup-header"
-            style={{ justifyContent: "space-between" , padding: '20px' , margin:'0px'}}
+            style={{ justifyContent: "space-between" , padding: '15px' , margin:'0px'}}
         >
             <h2>Subscription</h2>
             <button

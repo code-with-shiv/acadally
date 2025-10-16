@@ -668,29 +668,17 @@ const ResourceTopicVideo = () => {
                         </p>
                         <div className="video-container" style={{ marginTop: "30px" }}>
                             {selectedMedia?.url ? (
-
-                                <iframe
-                                    id="videoFrame"
+                                <video
                                     width="100%"
                                     height="400px"
-                                    src={selectedMedia.url}
-                                    frameBorder="0"
-                                    onContextMenu={(e) => e.preventDefault()}                 
-                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                                    allowFullScreen
-                                ></iframe>
-
-                                // <video
-                                //     width="100%"
-                                //     height="400px"
-                                //     controls
-                                //     controlsList="nodownload noremoteplayback"
-                                //     onContextMenu={(e) => e.preventDefault()}
-                                //     autoPlay={true}
-                                //     playsInline
-                                // >
-                                //     <source src={selectedMedia.url} type="video/mp4" />
-                                // </video>
+                                    controls
+                                    controlsList="nodownload noremoteplayback"
+                                    onContextMenu={(e) => e.preventDefault()}
+                                    autoPlay={true}
+                                    playsInline
+                                >
+                                    <source src={selectedMedia.url} type="video/mp4" />
+                                </video>
                             ) : (
                                 <p>No video available</p>
                             )}

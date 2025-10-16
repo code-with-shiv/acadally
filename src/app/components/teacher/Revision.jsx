@@ -354,7 +354,7 @@ const Revision = () => {
           </div>
             
 
-            <div style={{ fontSize: '12px', cursor: 'pointer', display: 'flex', alignItems: 'center' }} onClick={handleTooltipToggle}>
+            <div style={{ fontSize: '12px', cursor: 'pointer', display: 'flex', alignItems: 'center' , width:'65px'}} onClick={handleTooltipToggle}>
               <div className="tch_repo_tooltip-container-click" style={{ marginRight: '5px' }} ref={buttonRef}>
                 <Image src={ReportShot} alt="Sort" width={15} height={15} />
                 
@@ -457,18 +457,22 @@ const Revision = () => {
                             </span>
                             <span className="metric-label">Accuracy</span>
                           </div>
-                          <div style={{ width: 40, height: 40 }}>
-                            <CircularProgressbar
-                              value={Math.round(classItem.completion * 100)}
-                              text={`${Math.round(classItem.completion * 100)}%`}
-                              strokeWidth={12}
-                              styles={buildStyles({
-                                textSize: '24px',
-                                pathColor: `#3B82F6`,
-                                textColor: '#3B82F6',
-                                trailColor: '#E2E8F0',
-                              })}
-                            />
+
+                          <div className="accuracy-section">
+                            <div style={{ width: 40, height: 40 }}>
+                              <CircularProgressbar
+                                value={Math.round(classItem.completion * 100)}
+                                text={`${Math.round(classItem.completion * 100)}%`}
+                                strokeWidth={12}
+                                styles={buildStyles({
+                                  textSize: '24px',
+                                  pathColor: `#3B82F6`,
+                                  textColor: '#3B82F6',
+                                  trailColor: '#E2E8F0',
+                                })}
+                              />
+                            </div>
+                            <span className="metric-label">Completion</span>
                           </div>
                         </div>
                       </div>

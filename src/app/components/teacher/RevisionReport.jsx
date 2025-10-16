@@ -356,7 +356,7 @@ const RevisionReport = () => {
                             </span> {" "}
                              haven&apos;t attempted the assessment
                         </p>
-                        <button 
+                        {/* <button 
                             className="modal-yes-button" 
                             onClick={() => setShowReminderPopup(true)}
                             disabled={!reportData?.nudge_info?.can_nudge}
@@ -366,7 +366,7 @@ const RevisionReport = () => {
                             }}
                         >
                             Send  Reminder
-                        </button> 
+                        </button>  */}
                     </div>
                 </div>
             </div>

@@ -503,12 +503,12 @@ button.navLink {
 .std-card {
     background-color: #fff;
     border-radius: 12px;
-    padding: 10px;
+    padding: 8px;
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
     display: flex;
     flex-direction: row;
     align-items: center;
-    border-left: 7px solid #FF8A00;
+    border-left: 5px solid #FF8A00;
     position: relative;
     cursor: pointer;
 }
@@ -521,7 +521,7 @@ button.navLink {
 
 .std-card.active {
     border: 2px solid #FF8A00;
-    border-left: 7px solid #FF8A00;
+    border-left: 5px solid #FF8A00;
     font-weight: 700;
 }
 
@@ -564,7 +564,7 @@ button.navLink {
 }
 
 .card-content span {
-    font-size: 16px;
+    font-size: 14px;
     color: #535353;
 }
 
@@ -937,6 +937,7 @@ button.navLink {
 }
 
 .popup-header-left span {
+    font-size: 13px;
     color: #FF8A00;
     font-weight: 700;
 }
@@ -1033,7 +1034,7 @@ button.navLink {
     border-radius: 7px;
     cursor: pointer;
     width: 100%;
-    font-size: 18px;
+    font-size: 16px;
     font-weight: 700;
     text-decoration: none;
 }
@@ -1465,7 +1466,8 @@ button.navLink {
 
 .coupon-label {
     display: block;
-    margin-bottom: 8px;
+    margin-bottom: 3px;
+    font-size: 12px;
     color: #5E5E5E;
     font-weight: 600;
     text-align: left;
@@ -1476,8 +1478,8 @@ button.navLink {
     align-items: center;
     gap: 10px;
     border: 2px solid #FF8A00;
-    border-radius: 12px;
-    padding: 8px 10px;
+    border-radius: 8px;
+    padding: 5px 8px;
     background: #FFF8F2;
 }
 
@@ -1506,9 +1508,10 @@ button.navLink {
     background: transparent;
     border: none;
     color: #FF8A00;
+    font-size: 14px;
     font-weight: 700;
     cursor: pointer;
-    padding: 6px 10px;
+    padding: 5px;
     border-left: 1px solid rgba(0, 0, 0, 0.04);
 }
 
@@ -6434,8 +6437,8 @@ input[type=file] {
 /* ------------------------------------------ */
 
 .responsive-img1 {
-    width: 30px;
-    height: 30px;
+    width: 25px;
+    height: 25px;
 }
 
 .responsive-img2 {
@@ -6998,7 +7001,7 @@ input[type=file] {
     margin: 0;
     text-align: left;
     margin-bottom: 10px;
-    font-size: 14px;
+    font-size: 12px;
     color: #FF8A00;
 }
 
@@ -7011,12 +7014,12 @@ input[type=file] {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 10px;
+    gap: 5px;
 }
 
 .subscription-card-left h3 {
     margin: 0;
-    font-size: 20px;
+    font-size: 16px;
     font-weight: bold;
     color: #fff;
 }
@@ -7029,7 +7032,7 @@ input[type=file] {
 
 .savings {
     margin: 0;
-    font-size: 14px;
+    font-size: 12px;
 }
 
 .percentage {
@@ -7061,7 +7064,7 @@ input[type=file] {
 .original-price-container {
     position: relative;
     display: inline-block;
-    margin-bottom: 15px;
+    margin-bottom: 5px;
 }
 
 .price-current-container {
@@ -7089,7 +7092,7 @@ input[type=file] {
 
 .current-price {
     color: #535353;
-    font-size: 21px;
+    font-size: 18px;
     font-weight: 700;
 }
 
@@ -7134,11 +7137,10 @@ input[type=file] {
     justify-content: space-between;
     align-items: center;
     padding: 10px;
-    margin-bottom: 15px;
+    margin-bottom: 10px;
     border-radius: 12px;
     position: relative;
     color: white;
-    min-height: 80px;
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
@@ -7256,6 +7258,7 @@ input[type=file] {
     overflow: hidden;
 }
 .b2c-currentplan-card{
+    margin-bottom: 5px;
     background-image: url('../images/studentimg/b2cplanconfirmbg.png');
 }
 
@@ -7314,11 +7317,11 @@ input[type=file] {
 
 .popular-plans-header {
     text-align: left;
-    margin: 10px 0;
+    margin: 5px 0;
 }
 
 .popular-plans-header h3 {
-    font-size: 20px;
+    font-size: 17px;
     font-weight: 700;
     color: #535353;
     margin: 0;
@@ -8967,7 +8970,7 @@ mjx-msqrt * {
 
 .ai-widget {
     position: fixed;
-    right: 40px;
+    right: 60px;
     bottom: 65px;
     z-index: 10;
 }
@@ -10502,8 +10505,8 @@ mjx-msqrt * {
     display: flex;
     flex-direction: column;
     gap: 10px;
-    margin-bottom: 20px;
-    padding: 0 20px;
+    margin-bottom: 15px;
+    padding: 0 15px;
 }
 
 .b2c-subscription-plan-card {
@@ -10563,7 +10566,7 @@ mjx-msqrt * {
 
 .subscription-features-list {
     list-style: none;
-    padding: 5px 5px 5px 10px;
+    padding: 5px;
     margin: 0;
     background: rgba(255, 255, 255, 0.2);
     backdrop-filter: blur(5px);
@@ -10576,7 +10579,7 @@ mjx-msqrt * {
     display: flex;
     align-items: center;
     margin-bottom: 5px;
-    font-size: 14px;
+    font-size: 12px;
     opacity: 0.95;
 }
 
@@ -10600,19 +10603,19 @@ mjx-msqrt * {
     align-items: center;
     gap: 10px;
     background-color: #FFDFB3;
-    padding: 20px;
-    margin-top: 20px;
+    padding: 15px;
+    margin-top: 15px;
 }
 
 .total-amount-section{
     display: flex;
-    justify-content: space-between;
+    gap: 10px;
     align-items: center;
 }
 
 .total-amount-section p{
     margin: 0px;
-    font-size: 20px;
+    font-size: 16px;
     font-weight: 600;
     color: #ff8A00;
 }
@@ -10643,7 +10646,7 @@ mjx-msqrt * {
 .order-summary-tooltip {
     position: absolute;
     bottom: 35px;
-    left: 60px;
+    left: 75px;
     background: #fff;
     border-radius: 16px;
     box-shadow: 0px 8px 24px rgba(0, 0, 0, 0.15);
@@ -10750,11 +10753,11 @@ mjx-msqrt * {
 
 
 .b2c-currentplan-price h4{
-    font-size: 22px;
+    font-size: 14px;
     font-weight: 500;
     color: #FFFFFF;
     text-align: left;
-    margin-bottom: 15px;
+    margin-bottom: 5px;
 }
 
 .current-plan-amount,
@@ -10773,8 +10776,8 @@ mjx-msqrt * {
    margin: 0px;
 }
 .next-billing-on {
-    margin-top: 10px;
-    padding-top: 15px;
+    margin-top: 5px;
+    padding-top: 5px;
     border-top: 1px solid rgba(255, 255, 255, 0.2);
 }
 
@@ -10862,7 +10865,7 @@ mjx-msqrt * {
     /* border: 1px solid #FF8A00; */
     border-radius: 16px;
     padding: 15px;
-    margin-bottom: 20px;
+    margin-bottom: 15px;
     text-align: left;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
@@ -10882,7 +10885,7 @@ mjx-msqrt * {
 }
 
 .b2b-feature-item:last-of-type {
-    margin-bottom: 10px;
+    margin-bottom: 0px;
 }
 
 .b2b-feature-content {
@@ -10893,13 +10896,13 @@ mjx-msqrt * {
 
 .b2b-feature-title {
     color: #535353;
-    font-size: 16px;
+    font-size: 12px;
     font-weight: 700;
 }
 
 .b2b-feature-description {
     color: #949494;
-    font-size: 14px;
+    font-size: 12px;
     margin: 0;
     line-height: 1.4;
 }
@@ -10940,7 +10943,7 @@ mjx-msqrt * {
     align-items: center;
     gap: 5px;
     background-color: #fff;
-    padding: 20px;
+    padding: 15px;
     box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.1);
 }
 
@@ -10949,7 +10952,7 @@ mjx-msqrt * {
 .b2b-smart-amount-section,
 .b2b-elite-amount-section{
     display: flex;
-    justify-content: space-between;
+    gap: 15px;
     align-items: center;
 }
 
@@ -11029,7 +11032,6 @@ mjx-msqrt * {
 }
 
 
-
 .amount-payable-section p{
     margin: 0px;
     font-size: 12px;
@@ -11037,15 +11039,6 @@ mjx-msqrt * {
     color: #666666;
     text-align: left;
 }
-
-.b2c-currentplan-price h4{
-    font-size: 22px;
-    font-weight: 500;
-    color: #FFFFFF;
-    text-align: left;
-    margin-bottom: 15px;
-}
-
 
 
 
@@ -12509,5 +12502,94 @@ mjx-msqrt * {
     }
 
 
+}
+
+/* Ally AI Tutor Banner Animation */
+.ally-tutor-banner {
+    position: fixed;
+    bottom: 130px;
+    right: 15px;
+    z-index: 996;
+    animation: slideInBounce 0.6s ease-out;
+}
+
+.ally-tutor-btn {
+    background: #fff;
+    color: #FF8A00;
+    border: none;
+    padding: 7px 15px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(255, 138, 0, 0.3);
+    transition: all 0.3s ease;
+    white-space: nowrap;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+}
+
+.typing-text {
+    display: inline-block;
+    overflow: hidden;
+    border-right: 2px solid white;
+    white-space: nowrap;
+    animation: typing 3.5s steps(20, end) infinite, blink 0.75s step-end infinite;
+}
+
+.ally-tutor-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(255, 138, 0, 0.4);
+}
+
+.animated-pulse {
+    animation: gentlePulse 2s ease-in-out infinite;
+}
+
+@keyframes slideInBounce {
+    0% {
+        opacity: 0;
+        transform: translateX(100px);
+    }
+    60% {
+        opacity: 1;
+        transform: translateX(-10px);
+    }
+    80% {
+        transform: translateX(5px);
+    }
+    100% {
+        transform: translateX(0);
+    }
+}
+
+@keyframes gentlePulse {
+    0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 4px 15px rgba(255, 138, 0, 0.3);
+    }
+    50% {
+        transform: scale(1.05);
+        box-shadow: 0 6px 25px rgba(255, 138, 0, 0.5);
+    }
+}
+
+@keyframes typing {
+    0%, 10% {
+        width: 0;
+    }
+    50%, 90% {
+        width: 100%;
+    }
+    100% {
+        width: 0;
+    }
+}
+
+@keyframes blink {
+    50% {
+        border-color: transparent;
+    }
 }
 

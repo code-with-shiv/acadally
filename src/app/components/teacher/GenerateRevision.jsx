@@ -67,8 +67,10 @@ const GenerateRevision = () => {
   const [showGoBackConfirmPopup, setShowGoBackConfirmPopup] = useState(false);
   const [showRenameTestPopup, setShowRenameTestPopup] = useState(false);
   const [showAssignChaptersTopicsPopup, setShowAssignChaptersTopicsPopup] = useState(false);
+  const [showChangeTabsPopup, setShowChangeTabsPopup] = useState(false);
   const [newTestName, setNewTestName] = useState('');
   const [pendingAssignToChange, setPendingAssignToChange] = useState(null);
+  const [pendingNavigation, setPendingNavigation] = useState(null);
   const [questionToDelete, setQuestionToDelete] = useState(null);
   const [selectedChapterForCustomization, setSelectedChapterForCustomization] = useState(null);
   const [selectedTopics, setSelectedTopics] = useState({});
@@ -695,6 +697,68 @@ const GenerateRevision = () => {
     }
   }, [currentStep, assignStudentsData, assignTo.value]);
 
+  // Intercept navigation when in steps 4, 5, or 6
+  useEffect(() => {
+    const handleBeforeUnload = (e) => {
+      if (currentStep === 4 || currentStep === 5 || currentStep === 6) {
+        e.preventDefault();
+        e.returnValue = '';
+        return '';
+      }
+    };
+
+    const handleRouteChange = () => {
+      if (currentStep === 4 || currentStep === 5 || currentStep === 6) {
+        const confirmLeave = window.confirm('Changing tabs will cause all your selections to be removed. Proceed anyway?');
+        if (!confirmLeave) {
+          window.history.pushState(null, '', window.location.pathname);
+        }
+      }
+    };
+
+    // Store the current step in sessionStorage so Sidebar can check it
+    if (currentStep === 4 || currentStep === 5 || currentStep === 6) {
+      sessionStorage.setItem('generateRevisionInProgress', 'true');
+      sessionStorage.setItem('generateRevisionStep', currentStep.toString());
+    } else {
+      sessionStorage.removeItem('generateRevisionInProgress');
+      sessionStorage.removeItem('generateRevisionStep');
+    }
+
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    window.addEventListener('popstate', handleRouteChange);
+
+    return () => {
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+      window.removeEventListener('popstate', handleRouteChange);
+    };
+  }, [currentStep]);
+
+  // Listen for custom navigation event from Sidebar
+  useEffect(() => {
+    const handleNavigationRequest = (e) => {
+      if (currentStep === 4 || currentStep === 5 || currentStep === 6) {
+        e.preventDefault();
+        setPendingNavigation(e.detail.path);
+        setShowChangeTabsPopup(true);
+      }
+    };
+
+    window.addEventListener('requestNavigation', handleNavigationRequest);
+
+    return () => {
+      window.removeEventListener('requestNavigation', handleNavigationRequest);
+    };
+  }, [currentStep]);
+
+  // Cleanup sessionStorage when component unmounts
+  useEffect(() => {
+    return () => {
+      sessionStorage.removeItem('generateRevisionInProgress');
+      sessionStorage.removeItem('generateRevisionStep');
+    };
+  }, []);
+
   // Handle customize topics popup
   const handleCustomizeTopicsClick = async (chapter) => {
     setSelectedChapterForCustomization(chapter);
@@ -845,6 +909,15 @@ const GenerateRevision = () => {
               selectedChapters: newSelection 
             }));
           }
+        }
+        // If no topics are selected (count is 0) and chapter is selected, uncheck it
+        else if (selectedTopicIds.length === 0 && selectedChapters.includes(chapterId)) {
+          const newSelection = selectedChapters.filter(id => id !== chapterId);
+          setSelectedChapters(newSelection);
+          setModalData(prevData => ({ 
+            ...prevData, 
+            selectedChapters: newSelection 
+          }));
         }
         
         // Clear saved test configuration for ONLY this specific chapter (keep other chapters' config)
@@ -1655,6 +1728,24 @@ const GenerateRevision = () => {
     setShowGoBackConfirmPopup(false);
   };
 
+  // Handle Change Tabs popup
+  const handleCancelChangeTab = () => {
+    setShowChangeTabsPopup(false);
+    setPendingNavigation(null);
+  };
+
+  const handleConfirmChangeTab = () => {
+    setShowChangeTabsPopup(false);
+    // Clear sessionStorage before navigation
+    sessionStorage.removeItem('generateRevisionInProgress');
+    sessionStorage.removeItem('generateRevisionStep');
+    
+    if (pendingNavigation) {
+      router.push(pendingNavigation);
+      setPendingNavigation(null);
+    }
+  };
+
   // Handle opening rename test popup
   const handleOpenRenameTestPopup = () => {
     setNewTestName(generatedTestData?.test_name || '');
@@ -1681,6 +1772,9 @@ const GenerateRevision = () => {
   };
 
   const handleGoBack = () => {
+    // Clear sessionStorage when going back
+    sessionStorage.removeItem('generateRevisionInProgress');
+    sessionStorage.removeItem('generateRevisionStep');
     router.back();
   };
 
@@ -2341,9 +2435,19 @@ const GenerateRevision = () => {
                       assignTo.value === 'classes' ? (
                         // Show classes when "Classes" is selected
                         assignStudentsData.classes.map((classData) => (
-                          <div key={classData.section_id} className={`gen-chapter-card ${
-                            selectedClasses.includes(classData.section_id) ? "genselected" : ""
-                          }`}>
+                          <div 
+                            key={classData.section_id} 
+                            className={`gen-chapter-card ${
+                              selectedClasses.includes(classData.section_id) ? "genselected" : ""
+                            }`}
+                            onClick={(e) => {
+                              // Only trigger if not clicking on checkbox directly
+                              if (e.target.type !== 'checkbox') {
+                                handleClassSelection(classData.section_id);
+                              }
+                            }}
+                            style={{ cursor: 'pointer' }}
+                          >
                             <input 
                               type="checkbox" 
                               checked={selectedClasses.includes(classData.section_id)}
@@ -2425,9 +2529,19 @@ const GenerateRevision = () => {
                           }
 
                           return studentsToShow.map((student) => (
-                            <div key={student.student_id} className={`gen-chapter-card ${
-                              selectedStudents.includes(student.student_id) ? "genselected" : ""
-                            }`}>
+                            <div 
+                              key={student.student_id} 
+                              className={`gen-chapter-card ${
+                                selectedStudents.includes(student.student_id) ? "genselected" : ""
+                              }`}
+                              onClick={(e) => {
+                                // Only trigger if not clicking on checkbox directly
+                                if (e.target.type !== 'checkbox') {
+                                  handleStudentSelection(student.student_id);
+                                }
+                              }}
+                              style={{ cursor: 'pointer' }}
+                            >
                               <div className="chapters-grid-customTopic">                    
                                 <input 
                                   type="checkbox" 
@@ -2749,7 +2863,7 @@ const GenerateRevision = () => {
           </button>
         )}
         {currentStep === 2 && (
-          <div style={{ display: 'flex', gap: '10px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
             <button
               className="customize-topics-button"
               style={{
@@ -2793,18 +2907,31 @@ const GenerateRevision = () => {
           </button>
         )}
         {currentStep === 5 && (
-          <button
-            className="modal-yes-button" 
-            style={{
-              width:'170px',
-              opacity: (selectedClasses.length == 0 && selectedStudents.length == 0) ? 0.5 : 1,
-              cursor: (selectedClasses.length == 0 && selectedStudents.length == 0) ? 'not-allowed' : 'pointer'
-            }}
-            onClick={() => setShowAssignChaptersTopicsPopup(true)}
-            disabled={selectedClasses.length == 0 && selectedStudents.length == 0}
-          >
-            Next
-          </button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+
+
+
+            <p style={{ margin: 0 , color:'#6166AE' , fontWeight:'600' }}>
+              {assignTo.value === 'classes' 
+                ? `${selectedClasses.length} ${selectedClasses.length === 1 ? 'Class' : 'Classes'} Selected`
+                : `${selectedStudents.length} ${selectedStudents.length === 1 ? 'Student' : 'Students'} Selected`
+              }
+            </p>
+
+            <button
+              className="modal-yes-button" 
+              style={{
+                width:'170px',
+                opacity: (selectedClasses.length == 0 && selectedStudents.length == 0) ? 0.5 : 1,
+                cursor: (selectedClasses.length == 0 && selectedStudents.length == 0) ? 'not-allowed' : 'pointer'
+              }}
+              onClick={() => setShowAssignChaptersTopicsPopup(true)}
+              disabled={selectedClasses.length == 0 && selectedStudents.length == 0}
+            >
+              Next
+            </button>
+
+          </div>
         )}
         {currentStep === 6 && (
           <button
@@ -3014,19 +3141,13 @@ const GenerateRevision = () => {
                     type="checkbox"
                     id="selectAll"
                     checked={
-                      chapterTopics.length > 0 && (
-                        chapterTopics.every(topic => topic.is_assigned_to_all) ||
-                        (chapterTopics.filter(topic => !topic.is_assigned_to_all).length > 0 && 
-                         chapterTopics.filter(topic => !topic.is_assigned_to_all).every(topic =>
-                           tempSelectedTopics[selectedChapterForCustomization.chapter_id]?.includes(topic.topic_id)
-                         ))
+                      chapterTopics.length > 0 && 
+                      chapterTopics.every(topic =>
+                        tempSelectedTopics[selectedChapterForCustomization.chapter_id]?.includes(topic.topic_id)
                       )
                     }
                     onChange={() => handleSelectAllTopics(selectedChapterForCustomization.chapter_id)}
-                    disabled={
-                      chapterTopics.length === 0 || 
-                      chapterTopics.every(topic => topic.is_assigned_to_all)
-                    }
+                    disabled={chapterTopics.length === 0}
                   />
                   <label htmlFor="selectAll" style={{ color: '#6166AE', fontSize: '14px', fontWeight: 500 }}>
                     Select All
@@ -3045,15 +3166,11 @@ const GenerateRevision = () => {
                 ) : chapterTopics && chapterTopics.length > 0 ? (
                   chapterTopics.map((topic, index) => {
                     const isSelected = tempSelectedTopics[selectedChapterForCustomization.chapter_id]?.includes(topic.topic_id) || false;
-                    const isDisabled = topic.is_assigned_to_all;
                     
                     return (
                       <div 
                         key={topic.topic_id} 
                         className="progress-item"
-                        style={{ 
-                          opacity: isDisabled ? 0.7 : 1
-                        }}
                       >
                         <label 
                           htmlFor={`topic-${topic.topic_id}`} 
@@ -3070,10 +3187,9 @@ const GenerateRevision = () => {
                             type="checkbox"
                             id={`topic-${topic.topic_id}`}
                             checked={isSelected}
-                            disabled={isDisabled}
-                            onChange={() => !isDisabled && handleTopicSelection(selectedChapterForCustomization.chapter_id, topic.topic_id)}
+                            onChange={() => handleTopicSelection(selectedChapterForCustomization.chapter_id, topic.topic_id)}
                             style={{ 
-                              cursor: isDisabled ? 'not-allowed' : 'pointer'
+                              cursor: 'pointer'
                             }}
                           />
                         </div>
@@ -3445,6 +3561,39 @@ const GenerateRevision = () => {
           </div>
         </div>
       )}
+
+
+
+      {/* Change Tabs Confirmation Popup */}
+      {showChangeTabsPopup && (
+        <div className="triangle-popup-overlay">
+          <div className="tch-small-modal-content">
+              <h3>
+                Change Tabs?
+              </h3>
+              <p>
+                Changing tabs will cause all your selections to be removed. Proceed anyway?
+              </p>
+              <div className="smallpopupbuttons">
+                <button
+                  className="modal-no-button"
+                  style={{ flex: 1 }}
+                  onClick={handleCancelChangeTab}
+                >
+                  Cancel
+                </button>
+                <button
+                  className="modal-yes-button"
+                  style={{ flex: 1 }}
+                  onClick={handleConfirmChangeTab}
+                >
+                  Proceed
+                </button>
+              </div>
+          </div>
+        </div>
+      )}
+   
 
 
 
