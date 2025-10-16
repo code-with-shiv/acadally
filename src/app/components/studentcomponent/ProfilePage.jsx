@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import dayjs from "dayjs";
 import { RxCross2 } from "react-icons/rx";
@@ -23,6 +23,14 @@ import { useUpgradeSubscription } from "../../components/studentcomponent/studen
 import ErrorPopup from "../../components/studentcomponent/modal/ErrorPopup";
 import { reportIssueApi } from "../../components/studentcomponent/studentapi/reportIssueApi";
 import FlashcardApp from "../../components/studentcomponent/FlashcardApp";
+
+
+
+import AcadallyProPopup from "../../components/studentcomponent/modal/AcadallyProPopup";
+import { useVasSubscriptionPay } from "../../components/studentcomponent/studentapi/useVasSubscriptionPay";
+import ResourceSuccessPopupVas from "../../components/studentcomponent/modal/ResourceSuccessVas";
+
+
 const ProfilePage = ({ subjectData, studentId }) => {
   const router = useRouter();
   const [isLoader, setIsloader] = useState(false);
@@ -45,6 +53,48 @@ const ProfilePage = ({ subjectData, studentId }) => {
   const [isLoaderApi, setIsLoaderApi] = useState(false);
 
   
+ const resourcesuccessPopupRef = useRef(null);
+ const [resourceSuccessPopUp, setResourceSuccessPopUp] = useState(false);
+  const [acadAllyProPopup, setAcadAllyProPopup] = useState(false);
+const [showPlanPopup, setShowPlanPopup] = useState(false);
+  
+                            useEffect(() => {
+                              function handleClickOutside(event) {
+                                if (
+                                  resourcesuccessPopupRef.current &&
+                                  !resourcesuccessPopupRef.current.contains(event.target)
+                                ) {
+                                  setResourceSuccessPopUp(false);
+                                }
+                              }
+                              if (resourceSuccessPopUp) {
+                                document.addEventListener("mousedown", handleClickOutside);
+                              }
+                              return () => {
+                                document.removeEventListener("mousedown", handleClickOutside);
+                              };
+                            }, [resourceSuccessPopUp]);
+    
+      const { handlePayNow: handleVasPayNow, isApiLoader: isVasApiLoader } =
+          useVasSubscriptionPay({
+            onSuccess: () => { 
+              setAcadAllyProPopup(false);
+              // setShowUpgradePopup(false);
+              // Handle success (e.g., show a success popup, refresh user data, etc.)
+              setReCallUserData((prev) => (prev === 1 ? 0 : 1));
+              setShowFlashcard(false);
+              setResourceSuccessPopUp(true);
+              setShowPlanPopup(false);
+              setTimeout(() => {
+                
+                setResourceSuccessPopUp(false);
+              }, 1000);
+            },
+            onError: (msg, endpoint, param) => {
+              // showApiError(endpoint, msg, param);
+            },
+          });
+
   const showApiError = (apiUrl, error, requestData = null) => {
     let msg = `API Error: ${apiUrl}`;
     if (error?.response?.data?.message) {
@@ -533,6 +583,30 @@ const ProfilePage = ({ subjectData, studentId }) => {
                 </>
               )}
 
+{userData?.is_b2c == false && (
+<>
+<div
+                    className="profile-download-btn"
+                    style={{ marginBottom: "20px" }}
+                    onClick={() => setAcadAllyProPopup(true)}
+                  >
+                    <div className="notification-icon">
+                      <Image
+                        src={B2cseeting}
+                        alt={`B2cseeting Icon`}
+                        width={30}
+                        height={30}
+                        className="profile-setting-icon"
+                      />
+                    </div>
+                    <div className="download-rgt">
+                      <p>My Plan</p>
+                      <FiChevronRight />
+                    </div>
+                  </div>
+</>
+
+)}
               {rFeedbackData.length > 0 && (
                 <div
                   className="profile-download-btn"
@@ -823,6 +897,24 @@ const ProfilePage = ({ subjectData, studentId }) => {
         setIsLoader={setIsloader}
         hideStartTest={true}
       />
+
+
+
+
+<ResourceSuccessPopupVas
+          isOpen={resourceSuccessPopUp}
+  onClose={() => setResourceSuccessPopUp(false)}
+        />
+
+
+        <AcadallyProPopup
+                open={acadAllyProPopup}
+                onClose={() => setAcadAllyProPopup(false)}
+                setShowPlanPopup={setShowPlanPopup}
+                handleVasPayNow={handleVasPayNow}
+                isVasApiLoader={isVasApiLoader}
+        />
+
 
       {isLoader || isApiLoaderUp ? <Loader /> : ""}
       
