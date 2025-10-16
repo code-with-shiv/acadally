@@ -362,6 +362,27 @@ const UpgradePlanPopup = ({
               >
                 <div className="subscription-card-left">
                   <h3>{plan.title}</h3>
+                  <p 
+  className="yearlytextbtn" 
+  style={{
+    margin: "0px",
+    background: "#1477F8",
+    padding: "3px",
+    borderRadius: "5px",
+    fontSize: "10px",
+    width: "55px",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    border: "1px solid #fff",
+  }}
+>
+          {plan?.config?.plan_type 
+            ? plan.config.plan_type.charAt(0).toUpperCase() + plan.config.plan_type.slice(1).toLowerCase()
+            : ""
+          }
+        </p>
+
                   <p className="duration">{plan.config.duration_months} Months</p>
                   <p className="savings">
                     You save{" "}

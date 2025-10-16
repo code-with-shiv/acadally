@@ -681,7 +681,250 @@ const handleCloseImageModal = () => {
   // };
 
 
-  const loadSpecificChat = async (selectedChatId) => {
+//   const loadSpecificChat = async (selectedChatId) => {
+//   try {
+//     setIsLoader(true); // Show loading indicator
+
+//     const response = await getChatHistory(selectedChatId);
+//     console.log("Specific chat history:", response);
+
+//     if (
+//       response?.status?.toLowerCase() === "success" &&
+//       response.data &&
+//       response.data.length > 0
+//     ) {
+//       const chatData = response.data[0];
+
+//       // Extract and store page_type from the chat data
+//       const chatPageType = chatData.page_type || "explore_knowledge";
+//       console.log("Chat page_type from history:", chatPageType);
+
+//       // Store the page_type for future API calls
+//       setCurrentPageType(chatPageType);
+
+//       if (chatData && chatData.responses && chatData.responses.length > 0) {
+//         setHideActionButtons({});
+//         // Set the current chat ID
+//         setChatId(selectedChatId);
+
+//         // Clear current chat state first
+//         setChatMessage([]);
+//         setHideActionButtonsValue(false);
+//         setShowBackButton(false);
+//         setAiMessages([]);
+//         setMessageCounters([]);
+//         setMessageImages([]);
+//         setMessageFeedback({});
+//         setAiStreamContent("");
+//         setMessageOptions([]);
+//         setEditingMessageIndex(null);
+//         setEditedMessageText("");
+
+//         // Extract data from responses
+//         const userMessages = [];
+//         const aiResponses = [];
+//         const counters = [];
+//         const images = [];
+//         const feedback = {};
+
+//         chatData.responses.forEach((response, index) => {
+//           // Extract user question - handle the new object format (not array)
+//           let userQuestion = "";
+//           let userImage = null;
+
+//           console.log("Processing response:", response);
+//           console.log("user_ques structure:", response.user_ques);
+
+//           // NEW FORMAT: user_ques is a single object (not array)
+//           if (
+//             response.user_ques &&
+//             typeof response.user_ques === "object" &&
+//             !Array.isArray(response.user_ques)
+//           ) {
+//             if (
+//               response.user_ques.content &&
+//               Array.isArray(response.user_ques.content)
+//             ) {
+//               // Extract text content
+//               const textContent = response.user_ques.content.find(
+//                 (item) => item.type === "text"
+//               );
+//               if (textContent) {
+//                 console.log("Extracted user text content:", textContent.text);
+//                 userQuestion = textContent.text.trim();
+//               }
+
+//               // Extract image content
+//               const imageContent = response.user_ques.content.find(
+//                 (item) => item.type === "image_url"
+//               );
+//               if (imageContent && imageContent.image_url) {
+//                 console.log("Found image:", imageContent.image_url);
+//                 userImage = imageContent.image_url;
+//               }
+//             }
+//           }
+//           // FALLBACK: Handle old array format if it exists
+//           else if (
+//             Array.isArray(response.user_ques) &&
+//             response.user_ques.length > 0
+//           ) {
+//             const userContent = response.user_ques[0];
+//             if (userContent.content && Array.isArray(userContent.content)) {
+//               // Extract text content
+//               const textContent = userContent.content.find(
+//                 (item) => item.type === "text"
+//               );
+//               if (textContent) {
+//                 userQuestion = textContent.text.trim();
+//               }
+
+//               // Extract image content
+//               const imageContent = userContent.content.find(
+//                 (item) => item.type === "image_url"
+//               );
+//               if (imageContent && imageContent.image_url) {
+//                 userImage = imageContent.image_url;
+//               }
+//             }
+//           }
+//           // FALLBACK: Handle old string format
+//           else if (typeof response.user_ques === "string") {
+//             userQuestion = response.user_ques.trim();
+//           }
+
+//           console.log("Final extracted question:", userQuestion);
+//           console.log("Final extracted image:", userImage);
+
+//           // Add user question
+//           userMessages.push(userQuestion);
+
+//           // Process AI response - clean it and extract options
+//           const rawBotResponse = response.bot_response;
+
+//           // IMPORTANT: Check for tables in the bot response
+//           const hasTable = rawBotResponse.includes("|") && 
+//                            (rawBotResponse.includes(":---") || 
+//                             rawBotResponse.includes("---") ||
+//                             rawBotResponse.includes("<table>"));
+
+//           // Parse options from the raw response
+//           const options = parseOptionsFromMessage(rawBotResponse);
+
+//           // Clean the response text based on whether it has tables
+//           let cleanedBotResponse;
+          
+//           if (hasTable) {
+//             console.log("Bot response contains tables, preserving table structure");
+//             // For content with tables, only remove options and HTML comments
+//             cleanedBotResponse = rawBotResponse
+//               .replace(
+//                 /(?:\n)?(?:- \*\*[A-Z]\.\*\* .+?(?=\n- \*\*[A-Z]\.\*\*|\n---|$))+/gs,
+//                 ""
+//               )
+//               .replace(
+//                 /<!--[\s\S]*?-->/g, // Remove HTML comments but preserve chat_name comments for processing
+//                 ""
+//               )
+//               .trim();
+//           } else {
+//             // For content without tables, use normal cleaning
+//             cleanedBotResponse = cleanResponseText(rawBotResponse);
+//           }
+
+//           // Add cleaned AI response
+//           aiResponses.push(cleanedBotResponse);
+
+//           // Add counter
+//           counters.push(
+//             response.counter !== undefined ? response.counter : null
+//           );
+
+//           // Add image (either from new format or null)
+//           images.push(userImage);
+
+//           // Set feedback state
+//           if (response.liked !== undefined && response.liked !== -1) {
+//             feedback[index] = response.liked;
+//           }
+
+//           // Store options separately if they exist
+//           if (options.length > 0) {
+//             setMessageOptions((prev) => {
+//               const updated = [...prev];
+//               updated[index] = options;
+//               return updated;
+//             });
+//           }
+//         });
+
+//         // Update all states with the cleaned data
+//         setChatMessage(userMessages);
+//         setAiMessages(aiResponses); // These now contain cleaned responses with preserved tables
+//         setMessageCounters(counters);
+//         setMessageImages(images);
+//         setMessageFeedback(feedback);
+
+//         // Check if the FIRST response came from solve_doubt mode
+//         if (chatData.responses[0].chat_mode == "solve_doubt") {
+//           setIsFromSolveDoubts(true);
+//         } else {
+//           setIsFromSolveDoubts(false);
+//         }
+
+//         // Set chat mode based on the LAST response (most recent)
+//         const lastResponseIndex = chatData.responses.length - 1;
+//         if (chatData.responses[lastResponseIndex].chat_mode) {
+//           setCurrentChatMode(chatData.responses[lastResponseIndex].chat_mode);
+//         }
+
+//         // Make sure we're in the explore knowledge screen
+//         SetExploreKnowledge(true);
+
+//         // Close the settings dropdown
+//         setAiSettingsOpen(false);
+
+//         console.log("Successfully loaded chat:", {
+//           chatId: selectedChatId,
+//           messageCount: userMessages.length,
+//           chatMode: chatData.responses[0].chat_mode,
+//           feedback: feedback,
+//           counters: counters,
+//           imagesFound: images.filter((img) => img !== null).length,
+//           userMessages: userMessages,
+//           aiResponses: aiResponses.map((msg) => msg.substring(0, 50) + "..."),
+//           optionsFound: chatData.responses.filter((r, i) => {
+//             const opts = parseOptionsFromMessage(r.bot_response);
+//             return opts.length > 0;
+//           }).length,
+//           tablesFound: chatData.responses.filter(r => 
+//             r.bot_response.includes("|") && 
+//             (r.bot_response.includes(":---") || r.bot_response.includes("---"))
+//           ).length,
+//         });
+
+//         // Scroll to bottom after a short delay to ensure DOM is updated
+//         setTimeout(() => {
+//           requestAnimationFrame(() => {
+//             setTimeout(() => scrollToBottom(), 100);
+//           });
+//         }, 300);
+//       } else {
+//         console.warn("No responses found in chat data");
+//       }
+//     } else {
+//       console.warn("No chat data found or invalid response format");
+//     }
+//   } catch (error) {
+//     console.error("Failed to load specific chat:", error);
+//   } finally {
+//     setIsLoader(false);
+//   }
+// };
+
+
+
+const loadSpecificChat = async (selectedChatId) => {
   try {
     setIsLoader(true); // Show loading indicator
 
@@ -802,6 +1045,26 @@ const handleCloseImageModal = () => {
           // Process AI response - clean it and extract options
           const rawBotResponse = response.bot_response;
 
+          // **CRITICAL: Check for HTML comment flags in historical data**
+          const showHelpOptsMatch = rawBotResponse.match(
+            /<!--\s*show_help_opts:\s*(true|false)\s*-->/
+          );
+          const shouldHideActionButtons = showHelpOptsMatch && showHelpOptsMatch[1] === "true";
+
+          const sessionEndMatch = rawBotResponse.match(
+            /<!--\s*session_end:\s*(true|false)\s*-->/
+          );
+          const isSessionEnd = sessionEndMatch && sessionEndMatch[1] === "true";
+
+          console.log("Processing historical response flags:", {
+            index,
+            shouldHideActionButtons,
+            isSessionEnd,
+            chat_mode: response.chat_mode,
+            showHelpOptsMatch,
+            sessionEndMatch
+          });
+
           // IMPORTANT: Check for tables in the bot response
           const hasTable = rawBotResponse.includes("|") && 
                            (rawBotResponse.includes(":---") || 
@@ -856,6 +1119,32 @@ const handleCloseImageModal = () => {
               return updated;
             });
           }
+
+          // **SET BUTTON STATES FOR THE LAST MESSAGE ONLY**
+          if (index === chatData.responses.length - 1) {
+            console.log("Setting button states for last message:", {
+              shouldHideActionButtons,
+              isSessionEnd,
+              chat_mode: response.chat_mode
+            });
+            
+            // Set action buttons state based on show_help_opts flag
+            if (shouldHideActionButtons) {
+              console.log("Historical data: Setting hideActionButtonsValue to true");
+              setHideActionButtonsValue(true);
+            } else {
+              console.log("Historical data: Setting hideActionButtonsValue to false");
+              setHideActionButtonsValue(false);
+            }
+
+            // Set back button state based on session_end flag
+            if (isSessionEnd) {
+              console.log("Historical data: Setting showBackButton to true");
+              setShowBackButton(true);
+            } else {
+              setShowBackButton(false);
+            }
+          }
         });
 
         // Update all states with the cleaned data
@@ -867,14 +1156,17 @@ const handleCloseImageModal = () => {
 
         // Check if the FIRST response came from solve_doubt mode
         if (chatData.responses[0].chat_mode == "solve_doubt") {
+          console.log("Historical data: Setting isFromSolveDoubts to true");
           setIsFromSolveDoubts(true);
         } else {
+          console.log("Historical data: Setting isFromSolveDoubts to false");
           setIsFromSolveDoubts(false);
         }
 
         // Set chat mode based on the LAST response (most recent)
         const lastResponseIndex = chatData.responses.length - 1;
         if (chatData.responses[lastResponseIndex].chat_mode) {
+          console.log("Setting chat mode from last response:", chatData.responses[lastResponseIndex].chat_mode);
           setCurrentChatMode(chatData.responses[lastResponseIndex].chat_mode);
         }
 
@@ -888,6 +1180,9 @@ const handleCloseImageModal = () => {
           chatId: selectedChatId,
           messageCount: userMessages.length,
           chatMode: chatData.responses[0].chat_mode,
+          lastChatMode: chatData.responses[lastResponseIndex].chat_mode,
+          hideActionButtonsValue: chatData.responses[lastResponseIndex].bot_response.includes('show_help_opts: true'),
+          showBackButton: chatData.responses[lastResponseIndex].bot_response.includes('session_end: true'),
           feedback: feedback,
           counters: counters,
           imagesFound: images.filter((img) => img !== null).length,
@@ -900,6 +1195,9 @@ const handleCloseImageModal = () => {
           tablesFound: chatData.responses.filter(r => 
             r.bot_response.includes("|") && 
             (r.bot_response.includes(":---") || r.bot_response.includes("---"))
+          ).length,
+          buttonStatesProcessed: chatData.responses.filter(r => 
+            r.bot_response.includes('show_help_opts:') || r.bot_response.includes('session_end:')
           ).length,
         });
 
@@ -921,6 +1219,7 @@ const handleCloseImageModal = () => {
     setIsLoader(false);
   }
 };
+
 
   const handleImageChange = async (e) => {
     const file = e.target.files[0];
