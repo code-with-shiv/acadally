@@ -712,7 +712,10 @@ const SubscriptionDetails = ({ studentId }) => {
                       : userData.plan_name === "quarterly"
                       ? "quarterly"
                       : userData.plan_name} */}
-                      {userData?.user_plan_name}
+                       {userData?.plan_type 
+                        ? userData.plan_type.charAt(0).toUpperCase() + userData.plan_type.slice(1).toLowerCase()
+                        : ""
+                      }
                   </span>
                 )}
               </h3>
