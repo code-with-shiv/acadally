@@ -145,11 +145,15 @@ const BoosterRemedial = ({
       };
 
       const needsPracticeLuId = findFirstNeedsPractice(paaData.data.feedback);
+      console.log("First Needs Practice LU ID:", needsPracticeLuId);
+
       if (needsPracticeLuId) {
         setFlashCardLuid(needsPracticeLuId);
       } else {
         setFlashCardLuid(""); // Reset if no "Need Practice" item found
       }
+
+      console.log("First Needs Practice LU ID:ssssss", needsPracticeLuId);
     } else {
       console.log("No paaData feedback available");
     }
@@ -2195,8 +2199,9 @@ const BoosterRemedial = ({
             onClick={() => {
               paaData?.data?.version == 1
                 ? // Version 1: Use flashCardLuid if available, otherwise boost
-                  flashCardLuid
-                  ? fetchStudentBookmarks([flashCardLuid], true)
+                  // flashCardLuid
+                  borderCardLu
+                  ? fetchStudentBookmarks([borderCardLu], true)
                   : handleBoostClick()
                 : // Version 2: Use full lu_list if available, otherwise boost
                 paaData?.data?.lu_list?.length > 0
@@ -2211,8 +2216,9 @@ const BoosterRemedial = ({
             <button
               className="btn-rgt"
               onClick={() => {
-                flashCardLuid
-                  ? fetchStudentBookmarks([flashCardLuid], true)
+                // flashCardLuid
+                  borderCardLu
+                  ? fetchStudentBookmarks([borderCardLu], true)
                   : handleBoostClickpopup();
               }}
             >
