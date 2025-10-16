@@ -109,6 +109,32 @@ console.log(`Plans Data:`, plansData);
   const iconRefs = useRef({});
 
 
+  useEffect(() => {
+  const handleClickOutside = (event) => {
+    // Check if the click is outside both the tooltip and the info icon
+    const tooltipElement = document.querySelector('.order-summary-tooltip');
+    const infoIconElement = document.querySelector('.amount-payable-section img');
+    
+    if (showOrderSummary && 
+        tooltipElement && 
+        !tooltipElement.contains(event.target) &&
+        infoIconElement &&
+        !infoIconElement.contains(event.target)) {
+      setShowOrderSummary(false);
+    }
+  };
+
+  // Add event listener when tooltip is shown
+  if (showOrderSummary) {
+    document.addEventListener('mousedown', handleClickOutside);
+  }
+
+  // Cleanup event listener
+  return () => {
+    document.removeEventListener('mousedown', handleClickOutside);
+  };
+}, [showOrderSummary]);
+
 //   const [couponCode, setCouponCode] = useState("");
 //   const [currentPlan, setCurrentPlan] = useState(null);
 //   const [planContent, setPlanContent] = useState({});

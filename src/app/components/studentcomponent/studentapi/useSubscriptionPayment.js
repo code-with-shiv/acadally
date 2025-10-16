@@ -131,12 +131,12 @@ export function useSubscriptionPayment({ onSuccess, onError, onUserUpdate, getPl
             email: response.data.data.user_details.email,
             contact: response.data.data.user_details.phone,
           },
-//            method: {
-//   upi: false,
-//   card: true,
-//   netbanking: false,
-//   wallet: false
-// },
+          method: {
+            upi: Boolean(response.data.data.payment_method?.upi),
+            card: Boolean(response.data.data.payment_method?.card),
+            netbanking: Boolean(response.data.data.payment_method?.netbanking),
+            wallet: Boolean(response.data.data.payment_method?.wallet)
+          },
              
           theme: { color: "#FF8A00" },
           modal: {

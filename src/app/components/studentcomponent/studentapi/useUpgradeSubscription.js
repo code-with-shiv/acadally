@@ -171,6 +171,14 @@ export function useUpgradeSubscription({
             email: userData?.email || "",
             contact: userData?.phone || "",
           },
+          method: {
+            upi: Boolean(resData?.data?.payment_method?.upi),
+            card: Boolean(resData?.data?.payment_method?.card),
+            netbanking: Boolean(resData?.data?.payment_method?.netbanking),
+            wallet: Boolean(resData?.data?.payment_method?.wallet)
+          },
+
+
           theme: {
             color: "#FF8A00",
           },

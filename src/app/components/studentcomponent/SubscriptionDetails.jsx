@@ -749,9 +749,14 @@ const SubscriptionDetails = ({ studentId }) => {
             // if (!plan || !userData?.per_month) return "—";
             // const total = userData.per_month * plan.multiplier;
             return (
+              <>
+              <p style={{fontSize:"21px", fontWeight:"700", margin:"10px 0 5px 0"}}>
+                {userData?.user_plan_name}
+              </p>
               <p>
                 ₹{userData?.per_month} / month
               </p>
+              </>
             );
           })()}
           {/* <p className="plan-price">₹{userData.per_month || "-"} / month</p> */}
@@ -782,7 +787,9 @@ const SubscriptionDetails = ({ studentId }) => {
               </span>
             </div>
             <div>
-              {userData?.plan_name !== "yearly" ? (
+              {!(userData?.plan_access?.chat_bot_access == true &&
+              userData?.plan_access?.video_access == true &&
+              userData?.plan_access?.unlimited_revision_access == true) ? (
                 <button
                   className="update-payment-btn"
                   style={{ width: "200px" }}
