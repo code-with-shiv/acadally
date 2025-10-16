@@ -732,10 +732,13 @@ const getCurrentPlanDisplayName = (planName) => {
           )}
         </div>
 
+
+{plansData?.data?.upgrade_plan && (
         <div
           className="subscription-footer"
           style={{ backgroundColor: "#FFF" }}
         >
+         
           <button className="understood-btn" onClick={handleContinue}
           
           disabled={!selectedPlanType} // Disable if no plan is selected
@@ -749,6 +752,10 @@ const getCurrentPlanDisplayName = (planName) => {
             Continue
           </button>
         </div>
+        )}
+
+
+
       </div>
 
       {showEliteSmartProPopup && (
