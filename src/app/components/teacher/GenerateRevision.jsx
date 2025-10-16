@@ -1026,6 +1026,7 @@ const GenerateRevision = () => {
       const enabledField = questionType == 'basic_question' ? 'basic_enabled' : 'advance_enabled';
       const otherEnabledField = questionType == 'basic_question' ? 'advance_enabled' : 'basic_enabled';
       const otherQuestionType = questionType == 'basic_question' ? 'advance_question' : 'basic_question';
+      const prevValueField = questionType == 'basic_question' ? 'prev_basic_question' : 'prev_advance_question';
       
       const currentlyEnabled = chapterConfig[enabledField] && chapterConfig[questionType] > 0;
       const newEnabledState = !currentlyEnabled;
@@ -1044,12 +1045,30 @@ const GenerateRevision = () => {
         ? chapters.find(ch => ch.chapter_id == chapterId)?.default_basic_question || 0
         : chapters.find(ch => ch.chapter_id == chapterId)?.default_advance_question || 0;
       
+      let newQuestionValue = 0;
+      let prevValue = chapterConfig[prevValueField];
+      
+      if (newEnabledState) {
+        // Enabling: restore previous value or use default
+        const currentOtherTypeCount = chapterConfig[otherQuestionType];
+        const availableQuestions = chapterConfig.max_question - currentOtherTypeCount;
+        const desiredValue = prevValue || defaultValue;
+        
+        // Set to the minimum of desired value and available questions
+        newQuestionValue = Math.min(Math.max(desiredValue, 1), availableQuestions);
+      } else {
+        // Disabling: store current value before setting to 0
+        prevValue = chapterConfig[questionType] > 0 ? chapterConfig[questionType] : defaultValue;
+        newQuestionValue = 0;
+      }
+      
       return {
         ...prev,
         [chapterId]: {
           ...chapterConfig,
           [enabledField]: newEnabledState,
-          [questionType]: newEnabledState ? (chapterConfig[questionType] || defaultValue) : 0 // Set to 0 when unchecked, restore default when checked
+          [questionType]: newQuestionValue,
+          [prevValueField]: prevValue // Store previous value
         }
       };
     });
@@ -1062,6 +1081,7 @@ const GenerateRevision = () => {
       const enabledField = questionType === 'basic_question' ? 'basic_enabled' : 'advance_enabled';
       const otherEnabledField = questionType === 'basic_question' ? 'advance_enabled' : 'basic_enabled';
       const otherQuestionType = questionType === 'basic_question' ? 'advance_question' : 'basic_question';
+      const prevValueField = questionType === 'basic_question' ? 'prev_basic_question' : 'prev_advance_question';
       
       // Check if any chapter has this type enabled with count > 0
       const anyEnabled = Object.values(updated).some(config => config[enabledField] && config[questionType] > 0);
@@ -1091,10 +1111,28 @@ const GenerateRevision = () => {
             ? chapters.find(ch => ch.chapter_id == chapterId)?.default_basic_question || 0
             : chapters.find(ch => ch.chapter_id == chapterId)?.default_advance_question || 0;
           
+          let newQuestionValue = 0;
+          let prevValue = chapterConfig[prevValueField];
+          
+          if (newEnabledState) {
+            // Enabling: restore previous value or use default
+            const currentOtherTypeCount = chapterConfig[otherQuestionType];
+            const availableQuestions = chapterConfig.max_question - currentOtherTypeCount;
+            const desiredValue = prevValue || defaultValue;
+            
+            // Set to the minimum of desired value and available questions
+            newQuestionValue = Math.min(Math.max(desiredValue, 1), availableQuestions);
+          } else {
+            // Disabling: store current value before setting to 0
+            prevValue = chapterConfig[questionType] > 0 ? chapterConfig[questionType] : defaultValue;
+            newQuestionValue = 0;
+          }
+          
           updated[chapterId] = {
             ...updated[chapterId],
             [enabledField]: newEnabledState,
-            [questionType]: newEnabledState ? (updated[chapterId][questionType] || defaultValue) : 0
+            [questionType]: newQuestionValue,
+            [prevValueField]: prevValue // Store previous value
           };
         }
       });

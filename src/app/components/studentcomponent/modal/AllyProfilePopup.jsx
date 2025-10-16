@@ -104,6 +104,7 @@ console.log("Selected icon:", icon);
         className="ally-popup-container"
         style={{
             background: currentSelectedIcon?.icon_bg || chatIconUrl?.icon_bg || "#FF8A00",
+            transition: "background 0.3s ease-in-out"
           }}
       >
         {/* Header */}
@@ -116,15 +117,17 @@ console.log("Selected icon:", icon);
 
         {/* Main Ally Display */}
         <div className="ally-popup-main">
-          <div>
             <Image
             width={120}
             height={120}
             src={ currentSelectedIcon?.icon_url ||chatIconUrl?.icon_url}
               // alt="Selected Ally"
               className="ally-popup-main-icon"
+              style={{
+                transition: "opacity 0.3s ease-in-out",
+                opacity: 1
+              }}
             />
-          </div>
         </div>
 
         <div className="ally-popup-content">
