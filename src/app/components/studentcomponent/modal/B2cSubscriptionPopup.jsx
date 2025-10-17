@@ -12,7 +12,6 @@ export default function B2cSubscriptionPopup({ onClose }) {
   };
 
   const handleContinue = () => {
-    console.log(`Selected plan: ${selectedPlan}`);
     onClose();
   };
 

@@ -27,16 +27,6 @@ const ChatBotOpen = ({
   chatIconUrl
 }) => {
   const [showButtons, setShowButtons] = useState(false);
-
-
-  
-  // Add debug logging to see when and why component re-renders
-  console.log("ChatBotOpen render - chatIconUrl:", chatIconUrl);
-  console.log("ChatBotOpen render - aiOpen:", aiOpen);
-  console.log("ChatBotOpen render - timestamp:", Date.now());
-
-
-  
   const handleFabClick = () => {
     if (showActionButtons) {
       // If showActionButtons is true, toggle the action buttons
@@ -56,7 +46,7 @@ const ChatBotOpen = ({
     onLearnWithAlly && onLearnWithAlly();
     setShowButtons(false); // Hide buttons after selection
   };
-console.log("ChatBotOpen render - chatIconUrl:", chatIconUrl);
+
   return (
     <>
       {/* Action Buttons - Only show when showActionButtons=true AND showButtons=true */}

@@ -1,27 +1,17 @@
 "use client";
 import React, { useState } from "react";
-import Link from "next/link";
 import Image from "next/image";
 import { RxCross2 } from "react-icons/rx";
-import BestValue from "../../../../../public/images/studentimg/bestValue_banner.svg";
 import Originalpriceline from "../../../../../public/images/studentimg/originalpriceline.svg";
 import b2cpopupHelp from "../../../../../public/images/studentimg/b2cpopupHelp.svg";
-import b2cWhiteCalander from "../../../../../public/images/studentimg/b2cwhitecalander_icon.svg";
 import CurrentPlancalender from "../../../../../public/images/studentimg/currentPlancalender.svg";
 import CurrentPlanwallet from "../../../../../public/images/studentimg/currentPlanwallet.svg";
-import Nextbillingrightarrow from "../../../../../public/images/studentimg/nextbillingrightarrow.svg";
 import B2cdiscountpercent from "../../../../../public/images/studentimg/b2cdiscountpercent.svg";
-
 
 export default function B2bUpgradeCurrentPopup({ onClose }) {
   const [selectedPlan, setSelectedPlan] = useState("core");
 
-  const handlePlanSelect = (planType) => {
-    setSelectedPlan(planType);
-  };
-
   const handleContinue = () => {
-    console.log(`Selected plan: ${selectedPlan}`);
     onClose();
   };
 
@@ -110,9 +100,6 @@ export default function B2bUpgradeCurrentPopup({ onClose }) {
             <h3>Popular plans</h3>
           </div>
 
-
-
-
           <div className="subscription-card b2b-smart-card">
             <div className="subscription-card-left">
               <h3>AcadAlly Smart</h3>
@@ -166,7 +153,6 @@ export default function B2bUpgradeCurrentPopup({ onClose }) {
             </div>
           </div>
 
-
           <div className="subscription-card b2b-pro-card ">
             <div className="subscription-card-left">
               <h3>AcadAlly Pro</h3>
@@ -216,11 +202,6 @@ export default function B2bUpgradeCurrentPopup({ onClose }) {
               </div>
             </div>
           </div>
-
-
-
-
-
           {/* Coupon Section */}
           <div className="coupon-section" style={{ margin: "0px" }}>
             <label className="coupon-label">Coupon Code</label>

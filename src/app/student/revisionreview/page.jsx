@@ -273,8 +273,7 @@ const Quiz = () => {
                         const fetchAllyIcon = async () => {
                           try {
                             const iconData = await getStudentAllyIcon();
-                            console.log("Current ally icon:", iconData);
-                             
+                            
                             if (iconData?.status?.toLowerCase() === 'success' && iconData?.data) {
                               setChatIconUrl(iconData.data); // Set the URL from the data field
                             }
@@ -473,17 +472,7 @@ useEffect(() => {
           setData(response.data);
         }
       } catch (err) {
-        console.log("Error fetching quiz data:", err);
-        //   showApiError("studentapis/review_my_attempt", err, {
-        //     params: {
-        //       school_id: schoolId,
-        //       section_id: sectionId,
-        //       course_id: courseId,
-        //       test_type: popupType,
-        //       chapter_id: chapterId,
-        //       topic_id: topicId,
-        //     },
-        //   });
+        
         setError(err.message);
       } finally {
         setLoading(false);
@@ -1274,13 +1263,13 @@ useEffect(() => {
           // New button props
           showActionButtons={true}
           onAttemptSimilar={() => {
-            console.log("Attempt similar question clicked");
+            
             setIsAttempt(true);
             setAiOpen(true);
             // Add your logic here
           }}
           onLearnWithAlly={() => {
-            console.log("Learn with Ally clicked");
+           
             setIsAttempt(false);
             setAiOpen(true); // Open chatbot or add other logic
           }}
@@ -1326,20 +1315,10 @@ useEffect(() => {
 
       {isSubscriptionsPopup && (
   <SubscriptionPopup
-    // open={isSubscriptionsPopup}
-    // onClose={() => setIsSubscriptionsPopup(false)}
-    // plansData={isSubscriptionsData.data}
-    // onPayNow={(planId) => {
-    //   console.log('Received planId in HomeAssignedChapter:', planId);
-    //   console.log('Type of planId:', typeof planId);
-    //   handlePayNow(planId);
-    // }}
     open={isSubscriptionsPopup}
     onClose={() => setIsSubscriptionsPopup(false)}
     plansData={isSubscriptionsData.data}
     onPayNow={(planId,appliedCoupon,amount) => {
-      console.log('Received planId in HomeAssignedChapter:', planId);
-      console.log('Type of planId:', typeof planId);
       handlePayNow(planId,appliedCoupon,amount);
     }}
   />
