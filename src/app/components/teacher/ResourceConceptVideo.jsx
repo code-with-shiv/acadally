@@ -325,7 +325,7 @@ const ResourceConceptVideo = () => {
                     
                     console.log('Concept videos with URLs found:', allVideosWithUrls.length);
                     setApiConceptVideos(allVideosWithUrls);
-                    setPaginationData(response.data.pagination);
+                    setPaginationData(response.data.videos_pagination || response.data.pagination);
                 } else if (response?.resources) {
                     // Fallback for old structure - process the nested structure
                     const allVideosWithUrls = [];
@@ -349,7 +349,7 @@ const ResourceConceptVideo = () => {
                     
                     console.log('Concept videos with URLs found (fallback):', allVideosWithUrls.length);
                     setApiConceptVideos(allVideosWithUrls);
-                    setPaginationData(response.pagination);
+                    setPaginationData(response.videos_pagination || response.pagination);
                 } else {
                     console.log('No concept videos found in response');
                     setApiConceptVideos([]);

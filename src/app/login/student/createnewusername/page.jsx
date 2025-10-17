@@ -1,5 +1,5 @@
 "use client";
-
+import Link from "next/link";
 import Image from "next/image";
 import React, { useEffect, useState } from "react";
 import "../../../../../public/style/login.css";
@@ -281,16 +281,20 @@ function Createnewusername() {
               </div>
               <div className="download-app">
                 <p>For Best Experience Download AcadAlly Student App</p>
-                <Image
-                  src={ios}
-                  alt="QR Code"
-                  style={{ width: "100%", height: "auto" }}
-                />
-                <Image
-                  src={android}
-                  alt="QR Code"
-                  style={{ width: "100%", height: "auto" }}
-                />
+                <Link href="https://apps.apple.com/in/app/acadally-learning-companion/id6447542429" style={{ textDecoration: "none" , marginRight: "10px" }} className="ios-link">
+                  <Image
+                    src={ios}
+                    alt="QR Code"
+                    style={{ width: "100%", height: "auto" }}
+                  />
+                </Link>
+                <Link href="https://play.google.com/store/apps/details?id=com.rap.acadally" style={{ textDecoration: "none" }} className="android-link">
+                  <Image
+                    src={android}
+                    alt="QR Code"
+                    style={{ width: "100%", height: "auto" }}
+                  />
+                </Link>
               </div>
             </div>
           </div>

@@ -301,7 +301,7 @@ const ResourceSnapnote = () => {
                     
                     console.log('Processed snapnotes found:', processedSnapnotes.length);
                     setApiSnapnotes(processedSnapnotes);
-                    setPaginationData(response.data.pagination);
+                    setPaginationData(response.data.snapnotes_pagination || response.data.pagination);
                 } else if (response?.resources) {
                     const processedSnapnotes = response.resources.map(resource => ({
                         course_id: resource.course_id,
@@ -314,7 +314,7 @@ const ResourceSnapnote = () => {
                         cards: resource.cards || []
                     }));
                     setApiSnapnotes(processedSnapnotes);
-                    setPaginationData(response.pagination);
+                    setPaginationData(response.snapnotes_pagination || response.pagination);
                 } else {
                     console.log('No snapnotes found in response');
                     setApiSnapnotes([]);
