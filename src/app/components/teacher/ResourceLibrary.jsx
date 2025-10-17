@@ -391,9 +391,9 @@ const ResourceLibrary = () => {
           
           console.log('Processed snapnotes found:', processedSnapnotes.length);
           setApiSnapnotes(processedSnapnotes);
-          // Set total count from pagination data or count of snapnotes with cards
+          // Set total count from snapnotes_pagination data or count of snapnotes with cards
           const snapnotesWithCards = processedSnapnotes.filter(snapnote => snapnote.card_count > 0);
-          setSnapnotesCount(response.data.pagination?.total_count || snapnotesWithCards.length);
+          setSnapnotesCount(response.data.snapnotes_pagination?.total_count || response.data.pagination?.total_count || snapnotesWithCards.length);
         } else {
           console.log('No snapnotes found in response');
           setApiSnapnotes([]);
@@ -463,7 +463,7 @@ const ResourceLibrary = () => {
           
           console.log('Concept videos with URLs found:', allVideosWithUrls.length);
           setApiConceptVideos(allVideosWithUrls);
-          setConceptVideosCount(response.data.pagination?.total_count || allVideosWithUrls.length);
+          setConceptVideosCount(response.data.videos_pagination?.total_count || response.data.pagination?.total_count || allVideosWithUrls.length);
         } else if (response?.resources) {
           // Fallback - filter only entries that have video_url - handle new nested structure
           const allVideosWithUrls = [];
@@ -487,7 +487,7 @@ const ResourceLibrary = () => {
           
           console.log('Concept videos with URLs found (fallback):', allVideosWithUrls.length);
           setApiConceptVideos(allVideosWithUrls);
-          setConceptVideosCount(response.pagination?.total_count || allVideosWithUrls.length);
+          setConceptVideosCount(response.videos_pagination?.total_count || response.pagination?.total_count || allVideosWithUrls.length);
         } else {
           console.log('No concept videos found in response');
           setApiConceptVideos([]);
