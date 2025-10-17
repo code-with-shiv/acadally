@@ -74,7 +74,6 @@ export default function EliteSmartProUpgradePopup({ onClose, planType = 'elite' 
   }, []);
 
   const handleContinue = () => {
-    console.log(`Selected plan: ${planType}`);
     onClose();
   };
 

@@ -25,7 +25,6 @@ export default function UpgradePlanPopup({ onClose }) {
   };
 
   const handleContinue = () => {
-    console.log(`Selected plan: ${selectedPlan}`);
     onClose();
   };
 

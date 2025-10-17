@@ -224,8 +224,6 @@ const [isSubscriptionEndedPopUp, setIsSubscriptionEndedPopUp] =
                         const fetchAllyIcon = async () => {
                           try {
                             const iconData = await getStudentAllyIcon();
-                            console.log("Current ally icon:", iconData);
-                             
                             if (iconData?.status?.toLowerCase() === 'success' && iconData?.data) {
                               setChatIconUrl(iconData.data); // Set the URL from the data field
                             }
@@ -1829,20 +1827,10 @@ const [isSubscriptionEndedPopUp, setIsSubscriptionEndedPopUp] =
 
       {isSubscriptionsPopup && (
   <SubscriptionPopup
-    // open={isSubscriptionsPopup}
-    // onClose={() => setIsSubscriptionsPopup(false)}
-    // plansData={isSubscriptionsData.data}
-    // onPayNow={(planId) => {
-    //   console.log('Received planId in HomeAssignedChapter:', planId);
-    //   console.log('Type of planId:', typeof planId);
-    //   handlePayNow(planId);
-    // }}
     open={isSubscriptionsPopup}
     onClose={() => setIsSubscriptionsPopup(false)}
     plansData={isSubscriptionsData.data}
     onPayNow={(planId,appliedCoupon,amount) => {
-      console.log('Received planId in HomeAssignedChapter:', planId);
-      console.log('Type of planId:', typeof planId);
       handlePayNow(planId,appliedCoupon,amount);
     }}
   />

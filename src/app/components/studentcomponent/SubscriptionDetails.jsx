@@ -1280,14 +1280,7 @@ const SubscriptionDetails = ({ studentId }) => {
           open={isSubscriptionsPopup}
     onClose={() => setIsSubscriptionsPopup(false)}
     plansData={isSubscriptionsData}
-    // onPayNow={(planId) => {
-    //   console.log('Received planId in HomeAssignedChapter:', planId);
-    //   console.log('Type of planId:', typeof planId);
-    //   handlePayNow(planId);
-    // }}
     onPayNow={(planId,appliedCoupon,amount) => {
-      console.log('Received planId in HomeAssignedChapter:', planId);
-      console.log('Type of planId:', typeof planId);
       handlePayNow(planId,appliedCoupon,amount);
     }}
         />

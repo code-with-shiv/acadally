@@ -28,7 +28,6 @@ export default function B2bUpgradePopup({ onClose }) {
   };
 
   const handleContinue = () => {
-    console.log(`Selected plan: ${selectedPlan}`);
     onClose();
   };
 

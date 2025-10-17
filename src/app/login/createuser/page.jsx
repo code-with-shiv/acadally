@@ -527,6 +527,7 @@ moengage.track_event("name_entered", {
         moengage.track_event("sign_up_successful", {
           // first_name: firstName,
           // last_name: lastName,
+          user_id:response.data.data.user_details.student_details.user_id,
           registration_id: registrationId,
           city: cityOptions.find((opt) => opt.value === city)?.label || "",
           school_name: schoolName,
