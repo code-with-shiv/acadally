@@ -196,8 +196,6 @@ const ResourceList = ({
                           const fetchAllyIcon = async () => {
                             try {
                               const iconData = await getStudentAllyIcon();
-                              console.log("Current ally icon:", iconData);
-                               
                               if (iconData?.status?.toLowerCase() === 'success' && iconData?.data) {
                                 setChatIconUrl(iconData.data); // Set the URL from the data field
                               }
@@ -231,46 +229,6 @@ const ResourceList = ({
                                 document.removeEventListener("mousedown", handleClickOutside);
                               };
                             }, [resourceSuccessPopUp]);
-
-  //   const fetchAllyIcon = async () => {
-  //     try {
-  //       const iconData = await getStudentAllyIcon();
-  //       console.log("Current ally icon:", iconData);
-         
-  //       if (iconData?.status?.toLowerCase() === 'success' && iconData?.data) {
-  //         setChatIconUrl(iconData.data); // Set the URL from the data field
-  //       }
-    
-        
-  //     } catch (error) {
-  //       console.error("Failed to fetch ally icon:", error);
-  //     }
-  //   };
-    
-    
-  //   useEffect(() => {
-  //       fetchAllyIcon();
-  //   }, [allyIconUpdateTrigger]); // Runs when userData changes
-    
-  
-
-  // useEffect(() => {
-  //   function handleClickOutside(event) {
-  //     if (
-  //       resourcesuccessPopupRef.current &&
-  //       !resourcesuccessPopupRef.current.contains(event.target)
-  //     ) {
-  //       setResourceSuccessPopUp(false);
-  //     }
-  //   }
-  //   if (resourceSuccessPopUp) {
-  //     document.addEventListener("mousedown", handleClickOutside);
-  //   }
-  //   return () => {
-  //     document.removeEventListener("mousedown", handleClickOutside);
-  //   };
-  // }, [resourceSuccessPopUp]);
-
   useEffect(() => {
     // We only need to manually trigger typesetting in special cases
     const timer = setTimeout(() => {
@@ -404,7 +362,6 @@ const ResourceList = ({
       setIsloader(true);
       try {
         const storedData = localStorage.getItem("userData");
-       console.log("Stored userData:new", storedData);
         if (storedData) {
           const parsedData = JSON.parse(storedData);
           setUserData(parsedData);
@@ -1459,22 +1416,10 @@ const ResourceList = ({
 
         {isSubscriptionsPopup && (
           <SubscriptionPopup
-            // open={isSubscriptionsPopup}
-            // onClose={() => setIsSubscriptionsPopup(false)}
-            // plansData={isSubscriptionsData.data}
-            // selectedPlan={selectedPlan}
-            // onSelectPlan={handlePlanSelect}
-            // // onPayNow={handlePayNow}
-            // // onPayNow={() => handlePayNow(selectedPlan, userData)}
-            // onPayNow={(appliedCoupon) =>
-            //   handlePayNow(selectedPlan, userData, appliedCoupon)
-            // }
             open={isSubscriptionsPopup}
     onClose={() => setIsSubscriptionsPopup(false)}
     plansData={isSubscriptionsData.data}
     onPayNow={(planId,appliedCoupon,amount) => {
-      console.log('Received planId in HomeAssignedChapter:', planId);
-      console.log('Type of planId:', typeof planId);
       handlePayNow(planId,appliedCoupon,amount);
     }}
           />

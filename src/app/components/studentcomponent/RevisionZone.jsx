@@ -246,7 +246,6 @@ const RevisionZone = ({
   };
 
   const handleCreateRevisionTestLimit = () => {
-    console.log("myRevisionTests", myRevisionTests);
    if (myRevisionTests?.max_revision_count_reached === true) {
     setFreeLimitReached(true);
     return; // Exit early, don't proceed with test creation
@@ -291,7 +290,6 @@ if(userData?.is_b2c === true){
   }
 
   const handleCreateRevisionTest = () => {
-    console.log("myRevisionTestssssssss", myRevisionTests);
     if(userData?.is_b2c === true){
     if (userData?.is_b2c === true &&  userData?.plan_access?.unlimited_revision_access === false) {
       // B2C user without valid plan - show subscription popup
@@ -1296,8 +1294,6 @@ if(userData?.is_b2c === true){
     onClose={() => setIsSubscriptionsPopup(false)}
     plansData={isSubscriptionsData.data}
     onPayNow={(planId,appliedCoupon,amount) => {
-      console.log('Received planId in HomeAssignedChapter:', planId);
-      console.log('Type of planId:', typeof planId);
       handlePayNow(planId,appliedCoupon,amount);
     }}
         />

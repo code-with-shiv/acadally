@@ -271,8 +271,7 @@ const Quiz = () => {
                         const fetchAllyIcon = async () => {
                           try {
                             const iconData = await getStudentAllyIcon();
-                            console.log("Current ally icon:", iconData);
-                             
+                        
                             if (iconData?.status?.toLowerCase() === 'success' && iconData?.data) {
                               setChatIconUrl(iconData.data); // Set the URL from the data field
                             }
@@ -343,29 +342,6 @@ const Quiz = () => {
                 // showApiError(endpoint, msg, param);
               },
             });
-  
-      // const fetchAllyIcon = async () => {
-      //   try {
-      //     const iconData = await getStudentAllyIcon();
-      //     console.log("Current ally icon:", iconData);
-           
-      //     if (iconData?.status?.toLowerCase() === 'success' && iconData?.data) {
-      //       setChatIconUrl(iconData.data); // Set the URL from the data field
-      //     }
-      
-          
-      //   } catch (error) {
-      //     console.error("Failed to fetch ally icon:", error);
-      //   }
-      // };
-      
-      
-      // useEffect(() => {
-      //     fetchAllyIcon();
-      // }, [allyIconUpdateTrigger]); // Runs when userData changes
-      
-  
-      
         useEffect(() => {
           function handleClickOutside(event) {
             if (
@@ -422,29 +398,6 @@ const Quiz = () => {
       getUserData();
     }, [reCallUserData]);
 
-
-  //  const [allyIconUpdateTrigger, setAllyIconUpdateTrigger] = useState(0);
-  //      const [chatIconUrl, setChatIconUrl] = useState(null);
-  //    const fetchAllyIcon = async () => {
-  //      try {
-  //        const iconData = await getStudentAllyIcon();
-  //        console.log("Current ally icon:", iconData);
-          
-  //        if (iconData?.status?.toLowerCase() === 'success' && iconData?.data) {
-  //          setChatIconUrl(iconData.data); // Set the URL from the data field
-  //        }
-     
-         
-  //      } catch (error) {
-  //        console.error("Failed to fetch ally icon:", error);
-  //      }
-  //    };
-     
-     
-  //    useEffect(() => {
-  //        fetchAllyIcon();
-  //    }, [allyIconUpdateTrigger]); // Runs when userData changes
-     
 
   // Hook for setting quizKey
   const showApiError = (apiUrl, error, requestData = null) => {
@@ -1337,13 +1290,13 @@ const Quiz = () => {
           // New button props
           showActionButtons={true}
           onAttemptSimilar={() => {
-            console.log("Attempt similar question clicked");
+            
             setIsAttempt(true);
             setAiOpen(true);
             // Add your logic here
           }}
           onLearnWithAlly={() => {
-            console.log("Learn with Ally clicked");
+            
             setIsAttempt(false);
             setAiOpen(true); // Open chatbot or add other logic
           }}
@@ -1394,20 +1347,10 @@ const Quiz = () => {
 
       {isSubscriptionsPopup && (
   <SubscriptionPopup
-    // open={isSubscriptionsPopup}
-    // onClose={() => setIsSubscriptionsPopup(false)}
-    // plansData={isSubscriptionsData.data}
-    // onPayNow={(planId) => {
-    //   console.log('Received planId in HomeAssignedChapter:', planId);
-    //   console.log('Type of planId:', typeof planId);
-    //   handlePayNow(planId);
-    // }}
     open={isSubscriptionsPopup}
     onClose={() => setIsSubscriptionsPopup(false)}
     plansData={isSubscriptionsData.data}
     onPayNow={(planId,appliedCoupon,amount) => {
-      console.log('Received planId in HomeAssignedChapter:', planId);
-      console.log('Type of planId:', typeof planId);
       handlePayNow(planId,appliedCoupon,amount);
     }}
   />

@@ -199,8 +199,6 @@ const Progress = ({
   const fetchAllyIcon = async () => {
     try {
       const iconData = await getStudentAllyIcon();
-      console.log("Current ally icon:", iconData);
-
       if (iconData?.status?.toLowerCase() === "success" && iconData?.data) {
         setChatIconUrl(iconData.data); // Set the URL from the data field
       }
@@ -208,16 +206,6 @@ const Progress = ({
       console.error("Failed to fetch ally icon:", error);
     }
   };
-
-  useEffect(() => {
-    console.log('Progress component re-rendered:', {
-      chatIconUrl: chatIconUrl?.icon_url,
-      allyIconUpdateTrigger,
-      reCallUserData,
-      aiOpen,
-      userData: userData?.student_id
-    });
-  }, [chatIconUrl, allyIconUpdateTrigger, reCallUserData, aiOpen, userData]);
   useEffect(() => {
     fetchAllyIcon();
   }, [allyIconUpdateTrigger]); // Runs when userData changes
@@ -1181,8 +1169,6 @@ const Progress = ({
             onClose={() => setIsSubscriptionsPopup(false)}
             plansData={isSubscriptionsData.data}
             onPayNow={(planId, appliedCoupon, amount) => {
-              console.log("Received planId in HomeAssignedChapter:", planId);
-              console.log("Type of planId:", typeof planId);
               handlePayNow(planId, appliedCoupon, amount);
             }}
           />
@@ -1229,28 +1215,6 @@ const Progress = ({
           isOpen={resourceSuccessPopUp}
           onClose={() => setResourceSuccessPopUp(false)}
         />
-
-        {/* {isSubscriptionsPopup && (
-  <SubscriptionPopup
-    // open={isSubscriptionsPopup}
-    // onClose={() => setIsSubscriptionsPopup(false)}
-    // plansData={isSubscriptionsData.data}
-    // onPayNow={(planId) => {
-    //   console.log('Received planId in HomeAssignedChapter:', planId);
-    //   console.log('Type of planId:', typeof planId);
-    //   handlePayNow(planId);
-    // }}
-    open={isSubscriptionsPopup}
-    onClose={() => setIsSubscriptionsPopup(false)}
-    plansData={isSubscriptionsData.data}
-    onPayNow={(planId,appliedCoupon,amount) => {
-      console.log('Received planId in HomeAssignedChapter:', planId);
-      console.log('Type of planId:', typeof planId);
-      handlePayNow(planId,appliedCoupon,amount);
-    }}
-  />
-)} */}
-
         {subscribeSuccessfulPopup && planData && (
           <SubscriptionSuccessPopup
             open={subscribeSuccessfulPopup}

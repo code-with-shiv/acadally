@@ -128,8 +128,7 @@ export default function ProgressChpt() {
   const fetchAllyIcon = async () => {
     try {
       const iconData = await getStudentAllyIcon();
-      console.log("Current ally icon:", iconData);
-       
+    
       if (iconData?.status?.toLowerCase() === 'success' && iconData?.data) {
         setChatIconUrl(iconData.data); // Set the URL from the data field
       }
