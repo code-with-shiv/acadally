@@ -226,10 +226,10 @@
   background: none;
   border: none;
   color: white;
-  padding: 10px;
+  padding: 0px;
   position: absolute;
-  right: -30px;
-  top: 50%;
+  right: -22px;
+  top: 45%;
   transform: translateY(-50%);
   cursor: pointer;
 }

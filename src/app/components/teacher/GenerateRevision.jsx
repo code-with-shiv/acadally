@@ -827,25 +827,24 @@ const GenerateRevision = () => {
 
   // Handle select all topics (uses temporary state)
   const handleSelectAllTopics = (chapterId) => {
-    const availableTopics = chapterTopics.filter(topic => !topic.is_assigned_to_all);
-    const availableTopicIds = availableTopics.map(topic => topic.topic_id);
-    const assignedTopicIds = chapterTopics.filter(topic => topic.is_assigned_to_all).map(topic => topic.topic_id);
+    const allTopicIds = chapterTopics.map(topic => topic.topic_id);
     
     setTempSelectedTopics(prev => {
       const currentChapterTopics = prev[chapterId] || [];
-      const allAvailableSelected = availableTopicIds.every(id => currentChapterTopics.includes(id));
+      // Check if ALL topics (including assigned ones) are currently selected
+      const allTopicsSelected = allTopicIds.every(id => currentChapterTopics.includes(id));
       
-      if (allAvailableSelected) {
-        // Unselect all available topics, keep only the assigned ones
+      if (allTopicsSelected) {
+        // Unselect all topics (including assigned ones)
         return {
           ...prev,
-          [chapterId]: assignedTopicIds
+          [chapterId]: []
         };
       } else {
-        // Select all available topics plus existing assigned ones
+        // Select all topics (including assigned ones)
         return {
           ...prev,
-          [chapterId]: [...new Set([...assignedTopicIds, ...availableTopicIds])]
+          [chapterId]: allTopicIds
         };
       }
     });
@@ -3100,6 +3099,23 @@ const GenerateRevision = () => {
                                 <button 
                                   className="question-btn decrease"
                                   onClick={() => handleDecreaseQuestion(chapter.chapter_id, 'basic_question')}
+                                  disabled={
+                                    config.basic_question <= 0 || 
+                                    (config.basic_question + config.advance_question <= config.min_question) ||
+                                    (config.basic_question === 1 && config.advance_question === 0)
+                                  }
+                                  style={{
+                                    cursor: (
+                                      config.basic_question <= 0 || 
+                                      (config.basic_question + config.advance_question <= config.min_question) ||
+                                      (config.basic_question === 1 && config.advance_question === 0)
+                                    ) ? 'not-allowed' : 'pointer',
+                                    opacity: (
+                                      config.basic_question <= 0 || 
+                                      (config.basic_question + config.advance_question <= config.min_question) ||
+                                      (config.basic_question === 1 && config.advance_question === 0)
+                                    ) ? 0.5 : 1
+                                  }}
                                 >
                                   <FaMinus />
                                 </button>
@@ -3107,6 +3123,11 @@ const GenerateRevision = () => {
                                 <button 
                                   className="question-btn increase"
                                   onClick={() => handleIncreaseQuestion(chapter.chapter_id, 'basic_question')}
+                                  disabled={config.basic_question + config.advance_question >= config.max_question}
+                                  style={{
+                                    cursor: (config.basic_question + config.advance_question >= config.max_question) ? 'not-allowed' : 'pointer',
+                                    opacity: (config.basic_question + config.advance_question >= config.max_question) ? 0.5 : 1
+                                  }}
                                 >
                                   <FaPlus />
                                 </button>
@@ -3127,6 +3148,23 @@ const GenerateRevision = () => {
                                 <button 
                                   className="question-btn decrease"
                                   onClick={() => handleDecreaseQuestion(chapter.chapter_id, 'advance_question')}
+                                  disabled={
+                                    config.advance_question <= 0 || 
+                                    (config.basic_question + config.advance_question <= config.min_question) ||
+                                    (config.advance_question === 1 && config.basic_question === 0)
+                                  }
+                                  style={{
+                                    cursor: (
+                                      config.advance_question <= 0 || 
+                                      (config.basic_question + config.advance_question <= config.min_question) ||
+                                      (config.advance_question === 1 && config.basic_question === 0)
+                                    ) ? 'not-allowed' : 'pointer',
+                                    opacity: (
+                                      config.advance_question <= 0 || 
+                                      (config.basic_question + config.advance_question <= config.min_question) ||
+                                      (config.advance_question === 1 && config.basic_question === 0)
+                                    ) ? 0.5 : 1
+                                  }}
                                 >
                                   <FaMinus />
                                 </button>
@@ -3134,6 +3172,11 @@ const GenerateRevision = () => {
                                 <button 
                                   className="question-btn increase"
                                   onClick={() => handleIncreaseQuestion(chapter.chapter_id, 'advance_question')}
+                                  disabled={config.basic_question + config.advance_question >= config.max_question}
+                                  style={{
+                                    cursor: (config.basic_question + config.advance_question >= config.max_question) ? 'not-allowed' : 'pointer',
+                                    opacity: (config.basic_question + config.advance_question >= config.max_question) ? 0.5 : 1
+                                  }}
                                 >
                                   <FaPlus />
                                 </button>
