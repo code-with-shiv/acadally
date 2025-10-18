@@ -195,7 +195,7 @@ const RevisionQuestion = () => {
                                     <div key={item.question_id || index} className="question-card">
                                         <div className="question-header">
                                             <div style={{ display: "flex", alignItems: "flex-start", gap: "10px" }}>
-                                                <Image src={item.icon} alt="Assignment Icon" width={50} height={50} />
+                                                <Image src={revisionTestData.icon} alt="Assignment Icon" width={50} height={50} />
                                                 <div className="revision-details" style={{gap:'0px'}}>
                                                     <h3> {getChapterName(item.chapter_id)}
                                                         <button className={`filter-btn-${item.level === 'basic' ? 'green' : 'blue'}`} style={{padding:'5px 10px' , marginLeft:'10px'}}>
@@ -297,6 +297,7 @@ const RevisionQuestion = () => {
                     )}
                 </div>
                  <div className="generate-revision-footer">
+                    <div></div>
                     <button className="modal-no-button" style={{width:'170px'}} onClick={handleGoBack}>
                         Back
                     </button>
