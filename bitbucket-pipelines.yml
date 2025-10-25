@@ -1,26 +1,22 @@
-# This is the pipeline configuration for the 'ally' microservice.
-# Copy this content to the bitbucket-pipelines.yml file in the root of your 'ally' repository.
+# This is the pipeline configuration for the 'web-frontend' microservice.
+# Copy this content to the bitbucket-pipelines.yml file in the root of your 'web-frontend' repository.
 
 image: mcr.microsoft.com/azure-cli
 
 pipelines:
   custom:
-    deploy-ally-dev:
+    deploy-web-frontend-dev:
       - step:
           name: Build, Push and Deploy to DEV
           script:
-            # Configure Azure Connection
             - az login --service-principal -u $DEV_AZURE_CLIENT_ID -p $DEV_AZURE_CLIENT_SECRET --tenant $DEV_AZURE_TENANT_ID
-            # Build and Push Image
-            - az acr build --registry $DEV_ACR_NAME --image ally-backend:dev .
-            # Install kubectl
+            - az acr build --registry $DEV_ACR_NAME --image web-frontend:dev .
             - apt-get update && apt-get install -y curl
             - curl -LO "https://dl.k8s.io/release/v1.27.3/bin/linux/amd64/kubectl"
             - chmod +x kubectl && mv kubectl /usr/local/bin/
-            # Deploy to AKS
             - az aks get-credentials --resource-group $DEV_AKS_RESOURCE_GROUP --name $DEV_AKS_CLUSTER_NAME
-            - kubectl rollout restart deployment/ally -n dev
-            - kubectl rollout status deployment/ally -n dev
+            - kubectl rollout restart deployment/web-frontend -n dev
+            - kubectl rollout status deployment/web-frontend -n dev
           services:
             - docker
   branches:
@@ -28,35 +24,27 @@ pipelines:
       - step:
           name: Build, Push and Deploy to UAT
           script:
-            # Configure Azure Connection
             - az login --service-principal -u $DEV_AZURE_CLIENT_ID -p $DEV_AZURE_CLIENT_SECRET --tenant $DEV_AZURE_TENANT_ID
-            # Build and Push Image
-            - az acr build --registry $DEV_ACR_NAME --image ally-backend:uat .
-            # Install kubectl
+            - az acr build --registry $DEV_ACR_NAME --image web-frontend:uat .
             - apt-get update && apt-get install -y curl
             - curl -LO "https://dl.k8s.io/release/v1.27.3/bin/linux/amd64/kubectl"
             - chmod +x kubectl && mv kubectl /usr/local/bin/
-            # Deploy to AKS
             - az aks get-credentials --resource-group $DEV_AKS_RESOURCE_GROUP --name $DEV_AKS_CLUSTER_NAME
-            - kubectl rollout restart deployment/ally -n uat
-            - kubectl rollout status deployment/ally -n uat
+            - kubectl rollout restart deployment/web-frontend -n uat
+            - kubectl rollout status deployment/web-frontend -n uat
           services:
             - docker
     demo:
       - step:
           name: Build, Push and Deploy to DEMO
           script:
-            # Configure Azure Connection
             - az login --service-principal -u $DEV_AZURE_CLIENT_ID -p $DEV_AZURE_CLIENT_SECRET --tenant $DEV_AZURE_TENANT_ID
-            # Build and Push Image
-            - az acr build --registry $DEV_ACR_NAME --image ally-backend:demo .
-            # Install kubectl
+            - az acr build --registry $DEV_ACR_NAME --image web-frontend:demo .
             - apt-get update && apt-get install -y curl
             - curl -LO "https://dl.k8s.io/release/v1.27.3/bin/linux/amd64/kubectl"
             - chmod +x kubectl && mv kubectl /usr/local/bin/
-            # Deploy to AKS
             - az aks get-credentials --resource-group $DEV_AKS_RESOURCE_GROUP --name $DEV_AKS_CLUSTER_NAME
-            - kubectl rollout restart deployment/ally -n demo
-            - kubectl rollout status deployment/ally -n demo
+            - kubectl rollout restart deployment/web-frontend -n demo
+            - kubectl rollout status deployment/web-frontend -n demo
           services:
             - docker
