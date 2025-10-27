@@ -12,6 +12,7 @@ import Revision from '../../../../public/images/teacher/Revision.svg';
 import ResourceLibraury from '../../../../public/images/teacher/resourceLibraury.svg';
 import QuestionBank from '../../../../public/images/teacher/QuestionBank.svg';
 import Ellipse from '../../../../public/images/teacher/Ellipse.svg';
+import Studentlogins from '../../../../public/images/teacher/Studentlogins.svg';
 import { useTeacher } from '../../context/TeacherContext';
 import Skeleton from '../../components/Skeleton';
 import { useRouter, usePathname } from "next/navigation";
@@ -52,7 +53,7 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
         'dashboard': '/teacher/dashboard',
         'classOverview': '/teacher/class_overview',
         'reports': '/teacher/reports',
-        'allStudents': '/teacher/all_students',
+        'allStudents': '/teacher/all_student_login',
         'lesson_plans': '/teacher/lesson_plans',
         'todo': '/teacher/todo',
         'revision': '/teacher/revision',
@@ -161,11 +162,11 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
                 </button>
                 <button 
                     onClick={() => handleLinkClick('allStudents')} 
-                    className={`tch-navink ${pathname.startsWith('/teacher/all_students') ? 'tch-active' : ''}`}
+                    className={`tch-navink ${pathname.startsWith('/teacher/all_student_login') ? 'tch-active' : ''}`}
                     disabled={isNavigating.current}
                 >
-                    <Image src={Assessment} alt="All Students" className="hover-image2" width={24} height={24} />
-                    <span>All Students</span>
+                    <Image src={Studentlogins} alt="All Students" className="hover-image9" width={24} height={24} />
+                    <span>Student Logins</span>
                 </button>
                 <button 
                     onClick={() => handleLinkClick('todo')} 

@@ -726,26 +726,8 @@ const ResourceLibrary = () => {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search here..."
-                  style={{
-                  width: "100%",
-                  padding: "10px 10px 10px 35px",
-                  borderRadius: "8px",
-                  border: "1px solid #6166AE",
-                  fontSize: "16px",
-                  outline: "none",
-                  boxShadow: "0px 2px 5px rgba(0,0,0,0.06)",
-                  }}
               />
-              <FiSearch
-                  style={{
-                  position: "absolute",
-                  left: "10px",
-                  top: "50%",
-                  transform: "translateY(-50%)",
-                  color: "#6166AE",
-                  fontSize: "22px",
-                  }}
-              />
+              <FiSearch/>
             </div>
         </div>
 
@@ -1004,8 +986,7 @@ const ResourceLibrary = () => {
         {selectedMedia && (
             <div className="tch-modal-overlay">
             <div
-                className="tch-modal-content"
-                style={{ minWidth: "800px", minHeight: "500px" }}
+                className="tch-modal-content tch-video-modal-content"
             >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <h3>Video</h3>

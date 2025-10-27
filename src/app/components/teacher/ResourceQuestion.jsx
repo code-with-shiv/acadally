@@ -628,11 +628,7 @@ const ResourceQuestion = () => {
                         Next
                     </button>
 
-                    <div style={{
-                        marginLeft: '20px',
-                        fontSize: '14px',
-                        color: '#666'
-                    }}>
+                    <div className="resource-pagination-info">
                         Page {paginationData.current_page} of {paginationData.total_pages} 
                         ({paginationData.total_count} total questions)
                     </div>

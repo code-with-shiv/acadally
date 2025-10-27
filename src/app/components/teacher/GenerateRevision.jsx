@@ -273,13 +273,51 @@ const GenerateRevision = () => {
     setSelectAll(false); // Reset select all when filter changes
   };
 
+  // Effect to automatically update "Select All" checkbox state
+  useEffect(() => {
+    if (!assignStudentsData || !assignStudentsData.classes) {
+      setSelectAll(false);
+      return;
+    }
 
-
-
-
-
-
-
+    if (assignTo.value === 'classes') {
+      // Check if all classes are selected
+      const allClassIds = assignStudentsData.classes.map(classData => classData.section_id);
+      const allSelected = allClassIds.length > 0 && allClassIds.every(id => selectedClasses.includes(id));
+      setSelectAll(allSelected);
+    } else if (assignTo.value === 'student') {
+      // Check if all visible students are selected
+      let studentsToCheck = [];
+      
+      if (selectedClass && selectedClass.value !== 'all') {
+        const selectedClassData = assignStudentsData.classes.find(
+          classData => classData.section_id == selectedClass.value
+        );
+        studentsToCheck = selectedClassData ? selectedClassData.students : [];
+      } else {
+        studentsToCheck = assignStudentsData.classes.flatMap(classData => classData.students);
+      }
+      
+      // Apply search filter
+      if (searchQuery) {
+        studentsToCheck = studentsToCheck.filter(student =>
+          student.student_name.toLowerCase().includes(searchQuery.toLowerCase())
+        );
+      }
+      
+      // Apply badge/flag filters
+      if (filterByBadge) {
+        studentsToCheck = studentsToCheck.filter(student => student.badge);
+      }
+      if (filterByFlag) {
+        studentsToCheck = studentsToCheck.filter(student => student.flag);
+      }
+      
+      const allStudentIds = studentsToCheck.map(student => student.student_id);
+      const allSelected = allStudentIds.length > 0 && allStudentIds.every(id => selectedStudents.includes(id));
+      setSelectAll(allSelected);
+    }
+  }, [assignTo, assignStudentsData, selectedClasses, selectedStudents, selectedClass, searchQuery, filterByBadge, filterByFlag]);
 
   // Fetch grades from API
   const fetchGrades = async () => {
@@ -2930,7 +2968,7 @@ const GenerateRevision = () => {
                 }, 500);
               }}
             >
-              Next
+              Create Test
             </button>
           </div>
         )}

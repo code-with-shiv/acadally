@@ -636,11 +636,7 @@ const ResourceTopicVideo = () => {
                         Next
                     </button>
 
-                    <div style={{
-                        marginLeft: '20px',
-                        fontSize: '14px',
-                        color: '#666'
-                    }}>
+                    <div className="resource-pagination-info">
                         Page {paginationData.current_page} of {paginationData.total_pages} 
                         ({paginationData.total_count} total videos)
                     </div>
@@ -651,8 +647,7 @@ const ResourceTopicVideo = () => {
             {selectedMedia && (
                 <div className="tch-modal-overlay">
                     <div
-                        className="tch-modal-content"
-                        style={{ minWidth: "800px", minHeight: "500px" }}
+                        className="tch-modal-content tch-video-modal-content"
                     >
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                             <h3>Topic Video</h3>
