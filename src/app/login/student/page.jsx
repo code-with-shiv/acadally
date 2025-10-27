@@ -12,6 +12,7 @@ import android from "../../../../public/images/android-black.svg";
 import logo from "../../../../public/images/orange-logo.svg";
 import "bootstrap/dist/css/bootstrap.min.css";
 import axios from "axios";
+import { validateStudentAccessToken, storeAuthTokens } from "../../utils/tokenUtils";
 import { useRouter, useSearchParams } from "next/navigation";
 import Loader from "../../components/Loader";
 import LoginStudent from "../../../../public/images/loginStudent.svg";
@@ -93,19 +94,16 @@ function Student() {
   // Handle access token from URL
   useEffect(() => {
     const accessToken = searchParams.get("accessToken");
-    
     if (accessToken) {
       setIsLoader(true);
       
       const validateAndLogin = async () => {
-        const validation = await validateAccessToken(accessToken, leapApiUrl);
+        const validation = await validateStudentAccessToken(accessToken, leapApiUrl);
         
         if (validation.isValid) {
           // Token is valid, store it and redirect to dashboard
-          storeAuthTokens(accessToken, "teacher", validation.userData?.refresh);
-          
-          // Redirect to teacher dashboard
-          router.push("/teacher/resource_library");
+          storeAuthTokens(accessToken, "student", validation.userData?.refresh);
+          router.push("/student");
         } else {
           setError(true);
           setErrorMsg(validation.error);

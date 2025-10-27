@@ -1259,7 +1259,7 @@ const GenerateRevision = () => {
   };
 
   // Handle Apply/Next button in Customize Test popup
-  const handleApplyCustomTestConfig = () => {
+  const handleApplyCustomTestConfig = async () => {
     console.log('Applying custom test config:', customTestConfig);
     
     // Save the current configuration
@@ -1287,6 +1287,85 @@ const GenerateRevision = () => {
     
     // Close the popup
     setShowCustomizeTestPopup(false);
+    
+    // Move to step 3 and generate test with customized configuration
+    setCurrentStep(3);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    
+    // Call the generate test API with customized configuration
+    try {
+      setIsGeneratingTest(true);
+      setProgressPercent(0);
+      
+      // Build chapters array with customized configuration
+      const chaptersPayload = Object.keys(customTestConfig)
+        .filter(chapterId => selectedChapters.includes(parseInt(chapterId)))
+        .map(chapterId => {
+          const config = customTestConfig[chapterId];
+          const chapter = chapters.find(ch => ch.chapter_id === parseInt(chapterId));
+          
+          console.log('Chapter data for customized payload:', {
+            chapter_id: parseInt(chapterId),
+            basic_question: config.basic_question,
+            advance_question: config.advance_question
+          });
+          
+          return {
+            chapter_id: parseInt(chapterId),
+            topic_ids: chapter?.topic_ids || [],
+            basic_question_count: config.basic_question,
+            advance_question_count: config.advance_question
+          };
+        });
+
+      console.log('Final customized payload to API:', chaptersPayload);
+      
+      // Save the payload for Add Question functionality
+      setLastTestPayload({
+        course_id: modalData.selectedCourseId,
+        chapters: chaptersPayload
+      });
+      
+      // Start progress bar animation
+      const progressInterval = setInterval(() => {
+        setProgressPercent(prev => {
+          if (prev >= 90) {
+            clearInterval(progressInterval);
+            return 90; // Keep at 90% until API completes
+          }
+          return prev + Math.random() * 10;
+        });
+      }, 200);
+
+      // Call the API with the customized configuration
+      const response = await generateRevisionTest(
+        modalData.selectedCourseId, 
+        chaptersPayload
+      );
+      
+      // Complete the progress bar
+      clearInterval(progressInterval);
+      setProgressPercent(100);
+      
+      if (response && response.data) {
+        setGeneratedTestData(response.data);
+        
+        // Fetch students data for the same course and chapters
+        await fetchStudentsData();
+        
+        // Wait a moment to show 100% completion, then move to next step
+        setTimeout(() => {
+          setCurrentStep(4);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }, 1000);
+      }
+    } catch (error) {
+      console.error('Error generating test with custom config:', error);
+      setProgressPercent(0);
+      setCurrentStep(2); // Go back to step 2 on error
+    } finally {
+      setIsGeneratingTest(false);
+    }
   };
 
   // Handle Cancel button in Customize Test popup
@@ -3241,7 +3320,7 @@ const GenerateRevision = () => {
                   style={{ width:'48%' }}
                   onClick={handleApplyCustomTestConfig}
                 >
-                  Next
+                 Create Test
                 </button>
               </div>
             </div>
