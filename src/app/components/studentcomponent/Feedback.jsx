@@ -946,6 +946,7 @@ const Feedback = ({ studentId }) => {
           pauseOnHover
           theme="colored"
         />
+        {/* {isLoader ? <Loader /> : ""} */}
         {isLoader ? <Loader /> : ""}
       </div>
     </div>

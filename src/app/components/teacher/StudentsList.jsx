@@ -254,10 +254,10 @@ const Students = () => {
                                     </td>
                                     <td className="learning-index" style={{ width: '220px' }}>
                                         <ProgressBar style={{ height: '18px', borderRadius: '2px' }}>
-                                            <ProgressBar now={student.proficiency_level?.master * 100} style={{ backgroundColor: '#24AD60' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>{Math.floor(student.proficiency_level?.master * 100)}%</span>} />
-                                            <ProgressBar now={student.proficiency_level?.proficiency * 100} style={{ backgroundColor: '#9DCA45' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>{Math.floor(student.proficiency_level?.proficiency * 100)}%</span>} />
-                                            <ProgressBar now={student.proficiency_level?.developing * 100} style={{ backgroundColor: '#FFCA28' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>{Math.floor(student.proficiency_level?.developing * 100)}%</span>} />
-                                            <ProgressBar now={student.proficiency_level?.critical * 100} style={{ backgroundColor: '#FD6845' }} label={<span style={{ fontSize: '7px', fontWeight: '700' }}>{Math.floor(student.proficiency_level?.critical * 100)}%</span>} />
+                                            <ProgressBar now={student.proficiency_level?.master * 100} style={{ backgroundColor: '#24AD60' }} label={Math.floor(student.proficiency_level?.master * 100) >= 10 ? <span style={{ fontSize: '7px', fontWeight: '700' }}>{Math.floor(student.proficiency_level?.master * 100)}%</span> : ''} />
+                                            <ProgressBar now={student.proficiency_level?.proficiency * 100} style={{ backgroundColor: '#9DCA45' }} label={Math.floor(student.proficiency_level?.proficiency * 100) >= 10 ? <span style={{ fontSize: '7px', fontWeight: '700' }}>{Math.floor(student.proficiency_level?.proficiency * 100)}%</span> : ''} />
+                                            <ProgressBar now={student.proficiency_level?.developing * 100} style={{ backgroundColor: '#FFCA28' }} label={Math.floor(student.proficiency_level?.developing * 100) >= 10 ? <span style={{ fontSize: '7px', fontWeight: '700' }}>{Math.floor(student.proficiency_level?.developing * 100)}%</span> : ''} />
+                                            <ProgressBar now={student.proficiency_level?.critical * 100} style={{ backgroundColor: '#FD6845' }} label={Math.floor(student.proficiency_level?.critical * 100) >= 10 ? <span style={{ fontSize: '7px', fontWeight: '700' }}>{Math.floor(student.proficiency_level?.critical * 100)}%</span> : ''} />
                                         </ProgressBar>
                                     </td>
                                     <td className="class-students">

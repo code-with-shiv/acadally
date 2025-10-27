@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import dayjs from "dayjs";
 import { RxCross2 } from "react-icons/rx";
@@ -23,6 +23,14 @@ import { useUpgradeSubscription } from "../../components/studentcomponent/studen
 import ErrorPopup from "../../components/studentcomponent/modal/ErrorPopup";
 import { reportIssueApi } from "../../components/studentcomponent/studentapi/reportIssueApi";
 import FlashcardApp from "../../components/studentcomponent/FlashcardApp";
+
+
+
+import AcadallyProPopup from "../../components/studentcomponent/modal/AcadallyProPopup";
+import { useVasSubscriptionPay } from "../../components/studentcomponent/studentapi/useVasSubscriptionPay";
+import ResourceSuccessPopupVas from "../../components/studentcomponent/modal/ResourceSuccessVas";
+
+
 const ProfilePage = ({ subjectData, studentId }) => {
   const router = useRouter();
   const [isLoader, setIsloader] = useState(false);
@@ -43,6 +51,49 @@ const ProfilePage = ({ subjectData, studentId }) => {
   const [showErrorPopup, setShowErrorPopup] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [isLoaderApi, setIsLoaderApi] = useState(false);
+
+  
+ const resourcesuccessPopupRef = useRef(null);
+ const [resourceSuccessPopUp, setResourceSuccessPopUp] = useState(false);
+  const [acadAllyProPopup, setAcadAllyProPopup] = useState(false);
+const [showPlanPopup, setShowPlanPopup] = useState(false);
+  
+                            useEffect(() => {
+                              function handleClickOutside(event) {
+                                if (
+                                  resourcesuccessPopupRef.current &&
+                                  !resourcesuccessPopupRef.current.contains(event.target)
+                                ) {
+                                  setResourceSuccessPopUp(false);
+                                }
+                              }
+                              if (resourceSuccessPopUp) {
+                                document.addEventListener("mousedown", handleClickOutside);
+                              }
+                              return () => {
+                                document.removeEventListener("mousedown", handleClickOutside);
+                              };
+                            }, [resourceSuccessPopUp]);
+    
+      const { handlePayNow: handleVasPayNow, isApiLoader: isVasApiLoader } =
+          useVasSubscriptionPay({
+            onSuccess: () => { 
+              setAcadAllyProPopup(false);
+              // setShowUpgradePopup(false);
+              // Handle success (e.g., show a success popup, refresh user data, etc.)
+              setReCallUserData((prev) => (prev === 1 ? 0 : 1));
+              setShowFlashcard(false);
+              setResourceSuccessPopUp(true);
+              setShowPlanPopup(false);
+              setTimeout(() => {
+                
+                setResourceSuccessPopUp(false);
+              }, 1000);
+            },
+            onError: (msg, endpoint, param) => {
+              // showApiError(endpoint, msg, param);
+            },
+          });
 
   const showApiError = (apiUrl, error, requestData = null) => {
     let msg = `API Error: ${apiUrl}`;
@@ -400,17 +451,25 @@ const ProfilePage = ({ subjectData, studentId }) => {
                       <>
                         <div
                           className="subscription-plan-card"
-                          onClick={() => {
-                            userData?.plan_name !== "yearly"
-                              ? setUpgradePlanPopup(true)
-                              : null;
-                          }}
-                          style={{
-                            cursor:
-                              userData?.plan_name !== "yearly"
-                                ? "pointer"
-                                : "default",
-                          }}
+                         onClick={() => {
+  // Check if user has all three access types
+  const hasAllAccess = userData?.plan_access?.chat_bot_access === true &&
+                      userData?.plan_access?.video_access === true &&
+                      userData?.plan_access?.unlimited_revision_access === true;
+  
+  // Show upgrade popup only if user doesn't have full access (removed plan_name check)
+  if (!hasAllAccess) {
+    setUpgradePlanPopup(true);
+  }
+}}
+                            style={{
+    cursor: (() => {
+      const hasAllAccess = userData?.plan_access?.chat_bot_access === true &&
+                          userData?.plan_access?.video_access === true &&
+                          userData?.plan_access?.unlimited_revision_access === true;
+      return !hasAllAccess ? "pointer" : "default";
+    })()
+  }}
                         >
                           <div>
                             <div className="plan-info">
@@ -425,35 +484,38 @@ const ProfilePage = ({ subjectData, studentId }) => {
                             </div>
                             <div className="renewal-info">
                               {(() => {
-                                const planMap = {
-                                  yearly: {
-                                    label: "yearly",
-                                    multiplier: 12,
-                                    months: 12,
-                                  },
-                                  half_yearly: {
-                                    label: "half yearly",
-                                    multiplier: 6,
-                                    months: 6,
-                                  },
-                                  quarterly: {
-                                    label: "quarterly",
-                                    multiplier: 3,
-                                    months: 3,
-                                  },
-                                  monthly: {
-                                    label: "monthly",
-                                    multiplier: 1,
-                                    months: 1,
-                                  },
-                                };
-                                const plan = planMap[userData?.plan_name];
-                                if (!plan || !userData?.per_month) return "—";
-                                const total =
-                                  userData.per_month * plan.multiplier;
+                                // const planMap = {
+                                //   yearly: {
+                                //     label: "yearly",
+                                //     multiplier: 12,
+                                //     months: 12,
+                                //   },
+                                //   half_yearly: {
+                                //     label: "half yearly",
+                                //     multiplier: 6,
+                                //     months: 6,
+                                //   },
+                                //   quarterly: {
+                                //     label: "quarterly",
+                                //     multiplier: 3,
+                                //     months: 3,
+                                //   },
+                                //   monthly: {
+                                //     label: "monthly",
+                                //     multiplier: 1,
+                                //     months: 1,
+                                //   },
+                                // };
+                                // const plan = planMap[userData?.plan_name];
+                                // if (!plan || !userData?.per_month) return "—";
+                                // const total =
+                                //   userData.per_month * plan.multiplier;
                                 return (
                                   <p>
-                                    ₹{userData?.discounted_price} {plan.label}
+                                    {/* ₹{userData?.discounted_price} {plan.label}
+                                     */}
+
+                                     ₹{userData?.per_month} / month
                                   </p>
                                 );
                               })()}
@@ -521,6 +583,30 @@ const ProfilePage = ({ subjectData, studentId }) => {
                 </>
               )}
 
+{userData?.is_b2c == false && (
+<>
+<div
+                    className="profile-download-btn"
+                    style={{ marginBottom: "20px" }}
+                    onClick={() => setAcadAllyProPopup(true)}
+                  >
+                    <div className="notification-icon">
+                      <Image
+                        src={B2cseeting}
+                        alt={`B2cseeting Icon`}
+                        width={30}
+                        height={30}
+                        className="profile-setting-icon"
+                      />
+                    </div>
+                    <div className="download-rgt">
+                      <p>My Plan</p>
+                      <FiChevronRight />
+                    </div>
+                  </div>
+</>
+
+)}
               {rFeedbackData.length > 0 && (
                 <div
                   className="profile-download-btn"
@@ -794,8 +880,8 @@ const ProfilePage = ({ subjectData, studentId }) => {
           selectedPlan={selectedPlan}
           onSelectPlan={handlePlanSelect}
           // onPayNow={handlePayNow}
-          onPayNow={(appliedCoupon) =>
-            handlePayNowUpgrade(selectedPlan, appliedCoupon)
+          onPayNow={(new_plan_id,appliedCoupon,amount) =>
+            handlePayNowUpgrade(new_plan_id,appliedCoupon, amount)
           }
           formatDate={formatDate}
           calculateRemainingAmount={calculateRemainingAmount}
@@ -812,7 +898,26 @@ const ProfilePage = ({ subjectData, studentId }) => {
         hideStartTest={true}
       />
 
-      {isLoader || isApiLoaderUp ? <Loader /> : ""}
+
+
+
+<ResourceSuccessPopupVas
+          isOpen={resourceSuccessPopUp}
+  onClose={() => setResourceSuccessPopUp(false)}
+        />
+
+
+        <AcadallyProPopup
+                open={acadAllyProPopup}
+                onClose={() => setAcadAllyProPopup(false)}
+                setShowPlanPopup={setShowPlanPopup}
+                handleVasPayNow={handleVasPayNow}
+                isVasApiLoader={isVasApiLoader}
+        />
+
+
+      {isLoader || isApiLoaderUp || isVasApiLoader ? <Loader /> : ""}
+      
     </div>
   );
 };

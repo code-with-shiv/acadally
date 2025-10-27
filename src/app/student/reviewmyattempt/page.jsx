@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import "../../../../public/style/student.css";
 import { RxCross1 } from "react-icons/rx";
@@ -22,6 +22,32 @@ import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import ErrorPopup from "../../components/studentcomponent/modal/ErrorPopup";
 import { reportIssueApi } from "../../components/studentcomponent/studentapi/reportIssueApi";
+
+
+// import AcadallyProPopup from "../../components/studentcomponent/modal/AcadallyProPopup";
+// import ShowPlanPopupVas from "../../components/studentcomponent/modal/ShowPlanPopupVas";
+// import { getStudentAllyIcon } from '../../components/studentcomponent/studentapi/studentapis';
+// import ChatBotOpen from "../../components/studentcomponent/modal/ChatBotOpen";
+// import ChatBotScreen from "../../components/studentcomponent/modal/ChatBotScreen";
+// import ResourceSuccessPopupVas from "../../components/studentcomponent/modal/ResourceSuccessVas";
+// import { useVasSubscriptionPay } from "../../components/studentcomponent/studentapi/useVasSubscriptionPay";
+
+
+
+import SubscriptionPopup from "../../components/studentcomponent/modal/SubscriptionPopup";
+import SubscriptionSuccessPopup from "../../components/studentcomponent/modal/SubscriptionSuccessPopup";
+import ChatBotOpen from "../../components/studentcomponent/modal/ChatBotOpen";
+import ChatBotScreen from "../../components/studentcomponent/modal/ChatBotScreen";
+import { getStudentAllyIcon } from '../../components/studentcomponent/studentapi/studentapis';
+import AcadallyProPopup from "../../components/studentcomponent/modal/AcadallyProPopup";
+import { useVasSubscriptionPay } from "../../components/studentcomponent/studentapi/useVasSubscriptionPay";
+import ResourceSuccessPopupVas from "../../components/studentcomponent/modal/ResourceSuccessVas";
+import UpgradePlanPopup from "../../components/studentcomponent/modal/UpgradeSubscriptionPopup";
+import { useUpgradeSubscription } from "../../components/studentcomponent/studentapi/useUpgradeSubscription";
+import { useSubscriptionPayment } from "../../components/studentcomponent/studentapi/useSubscriptionPayment";
+import moengage from "@moengage/web-sdk";
+
+
 const Quiz = () => {
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [selectedOptionIndex, setSelectedOptionIndex] = useState(null);
@@ -51,6 +77,8 @@ const Quiz = () => {
   const [reviewSubjectName, setReviewSubjectName] = useState("");
   const [resourceValue, setResourceValue] = useState(0);
   const [pageStatus, setPageStatus] = useState("");
+  const[firstReviewCall,setFirstReviewCall] = useState(true);
+  const [isAttempt, setIsAttempt] = useState(false);
   const chapterIdparam = searchParams.get("chapter_id");
   const courseIdparam = searchParams.get("course_id");
   const sectionIdparam = searchParams.get("section_id");
@@ -108,6 +136,268 @@ const Quiz = () => {
   const [showErrorPopup, setShowErrorPopup] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [isLoaderApi, setIsLoaderApi] = useState(false);
+
+  
+
+  // const [aiOpen, setAiOpen] = useState(false);
+  //       const [showUpgardePopup, setShowUpgradePopup] = useState(false);
+  //       const [acadAllyProPopup, setAcadAllyProPopup] = useState(false);
+  //  const [showPlanPopup, setShowPlanPopup] = useState(false);
+  //  const [resourceSuccessPopUp, setResourceSuccessPopUp] = useState(false);
+  //   const [allyIconUpdateTrigger, setAllyIconUpdateTrigger] = useState(0);
+  //   const [userData, setUserData] = useState(null);
+  //     const resourcesuccessPopupRef = useRef(null);
+  //     const [reCallUserData, setReCallUserData] = useState(0);
+  //       const [chatIconUrl, setChatIconUrl] = useState(null);
+  
+  
+        
+  //         useEffect(() => {
+  //           // Only add if not already present
+  //           if (!document.getElementById("razorpay-sdk")) {
+  //             const script = document.createElement("script");
+  //             script.id = "razorpay-sdk";
+  //             script.src = "https://checkout.razorpay.com/v1/checkout.js";
+  //             script.async = true;
+  //             document.body.appendChild(script);
+  //           }
+  //         }, []);
+        
+
+  
+                    const [aiOpen, setAiOpen] = useState(false);
+                    
+                    const [isSubscriptionsData, setIsSubscriptionsData] = useState([]);
+                    const [isSubscriptionsPopup, setIsSubscriptionsPopup] = useState(false);
+                    const [isSubscriptionEndedPopUp, setIsSubscriptionEndedPopUp] =
+                        useState(false);
+                        const [planData, setPlanData] = useState(null);
+                        const [subscribeSuccessfulPopup, setSubscribeSuccessfulPopup] =
+                            useState(false);
+                    const [upgradePlanPopup, setUpgradePlanPopup] = useState(false);
+                          const [showUpgardePopup, setShowUpgradePopup] = useState(false);
+                          const [upgradeSuccessfulPopup, setUpgradeSuccessfulPopup] = useState(false);
+                          const [acadAllyProPopup, setAcadAllyProPopup] = useState(false);
+                     const [showPlanPopup, setShowPlanPopup] = useState(false);
+                     const [resourceSuccessPopUp, setResourceSuccessPopUp] = useState(false);
+                      const [allyIconUpdateTrigger, setAllyIconUpdateTrigger] = useState(0);
+                      const [userData, setUserData] = useState(null);
+                        const resourcesuccessPopupRef = useRef(null);
+                        const [reCallUserData, setReCallUserData] = useState(0);
+                          const [chatIconUrl, setChatIconUrl] = useState(null);
+                    
+                    
+                          
+                            useEffect(() => {
+                              // Only add if not already present
+                              if (!document.getElementById("razorpay-sdk")) {
+                                const script = document.createElement("script");
+                                script.id = "razorpay-sdk";
+                                script.src = "https://checkout.razorpay.com/v1/checkout.js";
+                                script.async = true;
+                                document.body.appendChild(script);
+                              }
+                            }, []);
+                         
+                           const formatDate = (timestamp) => {
+                             if (!timestamp) return "-";
+                             return dayjs.unix(timestamp).format("DD MMM YYYY");
+                           };
+  
+                           
+    function calculateRemainingAmount(
+      currentStart,
+      currentEnd,
+      discounted_price
+    ) {
+      const now = Math.floor(Date.now() / 1000); // current time in seconds
+  
+      if (now >= currentEnd) {
+        return 0;
+      }
+      if (now <= currentStart) {
+        return discounted_price;
+      }
+  
+      const totalSeconds = currentEnd - currentStart;
+      const remainingSeconds = currentEnd - now;
+      const remainingAmount =
+        (remainingSeconds / totalSeconds) * discounted_price;
+      return Math.round(remainingAmount);
+    }
+                            
+                              const { handlePayNowUpgrade, isApiLoaderUp } = useUpgradeSubscription({
+                                onSuccess: (plan) => {
+                                  setReCallUserData((prev) => (prev === 1 ? 0 : 1));
+                                  setPlanData(plan);
+                                  setUpgradeSuccessfulPopup(true);
+                                  setUpgradePlanPopup(false);
+                                },
+                                onError: (msg, endpoint, param = null) => {
+                                  // showApiError(endpoint, msg, param);
+                                  console.error(endpoint, msg);
+                                },
+                                onUserUpdate: (user) => setReCallUserData((prev) => (prev === 1 ? 0 : 1)),
+                                getPlans: () => isSubscriptionsData?.data?.available_plans || [],
+                                getCurrentSubscriptionId: () =>
+                                  isSubscriptionsData?.data?.current_plan?.subscription_id,
+                                getUserData: () => userData,
+                                onClosePopup: () => setUpgradePlanPopup(false),
+                              });
+            
+                    
+                      const { handlePayNow, isApiLoader } = useSubscriptionPayment({
+                        onSuccess: (plan) => {
+                        
+                          setPlanData(plan);
+                    setReCallUserData((prev) => (prev === 1 ? 0 : 1));
+                          setSubscribeSuccessfulPopup(true);
+                          setIsSubscriptionsPopup(false);
+                            moengage.track_event("subscription_successful", {
+                            user_id: userData?.student_id || "",
+                            platform: "Web",
+                          });
+                        },
+                        onError: (msg, endpoint, param = null) => {
+                          // showApiError(endpoint, msg, param);
+                          console.error(endpoint, msg);
+                        },
+                        onUserUpdate: (user) => {
+                          setReCallUserData((prev) => (prev === 1 ? 0 : 1));
+                        },
+                        getPlans: () => isSubscriptionsData?.data?.available_plans || [],
+                      });
+
+                        const fetchAllyIcon = async () => {
+                          try {
+                            const iconData = await getStudentAllyIcon();
+                        
+                            if (iconData?.status?.toLowerCase() === 'success' && iconData?.data) {
+                              setChatIconUrl(iconData.data); // Set the URL from the data field
+                            }
+                        
+                            
+                          } catch (error) {
+                            console.error("Failed to fetch ally icon:", error);
+                          }
+                        };
+                        
+                        
+                        useEffect(() => {
+                            fetchAllyIcon();
+                        }, [allyIconUpdateTrigger]); // Runs when userData changes
+                        
+                    
+                        
+                          useEffect(() => {
+                            function handleClickOutside(event) {
+                              if (
+                                resourcesuccessPopupRef.current &&
+                                !resourcesuccessPopupRef.current.contains(event.target)
+                              ) {
+                                setResourceSuccessPopUp(false);
+                              }
+                            }
+                            if (resourceSuccessPopUp) {
+                              document.addEventListener("mousedown", handleClickOutside);
+                            }
+                            return () => {
+                              document.removeEventListener("mousedown", handleClickOutside);
+                            };
+                          }, [resourceSuccessPopUp]);
+  
+
+                          useEffect(() => {
+    const fetchPlans = async () => {
+      try {
+        const response = await axiosInstance.get("/studentapis/get_plans");
+
+        setIsSubscriptionsData(response.data);
+      } catch (error) {
+        // showApiError(`/studentapis/get_plans`, error);
+        console.error("Error fetching plans:", error);
+      }
+    };
+
+    fetchPlans();
+  }, [reCallUserData]);
+
+          
+        const { handlePayNow: handleVasPayNow, isApiLoader: isVasApiLoader } =
+            useVasSubscriptionPay({
+              onSuccess: () => { 
+                setAcadAllyProPopup(false);
+                setShowUpgradePopup(false);
+                // Handle success (e.g., show a success popup, refresh user data, etc.)
+                setReCallUserData((prev) => (prev === 1 ? 0 : 1));
+                setShowFlashcard(false);
+                setResourceSuccessPopUp(true);
+                setShowPlanPopup(false);
+                setTimeout(() => {
+                  // setRecallResource((prev) => (prev === 1 ? 0 : 1));
+                  setResourceSuccessPopUp(false);
+                }, 1000);
+              },
+              onError: (msg, endpoint, param) => {
+                // showApiError(endpoint, msg, param);
+              },
+            });
+        useEffect(() => {
+          function handleClickOutside(event) {
+            if (
+              resourcesuccessPopupRef.current &&
+              !resourcesuccessPopupRef.current.contains(event.target)
+            ) {
+              setResourceSuccessPopUp(false);
+            }
+          }
+          if (resourceSuccessPopUp) {
+            document.addEventListener("mousedown", handleClickOutside);
+          }
+          return () => {
+            document.removeEventListener("mousedown", handleClickOutside);
+          };
+        }, [resourceSuccessPopUp]);
+      
+  
+  useEffect(() => {
+      const getUserData = () => {
+        // setIsloader(true);
+        try {
+          const storedData = localStorage.getItem("userData");
+          // if (storedData) {
+          //   const parsedData = JSON.parse(storedData);
+  
+          // --- STATIC TESTING BLOCK START ---
+          // Simulate trial started 0 days ago (shows 14 Days Left)
+          // parsedData.start_on = Math.floor(Date.now() / 1000);
+  
+          // Simulate trial started 13 days ago (shows 1 Day Left)
+          // parsedData.start_on = Math.floor(Date.now() / 1000) - (13 * 24 * 60 * 60);
+  
+          // Simulate trial started 13 days and 23 hours ago (shows countdown)
+          // parsedData.start_on = Math.floor(Date.now() / 1000) - (13 * 24 * 60 * 60) - (23 * 60 * 60);
+  
+          // Simulate trial expired (shows Trial Expired)
+          // parsedData.start_on = Math.floor(Date.now() / 1000) - (14 * 24 * 60 * 60) - 1;
+          // --- STATIC TESTING BLOCK END ---
+          if (storedData) {
+            const parsedData = JSON.parse(storedData);
+            setUserData(parsedData);
+          } else {
+            setUserData([]); // fallback to empty object
+          }
+        } catch (error) {
+          setUserData([]);
+          console.error("Error loading user data:", error);
+        } finally {
+          // setIsloader(false);
+        }
+      };
+  
+      getUserData();
+    }, [reCallUserData]);
+
 
   // Hook for setting quizKey
   const showApiError = (apiUrl, error, requestData = null) => {
@@ -536,8 +826,7 @@ const Quiz = () => {
                   <span className="question-segment-img">
                     <Image
                       src={reviewmyicon}
-                      width={40}
-                      height={40}
+                      className="quizQuestion-icon"
                       alt="Coin Icon"
                     />
                   </span>
@@ -583,16 +872,15 @@ const Quiz = () => {
                         <Image
                           src={qItem.content}
                           width={0}
-                            height={0}
-                            sizes="100vw"
-                            style={{
-                              width: "auto", // Auto width based on natural dimensions
-                              height: "auto", // Auto height based on natural dimensions
-                              maxWidth: "300px", // Maximum width constraint
-                              maxHeight: "300px", // Maximum height constraint
-                              
-                            }}                            
-                            unoptimized
+                          height={0}
+                          sizes="100vw"
+                          style={{
+                            width: "auto", // Auto width based on natural dimensions
+                            height: "auto", // Auto height based on natural dimensions
+                            maxWidth: "300px", // Maximum width constraint
+                            maxHeight: "300px", // Maximum height constraint
+                          }}
+                          unoptimized
                           alt="Question Image"
                         />
                       ) : null}
@@ -667,17 +955,16 @@ const Quiz = () => {
                                 optionchild.content ? (
                                 <Image
                                   src={optionchild.content}
-                                 width={0}
-                            height={0}
-                            sizes="100vw"
-                            style={{
-                              width: "auto", // Auto width based on natural dimensions
-                              height: "auto", // Auto height based on natural dimensions
-                              maxWidth: "225px", // Maximum width constraint
-                              maxHeight: "225px", // Maximum height constraint
-                             
-                            }}                            
-                            unoptimized
+                                  width={0}
+                                  height={0}
+                                  sizes="100vw"
+                                  style={{
+                                    width: "auto", // Auto width based on natural dimensions
+                                    height: "auto", // Auto height based on natural dimensions
+                                    maxWidth: "225px", // Maximum width constraint
+                                    maxHeight: "225px", // Maximum height constraint
+                                  }}
+                                  unoptimized
                                   alt="Option Image"
                                 />
                               ) : null}
@@ -741,8 +1028,7 @@ const Quiz = () => {
                               height: "auto", // Auto height based on natural dimensions
                               maxWidth: "300px", // Maximum width constraint
                               maxHeight: "300px", // Maximum height constraint
-                              
-                            }}                            
+                            }}
                             unoptimized
                             alt="Solution Image"
                           />
@@ -857,9 +1143,7 @@ const Quiz = () => {
           )}
           {showVideoPopup && (
             <div className="popup-overlay">
-              <div
-                className="video-modal-content"
-              >
+              <div className="video-modal-content">
                 <div
                   style={{
                     display: "flex",
@@ -989,7 +1273,129 @@ const Quiz = () => {
             theme="colored"
           />
         </div>
-        {isLoader || (loading && <Loader />)}
+
+        {/* <ChatBotOpen
+        aiOpen={aiOpen}
+        onClick={() => setAiOpen(true)}
+        // title="Chat with AI Assistant"
+        ariaLabel="Toggle AI chat"
+      /> */}
+
+        <ChatBotOpen
+          aiOpen={aiOpen}
+          onClick={() => setAiOpen(true)}
+          // title="Chat with AI Assistant"
+          ariaLabel="Toggle AI chat"
+          chatIconUrl={chatIconUrl}
+          // New button props
+          showActionButtons={true}
+          onAttemptSimilar={() => {
+            
+            setIsAttempt(true);
+            setAiOpen(true);
+            // Add your logic here
+          }}
+          onLearnWithAlly={() => {
+            
+            setIsAttempt(false);
+            setAiOpen(true); // Open chatbot or add other logic
+          }}
+          attemptButtonText="Attempt similar question"
+          learnButtonText="Learn with Ally"
+          buttonsDisabled={false}
+        />
+
+        <ChatBotScreen
+          isOpen={aiOpen}
+          onToggle={() => setAiOpen(!aiOpen)}
+          review_my_attempt={true}
+          isReviewButtonAttemptText={isAttempt}
+          currentQuestionId={questions[currentQuestionIndex]?.question_id}
+          currentQuestionText={questions[currentQuestionIndex]?.question}
+          isLatex={questions[currentQuestionIndex]?.is_latex}
+          currentQuestionOptions={questions[currentQuestionIndex]?.options}
+  selectedOption={questions[currentQuestionIndex]?.option}
+  correctAnswer={questions[currentQuestionIndex]?.correct_answer}
+  userAnswer={questions[currentQuestionIndex]?.answer}
+  setFirstReviewCall={setFirstReviewCall}
+  firstReviewCall={firstReviewCall}
+  chatIconUrl={chatIconUrl}
+  onAllyIconUpdate={() => setAllyIconUpdateTrigger(prev => prev + 1)}
+  setAcadAllyProPopup ={setAcadAllyProPopup} userData={userData}
+  setIsSubscriptionsPopup={setIsSubscriptionsPopup} 
+      setUpgradePlanPopup={setUpgradePlanPopup}
+        />
+
+
+        <AcadallyProPopup
+          open={acadAllyProPopup}
+          onClose={() => setAcadAllyProPopup(false)}
+          setShowPlanPopup={setShowPlanPopup}
+          handleVasPayNow={handleVasPayNow}
+          isVasApiLoader={isVasApiLoader}
+        />
+
+        <ResourceSuccessPopupVas
+                  isOpen={resourceSuccessPopUp}
+          onClose={() => setResourceSuccessPopUp(false)}
+                />
+
+
+
+
+
+
+      {isSubscriptionsPopup && (
+  <SubscriptionPopup
+    open={isSubscriptionsPopup}
+    onClose={() => setIsSubscriptionsPopup(false)}
+    plansData={isSubscriptionsData.data}
+    onPayNow={(planId,appliedCoupon,amount) => {
+      handlePayNow(planId,appliedCoupon,amount);
+    }}
+  />
+)}
+
+
+
+      {subscribeSuccessfulPopup && planData && (
+        <SubscriptionSuccessPopup
+          open={subscribeSuccessfulPopup}
+          onClose={() => setSubscribeSuccessfulPopup(false)}
+          plan={planData} // pass the plan object for the bought plan
+          type="buy"
+        />
+      )}
+
+
+{upgradePlanPopup && (
+        <UpgradePlanPopup
+          open={upgradePlanPopup}
+          onClose={() => setUpgradePlanPopup(false)}
+          plansData={isSubscriptionsData.data}
+          // selectedPlan={selectedPlan}
+          // onSelectPlan={handlePlanSelect}
+          // onPayNow={handlePayNow}
+          onPayNow={(new_plan_id,appliedCoupon,amount) =>
+            handlePayNowUpgrade(new_plan_id,appliedCoupon, amount)
+          }
+          formatDate={formatDate}
+          calculateRemainingAmount={calculateRemainingAmount}
+        />
+      )}
+
+{upgradeSuccessfulPopup && planData && (
+        <SubscriptionSuccessPopup
+          open={upgradeSuccessfulPopup}
+          onClose={() => setUpgradeSuccessfulPopup(false)}
+          plan={planData}
+          type="upgrade"
+        />
+      )} 
+
+
+        {/* {isLoader || (loading && <Loader />)} */}
+        {isLoader || isApiLoader || isVasApiLoader || loading || isApiLoaderUp? <Loader /> : ""}
       </MathJaxContext>
     </div>
   );

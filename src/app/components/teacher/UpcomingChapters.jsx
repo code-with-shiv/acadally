@@ -142,6 +142,12 @@ const UpcomingChapter = () => {
                                     </td>
                                 </tr>
                             ))
+                        ) : chapterList && chapterList.length === 0 ? (
+                            <tr>
+                                <td colSpan="3" style={{ textAlign: 'center', padding: '40px', fontSize: '16px', color: '#666' }}>
+                                    All chapters have been assigned
+                                </td>
+                            </tr>
                         ) : (
 
                             chapterList?.map((chapter, index) => (

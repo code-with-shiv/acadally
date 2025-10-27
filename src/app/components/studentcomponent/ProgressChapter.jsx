@@ -327,7 +327,8 @@ const Progress = ({
         ) {
           if (is_topic_submit == false && totalGems < required_gem) {
             setOopspopShow(true);
-          } else if (is_topic_submit == false) {
+          } else{ 
+          // (is_topic_submit == false) {
             setQuestPopShow(true);
           }
         } else {
@@ -1365,8 +1366,7 @@ const Progress = ({
                   <Image
                     src={ProgressPopupTree}
                     alt="Boost Icon"
-                    width={180}
-                    height={180}
+                    className="progress-popup-trees-icon"
                   />
                 </div>
                 <div className="progressPopupContent">
@@ -1374,9 +1374,8 @@ const Progress = ({
                   <div className="progressConceptBox">
                     <Image
                       src={ProgressConcept}
-                      alt="Boost Icon"
-                      width={20}
-                      height={20}
+                      alt="progress Concept Icon"
+                      className="concept-spark-icon"
                     />
                     <p>Concepts that need practice:</p>
                   </div>
@@ -1478,7 +1477,8 @@ const Progress = ({
                           "Resume"
                         ) : (
                           <>
-                            Start (Use {gems}{" "}
+                            Start
+                             (Use {gems}{" "}
                             <Image
                               src={Gems}
                               alt="Discovery Coins"
@@ -1561,7 +1561,8 @@ const Progress = ({
                       "Resume"
                     ) : (
                       <>
-                        Start (Use {gems}{" "}
+                        Start 
+                        (Use {gems}{" "}
                         <Image
                           src={Gems}
                           alt="Discovery Coins"
@@ -1645,8 +1646,7 @@ const Progress = ({
                         : feedback1 // Default fallback
                     }
                     alt="Boost Icon"
-                    width={180}
-                    height={180}
+                    className="progress-popup-trees-icon"
                   />
                 </div>
                 <div className="progressPopupContent">
@@ -1671,8 +1671,7 @@ const Progress = ({
                           <Image
                             src={ProgressConcept}
                             alt="Boost Icon"
-                            width={20}
-                            height={20}
+                            className="concept-spark-icon"
                           />
                           <p>
                             <Typewriter
@@ -1802,7 +1801,7 @@ const Progress = ({
                   </div>
                 </div>
 
-                <div className="progressPopupContent" style={{ margin: "20px" }}>
+                <div className="progressPopupContent1">
                   <h3>
                     <Typewriter
                       onInit={(typewriter) => {
@@ -1824,8 +1823,7 @@ const Progress = ({
                           <Image
                             src={ProgressConcept}
                             alt="Boost Icon"
-                            width={20}
-                            height={20}
+                            className="concept-spark-icon"
                           />
                           <p>
                             <Typewriter
@@ -1907,16 +1905,22 @@ const Progress = ({
 
           {isSubscriptionsPopup && (
             <SubscriptionPopup
+              // open={isSubscriptionsPopup}
+              // onClose={() => setIsSubscriptionsPopup(false)}
+              // plansData={isSubscriptionsData.data}
+              // selectedPlan={selectedPlan}
+              // onSelectPlan={handlePlanSelect}
+              // // onPayNow={handlePayNow}
+              // // onPayNow={() => handlePayNow(selectedPlan, userData)}
+              // onPayNow={(appliedCoupon) =>
+              //   handlePayNow(selectedPlan, userData, appliedCoupon)
+              // }
               open={isSubscriptionsPopup}
-              onClose={() => setIsSubscriptionsPopup(false)}
-              plansData={isSubscriptionsData.data}
-              selectedPlan={selectedPlan}
-              onSelectPlan={handlePlanSelect}
-              // onPayNow={handlePayNow}
-              // onPayNow={() => handlePayNow(selectedPlan, userData)}
-              onPayNow={(appliedCoupon) =>
-                handlePayNow(selectedPlan, userData, appliedCoupon)
-              }
+    onClose={() => setIsSubscriptionsPopup(false)}
+    plansData={isSubscriptionsData.data}
+    onPayNow={(planId,appliedCoupon,amount) => {
+      handlePayNow(planId,appliedCoupon,amount);
+    }}
             />
           )}
 
@@ -2193,6 +2197,7 @@ const Progress = ({
             )}
         </div>
       {isLoader || isApiLoader ? <Loader /> : ""}
+      
     </div>
   );
 }; 

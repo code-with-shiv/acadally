@@ -9,7 +9,7 @@ import BoosterTreeApple from "../../../../public/images/studentimg/BoosterTreeAp
 import axiosInstance from "../../auth";
 import { useRouter } from "next/navigation";
 import LoaderPaa from "../../components/studentcomponent/LoaderPaa";
-
+import coin from "../../../../public/images/studentimg/Coin.svg";
 const BoosterPaa = ({
   pathId,
   homeId,
@@ -21,6 +21,7 @@ const BoosterPaa = ({
   const [isLoader, setIsloader] = useState(false);
   const [path, setPath] = useState(2);
   const [paaData, setPaaData] = useState([]);
+  const [coins, setCoins] = useState(0); // Animated coins
   const router = useRouter();
   useEffect(() => {
     setPath(pathId);
@@ -38,6 +39,25 @@ const BoosterPaa = ({
       }
     }
   }, []);
+
+  // Animate coins based on path
+  useEffect(() => {
+    let target = 50;
+    if (path == 2) target = 80;
+    if (path == 3) target = 150;
+
+    setCoins(1);
+    if (target > 1) {
+      const interval = setInterval(() => {
+        setCoins((prev) => {
+          if (prev < target) return prev + 1;
+          clearInterval(interval);
+          return target;
+        });
+      }, 15); // Speed of animation
+      return () => clearInterval(interval);
+    }
+  }, [path]);
 
   const PaaReview = () => {
     setIsloader(true);
@@ -91,7 +111,7 @@ const BoosterPaa = ({
                 {`You have become proficient in the topic "${paaData?.data?.topic_name}". Time to achieve mastery!`}
               </span>
             </div>
-            <div className="booster-progress-container">
+            {/* <div className="booster-progress-container">
               <div className="booster-progress-stage">
                 <Image src={BostPlant} alt="Development" />
                 <p>Developing</p>
@@ -102,6 +122,68 @@ const BoosterPaa = ({
               <div className="booster-progress-stage">
                 <Image src={BostTree} alt="Proficient" />
                 <p>Proficient</p>
+              </div>
+            </div> */}
+
+            <div
+              className="booster-progress-container"
+              style={{ position: "relative", marginBottom: "32px" }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  position: "relative",
+                }}
+              >
+                <div className="booster-progress-stage">
+                  <Image src={BostPlant} alt="Development" />
+                  <p>Developing</p>
+                </div>
+                <div className="booster-progress-arrow">
+                  <Image src={BostArrow} alt="Arrow" />
+                </div>
+                <div className="booster-progress-stage">
+                  <Image src={BostTree} alt="Proficient" />
+                  <p>Proficient</p>
+                </div>
+              </div>
+              <div
+                style={{
+                  position: "absolute",
+                  left: 0,
+                  right: 0,
+                  top: 120,
+                  textAlign: "center",
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  gap: "6px",
+                }}
+              >
+                <span
+                  style={{
+                    fontWeight: "bold",
+                    fontSize: "18px",
+                    color: "#3EA8FF",
+                  }}
+                >
+                  You’ve Earned
+                </span>
+                <span
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    fontWeight: "bold",
+                    fontSize: "16px",
+                    color: "#535353",
+                  }}
+                >
+                  <Image src={coin} alt="Coin" style={{ marginRight: "6px" }} />{" "}
+                  {coins} Coins
+                </span>
               </div>
             </div>
             <div> 
@@ -130,7 +212,7 @@ const BoosterPaa = ({
                   Time to achieve mastery!`}
               </span>
             </div>
-            <div
+            {/* <div
               className="booster-progress-container"
               style={{ margin: "0px" }}
             >
@@ -142,7 +224,55 @@ const BoosterPaa = ({
                   height={250}
                 />
               </div>
-            </div>
+            </div> */}
+
+            <div className="booster-progress-container" style={{ position: "relative", margin: "0px" }}>
+  {/* Top "You've Earned" and coin */}
+  <div
+    style={{
+      position: "absolute",
+      left: 0,
+      right: 0,
+      top: 200,
+      textAlign: "center",
+      display: "flex",
+      flexDirection: "column",
+      alignItems: "center",
+      gap: "6px",
+      zIndex: 2,
+    }}
+  >
+    <span
+      style={{
+        fontWeight: "bold",
+        fontSize: "18px",
+        color: "#3EA8FF",
+      }}
+    >
+      You’ve Earned
+    </span>
+    <span
+      style={{
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        fontWeight: "bold",
+        fontSize: "16px",
+        color: "#535353",
+      }}
+    >
+      <Image src={coin} alt="Coin" style={{ marginRight: "6px" }} /> {coins} Coins
+    </span>
+  </div>
+  <div>
+    <Image
+      src={BoosterTree}
+      alt="Development"
+      width={250}
+      height={250}
+    />
+  </div>
+</div>
           </div>
           <div className="btn-container">
             <button className="btn-lft" onClick={PaaReview}>
@@ -164,7 +294,7 @@ const BoosterPaa = ({
               pro!`}
               </span>
             </div>
-            <div
+            {/* <div
               className="booster-progress-container"
               style={{ margin: "0px" }}
             >
@@ -176,7 +306,54 @@ const BoosterPaa = ({
                   height={250}
                 />
               </div>
-            </div>
+            </div> */}
+            <div className="booster-progress-container" style={{ position: "relative", margin: "0px" }}>
+  {/* Top "You've Earned" and coin */}
+  <div
+    style={{
+      position: "absolute",
+      left: 0,
+      right: 0,
+      top: 200,
+      textAlign: "center",
+      display: "flex",
+      flexDirection: "column",
+      alignItems: "center",
+      gap: "6px",
+      zIndex: 2,
+    }}
+  >
+    <span
+      style={{
+        fontWeight: "bold",
+        fontSize: "18px",
+        color: "#24AD60",
+      }}
+    >
+      You’ve Earned
+    </span>
+    <span
+      style={{
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        fontWeight: "bold",
+        fontSize: "16px",
+        color: "#535353",
+      }}
+    >
+      <Image src={coin} alt="Coin" style={{ marginRight: "6px" }} /> {coins} Coins
+    </span>
+  </div>
+  <div>
+    <Image
+      src={BoosterTreeApple}
+      alt="Development"
+      width={250}
+      height={250}
+    />
+  </div>
+</div>
 
             <div className="btn-container">
               <button className="v2-btn-lft" onClick={startPaaTest}>
@@ -189,6 +366,7 @@ const BoosterPaa = ({
           </div>
         </>
       )}
+      {/* {isLoader ? <LoaderPaa /> : ""} */}
       {isLoader ? <LoaderPaa /> : ""}
     </div>
   );

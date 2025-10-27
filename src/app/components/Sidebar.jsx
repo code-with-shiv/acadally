@@ -26,6 +26,8 @@ export default function Sidebar({ isCollapsed, sidebarActive }) {
       router.push("/onboarding/reportemail");
     } else if (section == "Report History") {
       router.push("/onboarding/reporthistory");
+    } else if (section == "Users") {
+      router.push("/onboarding/users");
     } 
   };
 
@@ -61,6 +63,14 @@ export default function Sidebar({ isCollapsed, sidebarActive }) {
         >
           <Image src={Book} alt="Acadally logo" className="hover-img2" />
           <p>Courses</p>
+        </button>
+
+        <button
+          className={`sidenav_top ${sidebarActive === "Users" ? "active" : ""}`}
+          onClick={() => handleClick("Users")}
+        >
+          <Image src={Users} alt="Users Icon" className="hover-img5" />
+          <p>Users</p>
         </button>
 
         <button

@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { FiLogOut } from "react-icons/fi";
 import Help from '../../../../public/images/teacher/Help.svg';
 import NotificationIcon from '../../../../public/images/teacher/Bell.svg';
-import UserProfilePicture from '../../../../public/images/teacher/Placeholder.svg';
+import UserProfilePicture from '../../../../public/images/avatar.png';
 import SearchIcon from '../../../../public/images/teacher/Search.svg';
 import { FaChevronDown } from "react-icons/fa";
 import { useTeacher } from '../../context/TeacherContext';
@@ -44,7 +44,7 @@ console.log("Current Page:", currentPage);
   }, [dropdownOpen]);
 
   // Define pages where header should be visible
-  const allowedPages = ['dashboard', 'class_overview', 'reports', 'todo' , 'revision','question_bank'];
+  const allowedPages = ['dashboard', 'class_overview', 'reports', 'todo' , 'revision', 'resource_library', 'question_bank' , "all_student_login"];
   
   // Hide header if current page is not in allowed pages
   if (!allowedPages.includes(currentPage)) {
@@ -70,36 +70,45 @@ console.log("Current Page:", currentPage);
   return (
     <div className="header">
 
-      {currentPage === "dashboard" ? (
+      {currentPage == "dashboard" ? (
         <div className="header-title-section">
           <h2 className="header-title">Dashboard</h2>
           <p className="subheading">Welcome back to AcadAlly</p>
         </div>
-      ) : currentPage === "class_overview" ? (
+      ) : currentPage == "class_overview" ? (
         <div className="header-title-section">
           <h2 className="header-title">Class Overview</h2>
           <p className="subheading">Manage Your Classes</p>
         </div>
-      ) : currentPage === "reports" ? (
+      ) : currentPage == "reports" ? (
         <div className="header-title-section">
           <h2 className="header-title">Reports</h2>
           <p className="subheading">Track the progress of your classes</p>
         </div>
-      ) : currentPage === "todo" ? (
+      ) : currentPage == "todo" ? (
         <div className="header-title-section">
           <h2 className="header-title">To-Do Task</h2>
           <p className="subheading">Stay on track with your tasks</p>
         </div>
-      ) : currentPage === "revision" ? (
+      ) : currentPage == "revision" ? (
         <div className="header-title-section">
           <h2 className="header-title">Revision</h2>
           <p className="subheading">Manage and track your  revision tests</p>
         </div>
-      //  for demo only
+      ) :  currentPage == "resource_library" ? (
+        <div className="header-title-section">
+          <h2 className="header-title">Resource Library</h2>
+          <p className="subheading">Access and manage your teaching resources</p>
+        </div>
       ) : currentPage == "question_bank" ? (
         <div className="header-title-section">
           <h2 className="header-title">Sample Questions</h2>
           <p className="subheading">Access curated questions by subject, grade, and difficulty level</p>
+        </div>
+      ) : currentPage == "all_student_login" ? (
+        <div className="header-title-section">
+          <h2 className="header-title">Students Logins </h2>
+          <p className="subheading">Manage and track student logins</p>
         </div>
       ) : (
         <div className="header-title-placeholder"></div>

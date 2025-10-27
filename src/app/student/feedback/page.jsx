@@ -11,6 +11,11 @@ import Loader from "../../components/studentcomponent/Loader";
 import popupImg from "../../../../public/images/studentimg/CoinSparc.svg";
 import Coin from "../../../../public/images/studentimg/Coin.svg";
 import axiosInstance from "../../auth";
+
+import ChatBotOpen from "../../components/studentcomponent/modal/ChatBotOpen";
+import ChatBotScreen from "../../components/studentcomponent/modal/ChatBotScreen";
+import { getStudentAllyIcon } from '../../components/studentcomponent/studentapi/studentapis';
+
 const Feedback = () => {
   const [quizFeedback, setQuizFeedback] = useState(null);
   const router = useRouter();
@@ -26,6 +31,9 @@ const Feedback = () => {
   const [isLoader, setIsLoader] = useState(false);
   const [userData, setUserData] = useState([]);
   const [reviewPopClaimShow, setReviewPopClaimShow] = useState(false);
+  
+             const [aiOpen, setAiOpen] = useState(false);
+             
   const chapterIdparam = searchParams.get("chapter_id");
   const courseIdparam = searchParams.get("course_id");
   const sectionIdparam = searchParams.get("section_id");
@@ -54,6 +62,30 @@ const Feedback = () => {
     schoolIdparam,
     statusIdparam,
   ]);
+
+
+  const [allyIconUpdateTrigger, setAllyIconUpdateTrigger] = useState(0);
+      const [chatIconUrl, setChatIconUrl] = useState(null);
+    const fetchAllyIcon = async () => {
+      try {
+        const iconData = await getStudentAllyIcon();
+        
+        if (iconData?.status?.toLowerCase() === 'success' && iconData?.data) {
+          setChatIconUrl(iconData.data); // Set the URL from the data field
+        }
+    
+        
+      } catch (error) {
+        console.error("Failed to fetch ally icon:", error);
+      }
+    };
+    
+    
+    useEffect(() => {
+        fetchAllyIcon();
+    }, [allyIconUpdateTrigger]); // Runs when userData changes
+    
+
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -237,6 +269,19 @@ const Feedback = () => {
         ) : (
           ""
         )}
+
+        
+{/* 
+<ChatBotOpen
+        aiOpen={aiOpen}
+        onClick={() => setAiOpen(true)}
+        // title="Chat with AI Assistant"
+        ariaLabel="Toggle AI chat"
+        chatIconUrl={chatIconUrl}
+      />
+
+      <ChatBotScreen isOpen={aiOpen} onToggle={() => setAiOpen(!aiOpen)} chatIconUrl={chatIconUrl} onAllyIconUpdate={() => setAllyIconUpdateTrigger(prev => prev + 1)}/> */}
+
         {isLoader ? <Loader /> : ""}
 
         {reviewPopClaimShow && (

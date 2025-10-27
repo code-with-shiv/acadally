@@ -222,6 +222,7 @@ const AchievementsPage = ({ subjectData, typeBadge }) => {
           </div>
         </div>
       )}
+      {/* {isLoader ? <Loader /> : ""} */}
       {isLoader ? <Loader /> : ""}
     </div>
   );

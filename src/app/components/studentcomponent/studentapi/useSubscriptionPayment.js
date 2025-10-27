@@ -41,15 +41,17 @@ export function useSubscriptionPayment({ onSuccess, onError, onUserUpdate, getPl
     }
   };
 
-  const handlePayNow = async (selectedPlan, userDetails,appliedCoupon = '') => {
+  const handlePayNow = async (selectedPlan,appliedCoupon = '',amount = 0) => {
     if (!selectedPlan) return;
     setIsApiLoader(true);
+    
     try {
       const response = await axiosInstance.post(
         "/studentapis/create_subscription",
         { 
       plan_name: selectedPlan,
       ...(appliedCoupon && { coupon_code: appliedCoupon }),
+      ...(amount > 0 && { amount: amount })
     }
       );
       if (
@@ -129,6 +131,13 @@ export function useSubscriptionPayment({ onSuccess, onError, onUserUpdate, getPl
             email: response.data.data.user_details.email,
             contact: response.data.data.user_details.phone,
           },
+          method: {
+            upi: Boolean(response.data.data.payment_method?.upi),
+            card: Boolean(response.data.data.payment_method?.card),
+            netbanking: Boolean(response.data.data.payment_method?.netbanking),
+            wallet: Boolean(response.data.data.payment_method?.wallet)
+          },
+             
           theme: { color: "#FF8A00" },
           modal: {
     ondismiss: function () {

@@ -7,7 +7,10 @@ import Gem from "../../../../public/images/studentimg/Gems.svg";
 import CoinFrame from "../../../../public/images/studentimg/CoinFrame.svg";
 import Image from "next/image";
 import FeedbackChat from "../../components/studentcomponent/FeedbackChat";
-
+import BuyGems from "../../components/studentcomponent/modal/BuyGems";
+import ChatBotOpen from "../../components/studentcomponent/modal/ChatBotOpen";
+import ChatBotScreen from "../../components/studentcomponent/modal/ChatBotScreen";
+import { getStudentAllyIcon } from '../../components/studentcomponent/studentapi/studentapis';
 export default function StudentWeb() {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [increase, setIncrease] = useState(false);
@@ -39,6 +42,33 @@ export default function StudentWeb() {
   const [studentId, setStudentid] = useState(0);
   const [recallUserApi, setRecallUserApi] = useState(0);
    const [userData, setUserData] = useState([]);
+
+   
+           const [aiOpen, setAiOpen] = useState(false);
+           
+
+           const [allyIconUpdateTrigger, setAllyIconUpdateTrigger] = useState(0);
+               const [chatIconUrl, setChatIconUrl] = useState(null);
+             const fetchAllyIcon = async () => {
+               try {
+                 const iconData = await getStudentAllyIcon();
+               
+                 if (iconData?.status?.toLowerCase() === 'success' && iconData?.data) {
+                   setChatIconUrl(iconData.data); // Set the URL from the data field
+                 }
+             
+                 
+               } catch (error) {
+                 console.error("Failed to fetch ally icon:", error);
+               }
+             };
+             
+             
+             useEffect(() => {
+                 fetchAllyIcon();
+             }, [allyIconUpdateTrigger]); // Runs when userData changes
+             
+
   // Function to toggle the sidebar
   const toggleSidebar = () => {
     setIsSidebarCollapsed(!isSidebarCollapsed);
@@ -244,7 +274,32 @@ export default function StudentWeb() {
         <FeedbackChat />
       </div>
 
-      {isPopupOpenBuy && (
+<BuyGems
+  isOpen={isPopupOpenBuy}
+  handleOverlayClick={handleOverlayClick}
+  gemCount={gemCount}
+  handleGemChange={handleGemChange}
+  buyStatus={buyStatus}
+  buyMoreGems={buyMoreGems}
+  remainingCoinsStatus={remainingCoinsStatus}
+  setGemCount={setGemCount}
+  handleBuyGemsFromCoins={handleBuyGemsFromCoins}
+/>
+
+
+{/* 
+<ChatBotOpen
+        aiOpen={aiOpen}
+        onClick={() => setAiOpen(true)}
+        // title="Chat with AI Assistant"
+        ariaLabel="Toggle AI chat"
+        chatIconUrl={chatIconUrl}
+      />
+
+      <ChatBotScreen isOpen={aiOpen} onToggle={() => setAiOpen(!aiOpen)} chatIconUrl={chatIconUrl} onAllyIconUpdate={() => setAllyIconUpdateTrigger(prev => prev + 1)}/> */}
+
+
+      {/* {isPopupOpenBuy && (
         <div className="popup-overlay" onClick={handleOverlayClick}>
           <div className="popup-box">
             <div className="popup-header buygem">
@@ -355,7 +410,7 @@ export default function StudentWeb() {
             </div>
           </div>
         </div>
-      )}
+      )} */}
     </div>
   );
 }

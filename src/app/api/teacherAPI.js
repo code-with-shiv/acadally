@@ -88,12 +88,88 @@ export const fetchStudentsList = async (class_id, course_id) => {
   }
 }
 
+// Fetch all students across all classes with optional filters
+export const fetchAllStudents = async (class_id = null, course_id = null, activity_log = null) => {
+  try {
+    const params = new URLSearchParams();
+    
+    if (class_id) params.append('class_id', class_id);
+    if (course_id) params.append('course_id', course_id);
+    if (activity_log) params.append('activity_log', activity_log);
+    
+    const queryString = params.toString();
+    const url = `/teacherapis/class/students/${queryString ? `?${queryString}` : ''}`;
+    console.log('Fetching from URL:', url);
+    
+    const response = await axiosInstance.get(url);
+    console.log('Raw API response:', response);
+    console.log('Response data:', response.data);
+    console.log('Response data.students:', response.data?.data?.students);
+    
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching all students data:', error);
+    throw error;
+  }
+}
+
 export const fetchMilestonePopupData = async (class_id, course_id, chapter_id) => {
   try {
     const response = await axiosInstance.get(`/teacherapis/milestone_popup_data/?class_id=${class_id}&course_id=${course_id}&chapter_id=${chapter_id}`);
     return response.data;
   } catch (error) {
     console.error('Error fetching milestone popup data:', error);
+    throw error;
+  }
+}
+
+// Restore student password using student_id
+export const restoreStudentPassword = async (student_id) => {
+  try {
+    const API_BASE_URL = process.env.NEXT_PUBLIC_LEAP_API_URL;
+    const baseUrl = `${API_BASE_URL}onboarding`;
+    const response = await axiosInstance.post(`${baseUrl}/restore-password/`, {
+      student_id: student_id
+    });
+    return response.data;
+  } catch (error) {
+    console.error('Error restoring student password:', error);
+    throw error;
+  }
+}
+
+// Export students data as CSV
+export const exportStudents = async (class_id = null, course_id = null, activity_log = null) => {
+  try {
+    const params = new URLSearchParams();
+    
+    if (class_id) params.append('class_id', class_id);
+    if (course_id) params.append('course_id', course_id);
+    if (activity_log) params.append('activity_log', activity_log);
+    
+    const queryString = params.toString();
+    const API_BASE_URL = process.env.NEXT_PUBLIC_LEAP_API_URL;
+    const baseUrl = `${API_BASE_URL}onboarding`;
+    const url = `${baseUrl}/export/students/${queryString ? `?${queryString}` : ''}`;
+    
+    const response = await axiosInstance.get(url, {
+      responseType: 'blob' // Important for file downloads
+    });
+    
+    // Create blob link to download
+    const blob = new Blob([response.data], { type: 'text/csv' });
+    const url_blob = window.URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url_blob;
+    link.download = 'students_export.csv';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.URL.revokeObjectURL(url_blob);
+    
+    return { success: true };
+  } catch (error) {
+    console.error('Error exporting students:', error);
     throw error;
   }
 }
@@ -134,7 +210,7 @@ export const updateEndedChapter = async (chapterId, courseId, sectionId,topic_id
 
 export const fetchUpcomingChapters = async (class_id, course_id) => {
   try {
-    const response = await axiosInstance.get('/teacherapis/upcoming_chapters/?class_id=' + class_id + '&course_id=' + course_id);
+    const response = await axiosInstance.get(`/teacherapis/upcoming_chapters/?class_id=${class_id}&course_id=${course_id}`);
     return response.data;
   } catch (error) {
     console.error('Error fetching upcoming chapters:', error);
@@ -144,7 +220,7 @@ export const fetchUpcomingChapters = async (class_id, course_id) => {
 
 export const fetchChapterList = async (class_id, course_id) => {
   try {
-    const response = await axiosInstance.get('/teacherapis/all_chapters/?class_id=' + class_id + '&course_id=' + course_id);
+    const response = await axiosInstance.get(`/teacherapis/all_chapters/?class_id=${class_id}&course_id=${course_id}`);
     return response.data;
   } catch (error) {
     console.error('Error fetching chapter list:', error);
@@ -154,7 +230,7 @@ export const fetchChapterList = async (class_id, course_id) => {
 
 export const fetchCompletedChapters = async (class_id, course_id) => {
   try {
-    const response = await axiosInstance.get('/teacherapis/completed_chapters/?class_id=' + class_id + '&course_id=' + course_id);
+    const response = await axiosInstance.get(`/teacherapis/completed_chapters/?class_id=${class_id}&course_id=${course_id}`);
     return response.data;
   } catch (error) {
     console.error('Error fetching chapter list:', error);
@@ -395,7 +471,7 @@ export const addTicket = async (payload) => {
 // get tickets list api {{url}}/onboarding/get_user_tickets/?userid=2
 export const getTicketsList = async (userid,start,limit ) => {
   try {
-    const response = await axiosInstance.get('/onboarding/get_user_tickets/?userid=' + userid + '&start=' + start + '&page_length=' + limit);
+    const response = await axiosInstance.get(`/onboarding/get_user_tickets/?userid=${userid}&start=${start}&page_length=${limit}`);
     return response;
   } catch (error) {
     console.error('Error fetching chapter list:', error);
@@ -406,7 +482,7 @@ export const getTicketsList = async (userid,start,limit ) => {
 // get ticket details api {{url}}/onboarding/get_ticket/TS-01269
 export const getTicketDetails = async (ticketid ) => {
   try {
-    const response = await axiosInstance.get('/onboarding/get_ticket/' + ticketid + '/');
+    const response = await axiosInstance.get(`/onboarding/get_ticket/${ticketid}/`);
     return response;
   } catch (error) {
     console.error('Error fetching chapter list:', error);
@@ -427,7 +503,7 @@ export const getTeacherPerformance = async (class_id, course_id) => {
 
 export const getTeacherClassPerformance = async (subject, grade) => {
   try {
-    const response = await axiosInstance.get('/teacherapis/reports/performance_overview_chart/?subject='+subject+'&grade='+grade);
+    const response = await axiosInstance.get(`/teacherapis/reports/performance_overview_chart/?subject=${subject}&grade=${grade}`);
     return response.data;
   } catch (error) {
     console.error('Error fetching teacher class performance:', error);
@@ -624,12 +700,13 @@ export const fetchSubjectChapters = async (courseId) => {
 };
 
 // Generate revision test API
-export const generateRevisionTest = async (course_id, chapter_ids) => {
+export const generateRevisionTest = async (course_id, chapters) => {
   try {
     const payload = {
       course_id: course_id,
-      chapter_ids: chapter_ids
+      chapters: chapters
     };
+    
     const response = await axiosInstance.post('/teacherapis/revision/test/', payload);
     return response.data;
   } catch (error) {
@@ -651,14 +728,26 @@ export const fetchRevisionStudents = async (course_id, chapter_ids) => {
 };
 
 // Assign revision test to students
-export const assignRevisionTest = async (revision_test_id, assignment_mode, section_ids, test_name) => {
+export const assignRevisionTest = async (revision_test_id, assignment_mode, ids, test_name, question_ids = null) => {
   try {
     const payload = {
       revision_test_id: revision_test_id,
       assignment_mode: assignment_mode,
-      section_ids: section_ids,
       test_name: test_name
     };
+
+    // Add question_ids if provided (for both modes)
+    if (question_ids && question_ids.length > 0) {
+      payload.question_ids = question_ids;
+    }
+
+    // Add appropriate IDs based on assignment mode
+    if (assignment_mode === 'byclasses') {
+      payload.section_ids = ids;
+    } else if (assignment_mode === 'bystudents') {
+      payload.student_ids = ids;
+    }
+
     const response = await axiosInstance.patch('/teacherapis/revision/test/assignees/', payload);
     return response.data;
   } catch (error) {
@@ -711,6 +800,39 @@ export const fetchRevisionTestSectionReports = async (revision_test_id, section_
   }
 };
 
+// Fetch topics with subtopics for a specific chapter
+export const fetchChapterTopicsWithSubtopics = async (course_id, chapter_id) => {
+  try {
+    const response = await axiosInstance.get(`/teacherapis/revision/grade/subject/chapter/topics/?course_id=${course_id}&chapter_id=${chapter_id}`);
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching chapter topics with subtopics:', error);
+    throw error;
+  }
+};
+
+// Fetch question pool for adding questions
+export const fetchQuestionPool = async (lu_id, lu_level) => {
+  try {
+    const response = await axiosInstance.get(`/teacherapis/revision/test/question-pool/?lu_id=${lu_id}&lu_level=${lu_level}`);
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching question pool:', error);
+    throw error;
+  }
+};
+
+// Fetch replacement question
+export const fetchReplacementQuestion = async (lu_id, lu_level, question_id) => {
+  try {
+    const response = await axiosInstance.get(`/teacherapis/revision/test/question-pool/?lu_id=${lu_id}&lu_level=${lu_level}&question_id=${question_id}`);
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching replacement question:', error);
+    throw error;
+  }
+};
+
 export const sendRevisionNudge = async (revision_test_id, section_id) => {
   try {
     const response = await axiosInstance.post('/teacherapis/revision/test/section/nudge/', {
@@ -723,3 +845,142 @@ export const sendRevisionNudge = async (revision_test_id, section_id) => {
     throw error;
   }
 };
+
+// Download revision test section report PDF
+export const downloadRevisionTestReportPDF = async (revision_test_id, section_id) => {
+  try {
+    const response = await axiosInstance.get(`/teacherapis/revision/test/section/reports/pdf/?revision_test_id=${revision_test_id}&section_id=${section_id}`);
+    return response.data;
+  } catch (error) {
+    console.error('Error downloading revision test report PDF:', error);
+    throw error;
+  }
+};
+
+
+// Fetch chapter topics for revision customization
+export const fetchChapterTopics = async (course_id, chapter_id) => {
+  try {
+    const response = await axiosInstance.get(`/teacherapis/revision/grade/subject/chapter/topics/?course_id=${course_id}&chapter_id=${chapter_id}`);
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching chapter topics:', error);
+    throw error;
+  }
+};
+
+
+
+
+
+// Fetch resource filters for dropdowns
+export const fetchResourceFilters = async (course_id = null, chapter_id = null, topic_id = null) => {
+  try {
+    
+    const params = new URLSearchParams();
+    
+    if (course_id) params.append('course_id', course_id);
+    if (chapter_id) params.append('chapter_id', chapter_id);
+    if (topic_id) params.append('topic_id', topic_id);
+    
+    const queryString = params.toString();
+    const response = await axiosInstance.get(`/teacherapis/resource/filters/${queryString ? `?${queryString}` : ''}`);
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching resource filters:', error);
+    throw error;
+  }
+};
+
+// Fetch topic videos
+export const fetchTopicVideos = async (course_id, chapter_id = null, topic_id = null, page = 1, page_size = 12, search = null) => {
+  try {
+    const params = new URLSearchParams();
+    
+    if (course_id) params.append('course_id', course_id);
+    if (chapter_id) params.append('chapter_id', chapter_id);
+    if (topic_id) params.append('topic_id', topic_id);
+    if (page) params.append('page', page);
+    if (page_size) params.append('page_size', page_size);
+    if (search && search.trim()) params.append('search', search.trim());
+    
+    const queryString = params.toString();
+    const response = await axiosInstance.get(`/teacherapis/resource/topic/videos/${queryString ? `?${queryString}` : ''}`);
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching topic videos:', error);
+    throw error;
+  }
+};
+
+// Fetch snapnotes/learning units
+export const fetchSnapnotes = async (course_id, chapter_id = null, topic_id = null, page = 1, page_size = 12, search = null) => {
+  try {
+    const params = new URLSearchParams();
+    
+    if (course_id) params.append('course_id', course_id);
+    if (chapter_id) params.append('chapter_id', chapter_id);
+    if (topic_id) params.append('topic_id', topic_id);
+    if (page) params.append('page', page);
+    if (page_size) params.append('page_size', page_size);
+    if (search && search.trim()) params.append('search', search.trim());
+    
+    const queryString = params.toString();
+    const response = await axiosInstance.get(`/teacherapis/resource/lu/${queryString ? `?${queryString}` : ''}`);
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching snapnotes:', error);
+    throw error;
+  }
+};
+
+// Fetch tests/questions
+export const fetchTests = async (course_id, chapter_id = null, topic_id = null, page = 1, page_size = 12, search = null) => {
+  try {
+    const params = new URLSearchParams();
+    
+    if (course_id) params.append('course_id', course_id);
+    if (chapter_id) params.append('chapter_id', chapter_id);
+    if (topic_id) params.append('topic_id', topic_id);
+    if (page) params.append('page', page);
+    if (page_size) params.append('page_size', page_size);
+    if (search && search.trim()) params.append('search', search.trim());
+    
+    const queryString = params.toString();
+    const response = await axiosInstance.get(`/teacherapis/resource/tests/${queryString ? `?${queryString}` : ''}`);
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching tests:', error);
+    throw error;
+  }
+};
+
+// Configure revision question settings
+export const configureRevisionQuestions = async (course_id, chapters) => {
+  try {
+    const response = await axiosInstance.post('/teacherapis/revision/question-configuration/', {
+      course_id,
+      chapters
+    });
+    return response.data;
+  } catch (error) {
+    console.error('Error configuring revision questions:', error);
+    throw error;
+  }
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

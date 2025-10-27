@@ -445,6 +445,7 @@ div#slide-bg {
   font-weight: 700;
   line-height: 24px;
   text-align: left;
+  margin: 0px;
 }
 
 .download-app img {
@@ -1705,15 +1706,16 @@ div#slide-bg {
 
   .box h1 {
     text-align: center;
-    font-size: 35px;
+    font-size: 26px;
     line-height: 40px;
   }
+
   .box h1 span {
-    font-size: 26px;
+    font-size: 15px;
     line-height: 30px;
   }
   .contact-form-title{
-    font-size: 18px;
+    font-size: 14px;
   }
 
   .otp-input {
@@ -1732,6 +1734,34 @@ div#slide-bg {
     flex-direction: column-reverse !important;
   }
 
+  .image h2 {
+    font-size: 21px;
+  }
+  .image {
+    padding: 26px;
+  }
+  .login-box .logo p {
+    font-size: 12px;
+  }
+
+  .back-button{
+    width: 30px;
+    height: 30px;
+  }
+  .back-button img {
+    width: 20px;
+  }
+  .board-options,
+  .grade-options {
+    gap: 10px;
+  }
+
+  .student-login .login-box a {
+    font-size: 12px;
+  }
+  .student-login .login-box form .formselect {
+    border-radius: 6px;
+  }
 }
 
 
