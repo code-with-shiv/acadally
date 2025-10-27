@@ -280,6 +280,7 @@ const FeedbackChat = () => {
           </div>
         )}
       </div>
+      {/* {isLoader ? <Loader /> : ""} */}
       {isLoader ? <Loader /> : ""}
     </div>
   );

@@ -9,6 +9,11 @@ import CoinFrame from "../../../../public/images/studentimg/CoinFrame.svg";
 import Image from "next/image";
 import Loader from "../../components/studentcomponent/Loader";
 import { useSearchParams } from "next/navigation";
+import BuyGems from "../../components/studentcomponent/modal/BuyGems";
+
+// import ChatBotOpen from "../../components/studentcomponent/modal/ChatBotOpen";
+// import ChatBotScreen from "../../components/studentcomponent/modal/ChatBotScreen";
+
 
 export default function StudentWeb() {
   const searchParams = useSearchParams();
@@ -48,6 +53,8 @@ export default function StudentWeb() {
   const [chapterList, setChapterList] = useState([]);
   const [rstudentRecall, setRstudentRecall] = useState(0);
   const [revTabValue, setRevTabValue] = useState("");
+  const [aiOpen, setAiOpen] = useState(false);
+
   const revtabvalueparam = searchParams.get("tabvalue");
 
   useEffect(() => {
@@ -84,7 +91,7 @@ export default function StudentWeb() {
         const res = await axiosInstance.get(
           `/studentapis/r-tab?made_by=student`
         );
-        setMyRevisionTests(res.data?.data || []);
+        setMyRevisionTests(res?.data || []);
       } catch (error) {
         setMyRevisionTests([]);
       } finally {
@@ -331,7 +338,7 @@ export default function StudentWeb() {
         />
       </div>
 
-      {isPopupOpenBuy && (
+      {/* {isPopupOpenBuy && (
         <div className="popup-overlay" onClick={handleOverlayClick}>
           <div className="popup-box">
             <div className="popup-header buygem">
@@ -442,8 +449,31 @@ export default function StudentWeb() {
             </div>
           </div>
         </div>
-      )}
+      )} */}
+        <BuyGems
+  isOpen={isPopupOpenBuy}
+  handleOverlayClick={handleOverlayClick}
+  gemCount={gemCount}
+  handleGemChange={handleGemChange}
+  buyStatus={buyStatus}
+  buyMoreGems={buyMoreGems}
+  remainingCoinsStatus={remainingCoinsStatus}
+  setGemCount={setGemCount}
+  handleBuyGemsFromCoins={handleBuyGemsFromCoins}
+/>
+
+{/* <ChatBotOpen
+        aiOpen={aiOpen}
+        onClick={() => setAiOpen(true)}
+        // title="Chat with AI Assistant"
+        ariaLabel="Toggle AI chat"
+      /> */}
+
+      {/* <ChatBotScreen isOpen={aiOpen} onToggle={() => setAiOpen(!aiOpen)} /> */}
+
+
       {isLoader && <Loader />}
+      
     </div>
   );
 }

@@ -30,6 +30,7 @@ import MasterPopup from "../../../../public/images/studentimg/MasterPopup.svg";
 import ErrorPopup from "../../components/studentcomponent/modal/ErrorPopup";
 import { reportIssueApi } from "../../components/studentcomponent/studentapi/reportIssueApi";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
+import coin from "../../../../public/images/studentimg/Coin.svg";
 const BoosterQuiz = ({
   homeId,
   startpaaValue,
@@ -177,6 +178,10 @@ const BoosterQuiz = ({
         finalData
       );
       if (response?.data?.status?.toLowerCase() == "success") {
+
+        if (response?.data?.data?.show_first_time_topic_coin == true) {
+            localStorage.setItem("show_first_time_topic_coin", JSON.stringify(response?.data?.data?.show_first_time_topic_coin));
+          }
         if (response?.data?.data?.booster_module.length > 0) {
           setBoosterModule(response?.data?.data?.booster_module);
         }
@@ -946,8 +951,8 @@ const BoosterQuiz = ({
                 </div>
                 <p
                   style={{
-                    color: "#3EA8FF",
-                    fontSize: "24px",
+                    color: "#535353",
+                    fontSize: "20px",
                     fontWeight: 700,
                     marginTop: "10px",
                   }}
@@ -962,6 +967,38 @@ const BoosterQuiz = ({
                     ? "Master"
                     : "Beginner"}
                 </p>
+
+                {/* <div
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                    marginTop: "10px",
+                    gap: "4px",
+                  }}
+                >
+                  <span
+                    style={{
+                      fontWeight: "bold",
+                      fontSize: "18px",
+                      color: "#3EA8FF",
+                    }}
+                  >
+                    You’ve Earned
+                  </span>
+                  <span
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      fontWeight: "bold",
+                      fontSize: "20px",
+                      color: "#535353",
+                    }}
+                  >
+                    <Image src={coin} alt="Coin" style={{ marginRight: "6px" }} /> 10 Coins
+                  </span>
+                </div> */}
                 <p
                   style={{
                     fontSize: "18px",
@@ -1082,6 +1119,39 @@ const BoosterQuiz = ({
                     height={85}
                   />
                 </div>
+
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                    marginTop: "22px",
+                    gap: "4px",
+                  }}
+                >
+                  <span
+                    style={{
+                      fontWeight: "bold",
+                      fontSize: "18px",
+                      color: "#3EA8FF",
+                    }}
+                  >
+                    You’ve Earned
+                  </span>
+                  <span
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      fontWeight: "bold",
+                      fontSize: "20px",
+                      color: "#535353",
+                    }}
+                  >
+                    <Image src={coin} alt="Coin" style={{ marginRight: "6px" }} /> 30 Coins
+                  </span>
+                </div>
+
                 <div className="quiz-popup-btn" style={{ marginTop: "60px" }}>
                   <button
                     className="btn-rgt"
@@ -1197,6 +1267,7 @@ const BoosterQuiz = ({
             pauseOnHover
             theme="colored"
           />
+          {/* {isLoader ? <LoaderPaa /> : ""} */}
           {isLoader ? <LoaderPaa /> : ""}
         </div>
       </MathJaxContext>

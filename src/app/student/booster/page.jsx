@@ -4,6 +4,8 @@ import "../../../../public/style/student.css";
 import BoosterRemedial from "../../components/studentcomponent/BoosterRemedial";
 import { useSearchParams } from "next/navigation";
 import axiosInstance from "../../auth";
+import ChatBotOpen from "../../components/studentcomponent/modal/ChatBotOpen";
+import ChatBotScreen from "../../components/studentcomponent/modal/ChatBotScreen";
 
 export default function Booster() {
   const searchParams = useSearchParams();
@@ -18,6 +20,9 @@ export default function Booster() {
   const resourceValueparam = searchParams.get("resourceValue");
   const lu_idparam = searchParams.get("lu_id");
   const [luId, setsetluId] = useState(0);
+  
+             const [aiOpen, setAiOpen] = useState(false);
+             
   useEffect(
     () => {
       // Set state based on query parameters
@@ -49,6 +54,7 @@ export default function Booster() {
     fetchUserDetails();
   }, []);
   return (
+    <>
     <div>
       <BoosterRemedial
         homeId={homeId}
@@ -58,5 +64,17 @@ export default function Booster() {
         luId={luId}
       />
     </div>
+
+{/* 
+<ChatBotOpen
+        aiOpen={aiOpen}
+        onClick={() => setAiOpen(true)}
+        // title="Chat with AI Assistant"
+        ariaLabel="Toggle AI chat"
+      />
+
+      <ChatBotScreen isOpen={aiOpen} onToggle={() => setAiOpen(!aiOpen)} /> */}
+</>
+    
   );
 }

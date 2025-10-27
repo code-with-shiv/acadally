@@ -8,7 +8,10 @@ import CoinFrame from "../../../../public/images/studentimg/CoinFrame.svg";
 import Image from "next/image";
 import Notification from "../../components/studentcomponent/Notification";
 import Loader from "../../components/studentcomponent/Loader";
-
+import BuyGems from "../../components/studentcomponent/modal/BuyGems";
+import ChatBotOpen from "../../components/studentcomponent/modal/ChatBotOpen";
+import ChatBotScreen from "../../components/studentcomponent/modal/ChatBotScreen";
+import { getStudentAllyIcon } from '../../components/studentcomponent/studentapi/studentapis';
 export default function StudentWeb() {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [increase, setIncrease] = useState(false);
@@ -42,6 +45,33 @@ export default function StudentWeb() {
   const [recallUserApi, setRecallUserApi] = useState(0);
   const [notifications, setNotifications] = useState([]);
   const [userData, setUserData] = useState([]);
+
+  
+        const [aiOpen, setAiOpen] = useState(false);
+        
+
+        const [allyIconUpdateTrigger, setAllyIconUpdateTrigger] = useState(0);
+            const [chatIconUrl, setChatIconUrl] = useState(null);
+          const fetchAllyIcon = async () => {
+            try {
+              const iconData = await getStudentAllyIcon();
+             
+              if (iconData?.status?.toLowerCase() === 'success' && iconData?.data) {
+                setChatIconUrl(iconData.data); // Set the URL from the data field
+              }
+          
+              
+            } catch (error) {
+              console.error("Failed to fetch ally icon:", error);
+            }
+          };
+          
+          
+          useEffect(() => {
+              fetchAllyIcon();
+          }, [allyIconUpdateTrigger]); // Runs when userData changes
+          
+
   useEffect(() => {
     const fetchUserDetails = async () => {
       try {
@@ -269,7 +299,7 @@ export default function StudentWeb() {
         <Notification notifications={notifications} setIsloader={setIsloader} />
       </div>
 
-      {isPopupOpenBuy && (
+      {/* {isPopupOpenBuy && (
         <div className="popup-overlay" onClick={handleOverlayClick}>
           <div className="popup-box">
             <div className="popup-header buygem">
@@ -380,7 +410,31 @@ export default function StudentWeb() {
             </div>
           </div>
         </div>
-      )}
+      )} */}
+
+<BuyGems
+  isOpen={isPopupOpenBuy}
+  handleOverlayClick={handleOverlayClick}
+  gemCount={gemCount}
+  handleGemChange={handleGemChange}
+  buyStatus={buyStatus}
+  buyMoreGems={buyMoreGems}
+  remainingCoinsStatus={remainingCoinsStatus}
+  setGemCount={setGemCount}
+  handleBuyGemsFromCoins={handleBuyGemsFromCoins}
+/>
+
+
+{/* 
+<ChatBotOpen
+        aiOpen={aiOpen}
+        onClick={() => setAiOpen(true)}
+        // title="Chat with AI Assistant"
+        ariaLabel="Toggle AI chat"
+        chatIconUrl={chatIconUrl}
+      />
+
+      <ChatBotScreen isOpen={aiOpen} onToggle={() => setAiOpen(!aiOpen)} chatIconUrl={chatIconUrl} onAllyIconUpdate={() => setAllyIconUpdateTrigger(prev => prev + 1)}/> */}
 
       {isloader ? <Loader /> : ""}
     </div>

@@ -12,7 +12,8 @@ import android from "../../../../public/images/android-black.svg";
 import logo from "../../../../public/images/orange-logo.svg";
 import "bootstrap/dist/css/bootstrap.min.css";
 import axios from "axios";
-import { useRouter } from "next/navigation";
+import { validateStudentAccessToken, storeAuthTokens } from "../../utils/tokenUtils";
+import { useRouter, useSearchParams } from "next/navigation";
 import Loader from "../../components/Loader";
 import LoginStudent from "../../../../public/images/loginStudent.svg";
 import LoginStudentActive from "../../../../public/images/LoginStudentActive.svg";
@@ -51,7 +52,7 @@ const loadJQueryAndOwlCarousel = async () => {
 };
 
 function Student() {
-  const leapApiUrl = process.env.NEXT_PUBLIC_LEAP_API_URL;
+  const leapApiUrl = process.env.NEXT_PUBLIC_LEAP_API_URL || "https://api.acadally.com/";
   const [username, setUsername] = useState("");
   const [isDisabled, setIsDisabled] = useState(true);
   const [submit, setSubmit] = useState(false);
@@ -61,6 +62,7 @@ function Student() {
   const [errorMsg, setErrorMsg] = useState("");
   const [userrole, setUserRole] = useState("student");
   const router = useRouter();
+  const searchParams = useSearchParams();
 
   const [activeTab, setActiveTab] = useState("student");
   const handleTabChange = (tab) => {
@@ -86,6 +88,34 @@ function Student() {
     e.preventDefault();
     setSubmit(true);
   };
+
+
+
+  // Handle access token from URL
+  useEffect(() => {
+    const accessToken = searchParams.get("accessToken");
+    if (accessToken) {
+      setIsLoader(true);
+      
+      const validateAndLogin = async () => {
+        const validation = await validateStudentAccessToken(accessToken, leapApiUrl);
+        
+        if (validation.isValid) {
+          // Token is valid, store it and redirect to dashboard
+          storeAuthTokens(accessToken, "student", validation.userData?.refresh);
+          router.push("/student");
+        } else {
+          setError(true);
+          setErrorMsg(validation.error);
+          setIsLoader(false);
+        }
+      };
+
+      validateAndLogin();
+    }
+  }, [searchParams, router, leapApiUrl]);
+
+  
 
   useEffect(() => {
     const initializeCarousel = async () => {

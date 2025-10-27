@@ -45,9 +45,7 @@ const faqList = [
   },
   {
     question: "What happens to my present subscription if I upgrade my plan?",
-    answer: `
-        The added duration of the new plan you choose will be added to your subscription period.
-      `,
+    answer: `The amount for the remaining days of your present subscription will be refunded and the expiry date of your subscription will be updated.`,
   },
   {
     question: "Is the payment I make on AcadAlly secure?",
@@ -707,13 +705,17 @@ const SubscriptionDetails = ({ studentId }) => {
                 {userData?.cancel_at_cycle_end === false && (
                   <span className="Renews">
                     Renews{" "}
-                    {userData.plan_name === "yearly"
+                    {/* {userData.plan_name === "yearly"
                       ? "yearly"
                       : userData.plan_name === "half_yearly"
                       ? "half yearly"
                       : userData.plan_name === "quarterly"
                       ? "quarterly"
-                      : userData.plan_name}
+                      : userData.plan_name} */}
+                       {userData?.plan_type 
+                        ? userData.plan_type.charAt(0).toUpperCase() + userData.plan_type.slice(1).toLowerCase()
+                        : ""
+                      }
                   </span>
                 )}
               </h3>
@@ -737,19 +739,24 @@ const SubscriptionDetails = ({ studentId }) => {
             </div>
           </div>
           {(() => {
-            const planMap = {
-              yearly: { label: "yearly", multiplier: 12, months: 12 },
-              half_yearly: { label: "half yearly", multiplier: 6, months: 6 },
-              quarterly: { label: "quarterly", multiplier: 3, months: 3 },
-              monthly: { label: "monthly", multiplier: 1, months: 1 },
-            };
-            const plan = planMap[userData?.plan_name];
-            if (!plan || !userData?.per_month) return "—";
-            const total = userData.per_month * plan.multiplier;
+            // const planMap = {
+            //   yearly: { label: "yearly", multiplier: 12, months: 12 },
+            //   half_yearly: { label: "half yearly", multiplier: 6, months: 6 },
+            //   quarterly: { label: "quarterly", multiplier: 3, months: 3 },
+            //   monthly: { label: "monthly", multiplier: 1, months: 1 },
+            // };
+            // const plan = planMap[userData?.plan_name];
+            // if (!plan || !userData?.per_month) return "—";
+            // const total = userData.per_month * plan.multiplier;
             return (
-              <p>
-                ₹{userData?.discounted_price} {plan.label}
+              <>
+              <p style={{fontSize:"21px", fontWeight:"700", margin:"10px 0 5px 0"}}>
+                {userData?.user_plan_name}
               </p>
+              <p>
+                ₹{userData?.per_month} / month
+              </p>
+              </>
             );
           })()}
           {/* <p className="plan-price">₹{userData.per_month || "-"} / month</p> */}
@@ -780,7 +787,9 @@ const SubscriptionDetails = ({ studentId }) => {
               </span>
             </div>
             <div>
-              {userData?.plan_name !== "yearly" ? (
+              {!(userData?.plan_access?.chat_bot_access == true &&
+              userData?.plan_access?.video_access == true &&
+              userData?.plan_access?.unlimited_revision_access == true) ? (
                 <button
                   className="update-payment-btn"
                   style={{ width: "200px" }}
@@ -1259,15 +1268,21 @@ const SubscriptionDetails = ({ studentId }) => {
 
       {isSubscriptionsPopup && (
         <SubscriptionPopup
+          // open={isSubscriptionsPopup}
+          // onClose={() => setIsSubscriptionsPopup(false)}
+          // plansData={isSubscriptionsData}
+          // selectedPlan={selectedPlan}
+          // onSelectPlan={handlePlanSelect}
+          // // onPayNow={() => handlePayNow(selectedPlan, userData)}
+          // onPayNow={(appliedCoupon) =>
+          //   handlePayNow(selectedPlan, userData, appliedCoupon)
+          // }
           open={isSubscriptionsPopup}
-          onClose={() => setIsSubscriptionsPopup(false)}
-          plansData={isSubscriptionsData}
-          selectedPlan={selectedPlan}
-          onSelectPlan={handlePlanSelect}
-          // onPayNow={() => handlePayNow(selectedPlan, userData)}
-          onPayNow={(appliedCoupon) =>
-            handlePayNow(selectedPlan, userData, appliedCoupon)
-          }
+    onClose={() => setIsSubscriptionsPopup(false)}
+    plansData={isSubscriptionsData}
+    onPayNow={(planId,appliedCoupon,amount) => {
+      handlePayNow(planId,appliedCoupon,amount);
+    }}
         />
       )}
 
@@ -1288,6 +1303,24 @@ const SubscriptionDetails = ({ studentId }) => {
         />
       )}
 
+
+
+
+{/* 
+<UpgradePlanPopup
+          open={upgradePlanPopup}
+          onClose={() => setUpgradePlanPopup(false)}
+          plansData={isSubscriptionsData.data}
+          selectedPlan={selectedPlan}
+          onSelectPlan={handlePlanSelect}
+          // onPayNow={handlePayNow}
+          onPayNow={(new_plan_id,appliedCoupon,amount) =>
+            handlePayNowUpgrade(new_plan_id,appliedCoupon, amount)
+          }
+          formatDate={formatDate}
+          calculateRemainingAmount={calculateRemainingAmount}
+        /> */}
+
       {upgradePlanPopup && (
         <UpgradePlanPopup
           open={upgradePlanPopup}
@@ -1297,8 +1330,8 @@ const SubscriptionDetails = ({ studentId }) => {
           onSelectPlan={handlePlanSelect}
           // onPayNow={handlePayNowUpgrade}
           // onPayNow={() => handlePayNowUpgrade(selectedPlan)}
-          onPayNow={(appliedCoupon) =>
-            handlePayNowUpgrade(selectedPlan, appliedCoupon)
+          onPayNow={(new_plan_id,appliedCoupon,amount) =>
+            handlePayNowUpgrade(new_plan_id,appliedCoupon, amount)
           }
           formatDate={formatDate}
           calculateRemainingAmount={calculateRemainingAmount}
@@ -1692,7 +1725,8 @@ const SubscriptionDetails = ({ studentId }) => {
         </div>
       )}
 
-      {isLoader || isApiLoader || isApiLoaderUp ? <Loader /> : ""}
+      {isLoader || isApiLoader || isApiLoaderUp || isApiLoaderUp? <Loader /> : ""}
+      
     </div>
   );
 };

@@ -40,6 +40,8 @@ export default function Courses() {
 
   const [searchQuerySchool, setSearchQuerySchool] = useState('');
   const [searchQueryClass, setSearchQueryClass] = useState('');
+  const [searchTerm, setSearchTerm] = useState(''); // Actual search term sent to API
+  const [searchInput, setSearchInput] = useState(''); // Input field value
 
   const [showMoreSchools, setShowMoreSchools] = useState(false);
   const [showMoreClasses, setShowMoreClasses] = useState(false);
@@ -118,6 +120,11 @@ export default function Courses() {
         query += `section_names=${sectionNamesQuery}&`; // Include section_names in query
       }
       
+      // Add search query if provided
+      if (searchTerm.trim()) {
+        query += `search=${encodeURIComponent(searchTerm.trim())}&`;
+      }
+      
       // Add pagination parameters for server-side pagination
       query += `page=${currentPage}&page_size=${pageSize}&`;
 
@@ -135,11 +142,13 @@ export default function Courses() {
           id: course.course_id,
           courseName: course.course_name,
           schoolName: course.school_name,
+          school_id: course.school_id, // Include school_id for URL parameters
           class: course.sections.map(section => section.section_name).join(', '),
           subject: course.subject_name,
           board: course.board,
           updatedOn: course.updated_on,
           is_chapter_added: course.is_chapter_added,
+          sections: course.sections, // Include sections array for section_id access
         }));
         
         // Store all data for client-side pagination
@@ -189,6 +198,24 @@ export default function Courses() {
   const applyFilters = () => {
     setCurrentPage(1); // Reset to first page when filters are applied
     toggleFilter();
+  };
+
+  // Search functionality - manual trigger only
+  const handleSearchInputChange = (e) => {
+    setSearchInput(e.target.value);
+  };
+
+  const handleSearch = () => {
+    setSearchTerm(searchInput); // Set the actual search term from input
+    setCurrentPage(1); // Reset to first page when searching
+    fetchCourses(); // Trigger search
+  };
+
+  const handleClearSearch = () => {
+    setSearchInput('');
+    setSearchTerm('');
+    setCurrentPage(1);
+    fetchCourses();
   };
 
 
@@ -274,6 +301,8 @@ export default function Courses() {
     setSelectedClasses([]);
     setSearchQuerySchool('');
     setSearchQueryClass('');
+    setSearchTerm(''); // Reset search term
+    setSearchInput(''); // Reset search input
     setFilteredSchools(schools);
     setFilteredClasses(classes);
     setShowMoreSchools(false);
@@ -290,6 +319,32 @@ export default function Courses() {
       <div className="table_head">
         <p>Courses</p>
         <div className="table_head_right">
+          <div className="search-container">
+            <input
+              type="text"
+              className="custom-input"
+              placeholder="Search courses..."
+              value={searchInput}
+              onChange={handleSearchInputChange}
+              onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
+              style={{ padding: "12px 40px 12px 40px" }}
+            />
+          </div>
+          <button 
+            onClick={handleSearch}
+            style={{ marginRight: '8px' }}
+            disabled={!searchInput.trim()}
+          >
+            <IoSearchOutline /> Search
+          </button>
+          {searchInput && (
+            <button 
+              onClick={handleClearSearch}
+              style={{ marginRight: '8px' }}
+            >
+              <RxCross2 /> Clear
+            </button>
+          )}
           <button onClick={toggleFilter}><FiFilter /> Filter</button>
         </div>
       </div>
@@ -625,7 +680,7 @@ const ActionMenu = ({ row, tableData, setTableData }) => {
 
   const searchParams = useSearchParams();
 
-  const [schoolId_url, setSchoolId_url] = useState(0);
+  const [schoolId_url, setSchoolId_url] = useState('');
 
   const handleDelete = async () => {
     try {
@@ -656,6 +711,7 @@ const ActionMenu = ({ row, tableData, setTableData }) => {
 
     useEffect(() => {
     const schoolId_urlFromURL = searchParams.get("school_id");
+    console.log('School ID from URL:', schoolId_urlFromURL);
     if (schoolId_urlFromURL) {
       setSchoolId_url(schoolId_urlFromURL);
     }
@@ -672,6 +728,34 @@ const ActionMenu = ({ row, tableData, setTableData }) => {
           <button className="update-create-chapter create-class-btn" style={{width:'115px', backgroundColor:'#ff8a00' , borderColor:'#ff8a00'}}>Create Now</button>
         </Link>
       )}
+      
+      {/* Update Chapter Test button */}
+      <Link href={`/onboarding/course/updatechaptertest/${row.original.id}?school_id=${schoolId_url || row.original.school_id || ''}&section_id=${row.original.sections?.[0]?.section_id || ''}`} passHref>
+        <button 
+          className="update-chapter-test-btn" 
+          style={{
+            width: '120px',
+            backgroundColor: '#6c5ce7',
+            color: 'white',
+            border: 'none',
+            padding: '6px 12px',
+            borderRadius: '4px',
+            cursor: 'pointer',
+            fontSize: '12px',
+            marginRight: '8px'
+          }}
+          onClick={() => {
+            console.log('Course sections:', row.original.sections);
+            console.log('First section ID:', row.original.sections?.[0]?.section_id);
+            console.log('School ID URL:', schoolId_url);
+            console.log('School ID from course:', row.original.school_id);
+            console.log('Full URL will be:', `/onboarding/course/updatechaptertest/${row.original.id}?school_id=${schoolId_url || row.original.school_id || ''}&section_id=${row.original.sections?.[0]?.section_id || ''}`);
+          }}
+        >
+          Update Chapter
+        </button>
+      </Link>
+      
       <Image
         src="/images/redDelet.svg"
         alt="Delete"

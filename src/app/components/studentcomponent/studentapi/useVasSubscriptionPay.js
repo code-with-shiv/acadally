@@ -4,11 +4,19 @@ import axiosInstance from "../../../auth";
 export function useVasSubscriptionPay({ onSuccess, onError, onUserUpdate, getPlans, selectedPlan }) {
   const [isApiLoader, setIsApiLoader] = useState(false);
 
-  const handlePayNow = async () => {
+  const handlePayNow = async (plan_id,appliedCoupon) => {
     setIsApiLoader(true);
     try {
+
+      const payload = { plan_id: plan_id };
+    
+    // Only add coupon_code if appliedCoupon exists and is not empty
+    if (appliedCoupon && appliedCoupon.trim()) {
+      payload.coupon_id = appliedCoupon;
+    }
       const response = await axiosInstance.post(
-        "/studentapis/payment_create_order"
+        "/studentapis/payment_create_order",
+        payload
       );
       if (
         response.data &&

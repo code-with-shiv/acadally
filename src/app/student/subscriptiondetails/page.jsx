@@ -9,6 +9,11 @@ import CoinFrame from "../../../../public/images/studentimg/CoinFrame.svg";
 import Image from "next/image";
 import ErrorPopup from "../../components/studentcomponent/modal/ErrorPopup";
 import { reportIssueApi } from "../../components/studentcomponent/studentapi/reportIssueApi";
+import BuyGems from "../../components/studentcomponent/modal/BuyGems";
+
+import ChatBotOpen from "../../components/studentcomponent/modal/ChatBotOpen";
+import ChatBotScreen from "../../components/studentcomponent/modal/ChatBotScreen";
+import { getStudentAllyIcon } from '../../components/studentcomponent/studentapi/studentapis';
 export default function StudentWeb() {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [increase, setIncrease] = useState(false);
@@ -42,6 +47,29 @@ export default function StudentWeb() {
   const [showErrorPopup, setShowErrorPopup] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [isLoaderApi, setIsLoaderApi] = useState(false);
+
+  const [aiOpen, setAiOpen] = useState(false);
+  
+  const [allyIconUpdateTrigger, setAllyIconUpdateTrigger] = useState(0);
+    const [chatIconUrl, setChatIconUrl] = useState(null);
+  const fetchAllyIcon = async () => {
+    try {
+      const iconData = await getStudentAllyIcon();
+      if (iconData?.status?.toLowerCase() === 'success' && iconData?.data) {
+        setChatIconUrl(iconData.data); // Set the URL from the data field
+      }
+  
+      
+    } catch (error) {
+      console.error("Failed to fetch ally icon:", error);
+    }
+  };
+  
+  
+  useEffect(() => {
+      fetchAllyIcon();
+  }, [allyIconUpdateTrigger]); // Runs when userData changes
+  
 
   // Function to toggle the sidebar
   const toggleSidebar = () => {
@@ -272,9 +300,19 @@ export default function StudentWeb() {
         }`}
       >
         <SubscriptionDetails studentId={studentId} />
+      {/* <ChatBotOpen
+        aiOpen={aiOpen}
+        onClick={() => setAiOpen(true)}
+        // title="Chat with AI Assistant"
+        ariaLabel="Toggle AI chat"
+        chatIconUrl={chatIconUrl}
+      />
+
+      <ChatBotScreen isOpen={aiOpen} onToggle={() => setAiOpen(!aiOpen)} chatIconUrl={chatIconUrl} onAllyIconUpdate={() => setAllyIconUpdateTrigger(prev => prev + 1)}/> */}
+
       </div>
 
-      {isPopupOpenBuy && (
+      {/* {isPopupOpenBuy && (
         <div className="popup-overlay" onClick={handleOverlayClick}>
           <div className="popup-box">
             <div className="popup-header buygem">
@@ -385,8 +423,19 @@ export default function StudentWeb() {
             </div>
           </div>
         </div>
-      )}
+      )} */}
 
+  <BuyGems
+  isOpen={isPopupOpenBuy}
+  handleOverlayClick={handleOverlayClick}
+  gemCount={gemCount}
+  handleGemChange={handleGemChange}
+  buyStatus={buyStatus}
+  buyMoreGems={buyMoreGems}
+  remainingCoinsStatus={remainingCoinsStatus}
+  setGemCount={setGemCount}
+  handleBuyGemsFromCoins={handleBuyGemsFromCoins}
+/>
       {showErrorPopup && (
         <ErrorPopup
           message={errorMessage}
@@ -395,6 +444,18 @@ export default function StudentWeb() {
           loading={isLoaderApi}
         />
       )}
+
+{/* 
+      <ChatBotOpen
+        aiOpen={aiOpen}
+        onClick={() => setAiOpen(true)}
+        // title="Chat with AI Assistant"
+        ariaLabel="Toggle AI chat"
+        chatIconUrl={chatIconUrl}
+      />
+
+      <ChatBotScreen isOpen={aiOpen} onToggle={() => setAiOpen(!aiOpen)} chatIconUrl={chatIconUrl} onAllyIconUpdate={() => setAllyIconUpdateTrigger(prev => prev + 1)}/> */}
+
     </div>
   );
 }

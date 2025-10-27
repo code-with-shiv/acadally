@@ -119,6 +119,12 @@ const CompletedChapters = () => {
                                     </td>
                                 </tr>
                             ))
+                        ) : CompletedChapters?.chapters && CompletedChapters.chapters.length === 0 ? (
+                            <tr>
+                                <td colSpan="4" style={{ textAlign: 'center', padding: '40px', fontSize: '16px', color: '#666' }}>
+                                    No chapter has been completed
+                                </td>
+                            </tr>
                         ) : (
 
                          CompletedChapters?.chapters?.map((chapter, index) => (
@@ -152,10 +158,10 @@ const CompletedChapters = () => {
                                 </td>
                                 <td className="learning-index" style={{ width: '220px' }}>
                                     <ProgressBar style={{ height: '15px', borderRadius: '2px' }}>
-                                        <ProgressBar now={chapter.proficiency_level?.master * 100} style={{ backgroundColor: '#24AD60' }} label={<span style={{ fontSize: '10px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level?.master * 100)}%</span>} />
-                                        <ProgressBar now={chapter.proficiency_level?.proficiency * 100} style={{ backgroundColor: '#9DCA45' }} label={<span style={{ fontSize: '10px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level?.proficiency * 100)}%</span>} />
-                                        <ProgressBar now={chapter.proficiency_level?.developing * 100} style={{ backgroundColor: '#FFCA28' }} label={<span style={{ fontSize: '10px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level?.developing * 100)}%</span>} />
-                                        <ProgressBar now={chapter.proficiency_level?.critical * 100} style={{ backgroundColor: '#FD6845' }} label={<span style={{ fontSize: '10px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level?.critical * 100)}%</span>} />
+                                        <ProgressBar now={chapter.proficiency_level?.master * 100} style={{ backgroundColor: '#24AD60' }} label={Math.floor(chapter.proficiency_level?.master * 100) >= 10 ? <span style={{ fontSize: '10px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level?.master * 100)}%</span> : ''} />
+                                        <ProgressBar now={chapter.proficiency_level?.proficiency * 100} style={{ backgroundColor: '#9DCA45' }} label={Math.floor(chapter.proficiency_level?.proficiency * 100) >= 10 ? <span style={{ fontSize: '10px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level?.proficiency * 100)}%</span> : ''} />
+                                        <ProgressBar now={chapter.proficiency_level?.developing * 100} style={{ backgroundColor: '#FFCA28' }} label={Math.floor(chapter.proficiency_level?.developing * 100) >= 10 ? <span style={{ fontSize: '10px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level?.developing * 100)}%</span> : ''} />
+                                        <ProgressBar now={chapter.proficiency_level?.critical * 100} style={{ backgroundColor: '#FD6845' }} label={Math.floor(chapter.proficiency_level?.critical * 100) >= 10 ? <span style={{ fontSize: '10px', fontWeight: '700' }}>{Math.floor(chapter.proficiency_level?.critical * 100)}%</span> : ''} />
                                     </ProgressBar>
                                 </td>
                                 <td className="action">

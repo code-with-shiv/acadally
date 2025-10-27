@@ -63,7 +63,7 @@ export function useUpgradeSubscription({
     }
   };
 
-  const handlePayNowUpgrade = async (selectedPlan,appliedCoupon = '') => {
+  const handlePayNowUpgrade = async (selectedPlan,appliedCoupon = '',amount=0) => {
     if (!selectedPlan) return;
     setIsApiLoaderUp(true);
     try {
@@ -77,6 +77,7 @@ export function useUpgradeSubscription({
         prorate: true,
         new_plan_name: selectedPlan,
         ...(appliedCoupon && { coupon_code: appliedCoupon }),
+        ...(amount > 0 && { amount: amount })
       };
       const response = await axiosInstance.post(
         "/studentapis/upgrade_subscription_plan",
@@ -170,6 +171,14 @@ export function useUpgradeSubscription({
             email: userData?.email || "",
             contact: userData?.phone || "",
           },
+          method: {
+            upi: Boolean(resData?.data?.payment_method?.upi),
+            card: Boolean(resData?.data?.payment_method?.card),
+            netbanking: Boolean(resData?.data?.payment_method?.netbanking),
+            wallet: Boolean(resData?.data?.payment_method?.wallet)
+          },
+
+
           theme: {
             color: "#FF8A00",
           },

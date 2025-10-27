@@ -32,6 +32,9 @@ import moengage from "@moengage/web-sdk";
 import UnlockVideoPopup from "../../components/studentcomponent/modal/UnlockVideoPopup";
 import AcadallyProPopup from "../../components/studentcomponent/modal/AcadallyProPopup";
 import ShowPlanPopupVas from "../../components/studentcomponent/modal/ShowPlanPopupVas";
+import ReviewLimitReached from "../../../../public/images/studentimg/reviewlimitreached.svg";
+import UpgradePlanPopup from "../../components/studentcomponent/modal/UpgradeSubscriptionPopup";
+import { useUpgradeSubscription } from "../../components/studentcomponent/studentapi/useUpgradeSubscription";
 const RevisionZone = ({
   userData,
   myRevisionTests,
@@ -61,6 +64,7 @@ const RevisionZone = ({
   const [showUpgardePopup, setShowUpgradePopup] = useState(false);
   const [acadAllyProPopup, setAcadAllyProPopup] = useState(false);
   const [showPlanPopup, setShowPlanPopup] = useState(false);
+  const [upgradeSuccessfulPopup, setUpgradeSuccessfulPopup] = useState(false);
   const [resourceSuccessPopUp, setResourceSuccessPopUp] = useState(false);
   const [isSubscriptionEndedPopUp, setIsSubscriptionEndedPopUp] =
     useState(false);
@@ -73,6 +77,8 @@ const RevisionZone = ({
   const [planData, setPlanData] = useState(null);
   const [selectedPlan, setSelectedPlan] = useState("yearly");
   const resourcesuccessPopupRef = useRef(null);
+  const[freeLimitReached,setFreeLimitReached]=useState(false)
+  const [upgradePlanPopup, setUpgradePlanPopup] = useState(false);
   useEffect(() => {
     function handleClickOutside(event) {
       if (
@@ -122,6 +128,10 @@ const RevisionZone = ({
   const { handlePayNow: handleVasPayNow, isApiLoader: isVasApiLoader } =
     useVasSubscriptionPay({
       onSuccess: () => {
+
+        setAcadAllyProPopup(false);
+        setShowUpgradePopup(false);
+
         setShowFlashcard(false);
         setReCallUserData((prev) => (prev === 1 ? 0 : 1));
         setRstudentRecall((prev) => (prev == 0 ? 1 : 0));
@@ -136,20 +146,44 @@ const RevisionZone = ({
       },
     });
 
-  const { handlePayNow, isApiLoader } = useSubscriptionPayment({
-    onSuccess: (plan) => {
-      moengage.track_event("subscription_successful", {
-        user_id: userData?.student_id || "",
-        platform: "Web",
+
+    const { handlePayNowUpgrade, isApiLoaderUp } = useUpgradeSubscription({
+        onSuccess: (plan) => {
+          setPlanData(plan);
+          setUpgradeSuccessfulPopup(true);
+          setUpgradePlanPopup(false);
+          setReCallUserData((prev) => (prev === 1 ? 0 : 1));
+        setRstudentRecall((prev) => (prev == 0 ? 1 : 0));
+        },
+        onError: (msg, endpoint, param = null) => {
+          showApiError(endpoint, msg, param);
+          console.error(endpoint, msg);
+        },
+        onUserUpdate: (user) => setReCallUserData((prev) => (prev === 1 ? 0 : 1)),
+        getPlans: () => isSubscriptionsData?.data?.available_plans || [],
+        getCurrentSubscriptionId: () =>
+          isSubscriptionsData?.data?.current_plan?.subscription_id,
+        getUserData: () => userData,
+        onClosePopup: () => setUpgradePlanPopup(false),
       });
 
+  const { handlePayNow, isApiLoader } = useSubscriptionPayment({
+    onSuccess: (plan) => {
+     
+
+      
+        setRstudentRecall((prev) => (prev == 0 ? 1 : 0))
       setShowFlashcard(false);
       setReCallUserData((prev) => (prev === 1 ? 0 : 1));
-      setRstudentRecall((prev) => (prev == 0 ? 1 : 0));
+      
       setIsSubscriptionsPopup(false);
       setPlanData(plan);
 
       setSubscribeSuccessfulPopup(true);
+       moengage.track_event("subscription_successful", {
+        user_id: userData?.student_id || "",
+        platform: "Web",
+      });
     },
     onError: (msg, endpoint, param = null) => {
       // showApiError(endpoint, msg, param);
@@ -210,9 +244,19 @@ const RevisionZone = ({
   const handlePlanSelect = (plan) => {
     setSelectedPlan(plan);
   };
-  const handleCreateRevisionTest = () => {
-    if (userData?.is_b2c === true && userData?.is_valid_plan === false) {
+
+  const handleCreateRevisionTestLimit = () => {
+   if (myRevisionTests?.max_revision_count_reached === true) {
+    setFreeLimitReached(true);
+    return; // Exit early, don't proceed with test creation
+  }
+  }
+
+  const handleBuyPlan = () => {
+if(userData?.is_b2c === true){
+    if (userData?.is_b2c === true &&  userData?.plan_access?.unlimited_revision_access === false) {
       // B2C user without valid plan - show subscription popup
+      // setUpgradePlanPopup
       const plans = isSubscriptionsData?.data?.available_plans || [];
       let highestPlan = "yearly";
       if (plans.length) {
@@ -226,13 +270,56 @@ const RevisionZone = ({
       setSelectedPlan(highestPlan);
 
       // B2C user without valid plan - show appropriate popup based on subscription status
-      if (userData?.subscription_id == null) {
+      if(userData?.subscription_id != null && userData?.plan_access?.unlimited_revision_access == false){
+        setUpgradePlanPopup(true);
+      }else{
+
+      if (userData?.is_valid_plan === false && userData?.subscription_id == null) {
         setFreeTrialBtcNew1(true);
       } else {
         setIsSubscriptionEndedPopUp(true);
       }
+    }
       return; // Exit early, don't proceed with test creation
     }
+  }
+  else{
+      setAcadAllyProPopup(true);
+      return;
+  }
+  }
+
+  const handleCreateRevisionTest = () => {
+    if(userData?.is_b2c === true){
+    if (userData?.is_b2c === true &&  userData?.plan_access?.unlimited_revision_access === false) {
+      // B2C user without valid plan - show subscription popup
+      // setUpgradePlanPopup
+      const plans = isSubscriptionsData?.data?.available_plans || [];
+      let highestPlan = "yearly";
+      if (plans.length) {
+        const order = { yearly: 3, half_yearly: 2, quarterly: 1 };
+        highestPlan =
+          plans
+            .slice()
+            .sort((a, b) => (order[b.name] || 0) - (order[a.name] || 0))[0]
+            ?.name || "yearly";
+      }
+      setSelectedPlan(highestPlan);
+
+      // B2C user without valid plan - show appropriate popup based on subscription status
+      if(userData?.subscription_id != null && userData?.plan_access?.unlimited_revision_access == false){
+        setUpgradePlanPopup(true);
+      }else{
+
+      if (userData?.is_valid_plan === false && userData?.subscription_id == null) {
+        setFreeTrialBtcNew1(true);
+      } else {
+        setIsSubscriptionEndedPopUp(true);
+      }
+    }
+      return; // Exit early, don't proceed with test creation
+    }
+  }
     setShowCreatePopup(true);
     setCurrentStep(1);
     setSelectedSubject("");
@@ -462,6 +549,29 @@ const RevisionZone = ({
     return () => clearTimeout(timer);
   }, [rFeedbackData]);
 
+
+  function calculateRemainingAmount(
+    currentStart,
+    currentEnd,
+    discounted_price
+  ) {
+    const now = Math.floor(Date.now() / 1000); // current time in seconds
+
+    if (now >= currentEnd) {
+      return 0;
+    }
+    if (now <= currentStart) {
+      return discounted_price;
+    }
+
+    const totalSeconds = currentEnd - currentStart;
+    const remainingSeconds = currentEnd - now;
+    const remainingAmount =
+      (remainingSeconds / totalSeconds) * discounted_price;
+
+    return Math.round(remainingAmount);
+  }
+
   const fetchRevisionFeedback = async (
     courseId,
     sectionId,
@@ -522,6 +632,8 @@ const RevisionZone = ({
     }
   };
 
+
+
   return (
     <div className="revisionZone">
       <div className="profile-back-arrow">
@@ -564,7 +676,10 @@ const RevisionZone = ({
           {(activeTab === "revision" || userData?.is_b2c === true) && (
             <button
               className="revision-create-btn"
-              onClick={handleCreateRevisionTest}
+              onClick={() => {myRevisionTests?.max_revision_count_reached === true 
+      ? handleCreateRevisionTestLimit() 
+      : handleCreateRevisionTest()
+  }}
             >
               <Image
                 src={NewRevisionAdd}
@@ -578,8 +693,8 @@ const RevisionZone = ({
         </div>
         <div className="revision-tests-container">
           {userData?.is_b2c === true ? (
-            myRevisionTests.length > 0 ? (
-              myRevisionTests.map((test) => (
+            myRevisionTests?.data?.length > 0 ? (
+              myRevisionTests?.data?.map((test) => (
                 <div key={test.rev_id} className="revision-test-card">
                   <div>
                     <div className="revision-test-header">
@@ -627,7 +742,7 @@ const RevisionZone = ({
                             </div>
                             <div
                               className="revision-accuracy-percentage-openflashcard"
-                              style={{ cursor: "pointer" }}
+                              style={{ cursor: "pointer", flexShrink: 0, minWidth: "40px", minHeight: "40px" }}
                               onClick={() => {
                                 // Open flashcard for completed test
                                 const chapterData = chapterList.find(
@@ -653,8 +768,9 @@ const RevisionZone = ({
                             >
                               <Image
                                 src={reviewflashcard}
-                                width={40}
-                                height={40}
+                                width={30}
+                                height={30}
+                                style={{ width: "30px", height: "30px", objectFit: "contain" }}
                               />
                             </div>
                           </>
@@ -766,7 +882,7 @@ const RevisionZone = ({
 
                             <div
                               className="revision-accuracy-percentage-openflashcard"
-                              style={{ cursor: "pointer" }}
+                              style={{ cursor: "pointer", flexShrink: 0, minWidth: "40px", minHeight: "40px" }}
                               onClick={() => {
                                 // Open flashcard for completed test
                                 const chapterData = chapterList.find(
@@ -794,6 +910,7 @@ const RevisionZone = ({
                                 src={reviewflashcard}
                                 width={40}
                                 height={40}
+                                style={{ width: "40px", height: "40px", objectFit: "contain" }}
                               />
                             </div>
                           </>
@@ -870,8 +987,8 @@ const RevisionZone = ({
               </div>
             )
           ) : // Show My Revision Tests for B2B users
-          myRevisionTests.length > 0 ? (
-            myRevisionTests.map((test) => (
+          myRevisionTests?.data?.length > 0 ? (
+            myRevisionTests?.data?.map((test) => (
               <div key={test.rev_id} className="revision-test-card">
                 <div>
                   <div className="revision-test-header">
@@ -918,7 +1035,7 @@ const RevisionZone = ({
 
                           <div
                             className="revision-accuracy-percentage-openflashcard"
-                            style={{ cursor: "pointer" }}
+                            style={{ cursor: "pointer", flexShrink: 0, minWidth: "40px", minHeight: "40px" }}
                             onClick={() => {
                               // Open flashcard for completed test
                               const chapterData = chapterList.find(
@@ -946,6 +1063,7 @@ const RevisionZone = ({
                               src={reviewflashcard}
                               width={40}
                               height={40}
+                              style={{ width: "40px", height: "40px", objectFit: "contain" }}
                             />
                           </div>
                         </>
@@ -1166,17 +1284,49 @@ const RevisionZone = ({
 
       {isSubscriptionsPopup && (
         <SubscriptionPopup
+          // open={isSubscriptionsPopup}
+          // onClose={() => setIsSubscriptionsPopup(false)}
+          // plansData={isSubscriptionsData.data}
+          // selectedPlan={selectedPlan}
+          // onSelectPlan={handlePlanSelect}
+          // onPayNow={(appliedCoupon) =>
+          //   handlePayNow(selectedPlan, userData, appliedCoupon)
+          // }
           open={isSubscriptionsPopup}
-          onClose={() => setIsSubscriptionsPopup(false)}
-          plansData={isSubscriptionsData.data}
-          selectedPlan={selectedPlan}
-          onSelectPlan={handlePlanSelect}
-          onPayNow={(appliedCoupon) =>
-            handlePayNow(selectedPlan, userData, appliedCoupon)
-          }
+    onClose={() => setIsSubscriptionsPopup(false)}
+    plansData={isSubscriptionsData.data}
+    onPayNow={(planId,appliedCoupon,amount) => {
+      handlePayNow(planId,appliedCoupon,amount);
+    }}
         />
       )}
 
+
+
+
+      {upgradePlanPopup && (
+        <UpgradePlanPopup
+          open={upgradePlanPopup}
+          onClose={() => setUpgradePlanPopup(false)}
+          plansData={isSubscriptionsData.data}
+          selectedPlan={selectedPlan}
+          onSelectPlan={handlePlanSelect}
+          // onPayNow={handlePayNow}
+          onPayNow={(new_plan_id) =>
+            handlePayNowUpgrade(new_plan_id)
+          }
+          formatDate={formatDate}
+          calculateRemainingAmount={calculateRemainingAmount}
+        />
+      )}
+{upgradeSuccessfulPopup && planData && (
+        <SubscriptionSuccessPopup
+          open={upgradeSuccessfulPopup}
+          onClose={() => setUpgradeSuccessfulPopup(false)}
+          plan={planData}
+          type="upgrade"
+        />
+      )}
       {freeTrialBtcNew1 && (
         <div className="modal-overlay">
           <div className="b2c-modalPopup">
@@ -1249,24 +1399,33 @@ const RevisionZone = ({
         />
       )}
 
+
       <UnlockVideoPopup
         open={showUpgardePopup}
         onClose={() => setShowUpgradePopup(false)}
         setAcadAllyProPopup={setAcadAllyProPopup}
       />
 
-      <AcadallyProPopup
+      {/* <AcadallyProPopup
         open={acadAllyProPopup}
         onClose={() => setAcadAllyProPopup(false)}
         setShowPlanPopup={setShowPlanPopup}
-      />
+      /> */}
 
-      <ShowPlanPopupVas
+        <AcadallyProPopup
+          open={acadAllyProPopup}
+          onClose={() => setAcadAllyProPopup(false)}
+          setShowPlanPopup={setShowPlanPopup}
+          handleVasPayNow={handleVasPayNow}
+          isVasApiLoader={isVasApiLoader}
+        />
+
+      {/* <ShowPlanPopupVas
         open={showPlanPopup}
         onClose={() => setShowPlanPopup(false)}
         handleVasPayNow={handleVasPayNow}
         isVasApiLoader={isVasApiLoader}
-      />
+      /> */}
 
       {isSubscriptionEndedPopUp && (
         <div className="modal-overlay">
@@ -1333,6 +1492,55 @@ const RevisionZone = ({
         </div>
       )}
 
+{freeLimitReached &&(
+<div className="modal-overlay">
+          <div className="b2c-modalPopup">
+            <div className="popup-header">
+              <h2>Free Limit Reached!</h2>
+              <button
+                className="close-btn"
+                style={{ top: "0px" }}
+                onClick={() => setFreeLimitReached(false)}
+              >
+                <RxCross2 />
+              </button>
+            </div>
+            <Image
+              src={ReviewLimitReached}
+              alt="PlantPopup"
+              style={{ marginTop: "30px" }}
+            />
+            <div className="popup-content">
+              <h3
+                style={{
+                  color: "#5E5E5E",
+                  marginBottom: "12px",
+                  fontSize: "21px",
+                  width: "95%",
+                  margin: "0 auto",
+                }}
+              >
+                You&apos;ve created all your free revision tests.
+              </h3>
+              <p style={{ margin: "10px 0px" }}>
+                Upgrade now to design your own revision quizzes and revisit key concepts.
+              </p>
+            </div>
+            <div className="popup-footer">
+              <button
+                className="understood-btn"
+                onClick={() => {
+    setFreeLimitReached(false);
+    handleBuyPlan(); // Add parentheses to call the function
+  }}
+              >
+                Upgrade
+              </button>
+            </div>
+          </div>
+        </div>
+
+)}
       {resourceSuccessPopUp && (
         <div className="success-popup-overlay">
           <div
@@ -1357,7 +1565,8 @@ const RevisionZone = ({
         </div>
       )}
 
-      {isLoader || isApiLoader || isVasApiLoader ? <Loader /> : ""}
+      {isLoader || isApiLoader || isVasApiLoader || isApiLoaderUp? <Loader /> : ""}
+      
     </div>
   );
 };

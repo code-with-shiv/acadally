@@ -21,7 +21,7 @@ const Revision = () => {
   const [isTooltipVisible, setIsTooltipVisible] = useState(false);
   const [selectedOption, setSelectedOption] = useState('date-assigned-new-to-old');
   const [searchQuery, setSearchQuery] = useState('');
-const [isReportLoading, setIsReportLoading] = useState(false);
+  const [isLoader, setIsLoader] = useState(false);
   const tooltipRef = useRef(null);
   const buttonRef = useRef(null);
 
@@ -247,27 +247,53 @@ const [isReportLoading, setIsReportLoading] = useState(false);
   }, [selectedGrade]);
 
   const handleRevisionReportForTest = (revisionTestId, sectionId) => {
-    setIsReportLoading(true);
+    setIsLoader(true);
     router.push(`/teacher/revision-report?revision_test_id=${revisionTestId}${sectionId ? `&section_id=${sectionId}` : ''}`);
   };
 
   const handleRevisionReportForClass = (revisionTestId, sectionId) => {
-    setIsReportLoading(true);
+    setIsLoader(true);
     handleRevisionReportForTest(revisionTestId, sectionId);
   };
    // Reset loading when component unmounts or route changes
   useEffect(() => {
     return () => {
-      setIsReportLoading(false);
+      setIsLoader(false);
     };
   }, []);
 
   const handleGenerateRevision = () => {
+    setIsLoader(true);
     router.push('/teacher/generate-revision');
   };
 
   const handleViewQuestions = (revisionTestId) => {
+    setIsLoader(true);
     router.push(`/teacher/revisionquestion?revision_test_id=${revisionTestId}`);
+  };
+
+  const handleAssignMore = (revision) => {
+    setIsLoader(true);
+    // Build URL with all necessary parameters
+    const params = new URLSearchParams({
+      grade: revision.grade,
+      course_id: revision.course_id,
+      chapter_ids: revision.chapter_ids.join(','),
+      test_id: revision.test_id,
+      assignment_mode: revision.assignment_mode,
+      test_name: revision.test_name,
+      // test_code: revision.test_code,
+      // subject: revision.subject
+    });
+
+    // Add assigned IDs based on assignment mode
+    if (revision.assignment_mode === 'byclasses' && revision.assigned_section_ids) {
+      params.append('assigned_section_ids', revision.assigned_section_ids.join(','));
+    } else if (revision.assignment_mode === 'bystudents' && revision.assigned_student_ids) {
+      params.append('assigned_student_ids', revision.assigned_student_ids.join(','));
+    }
+
+    router.push(`/teacher/revision/revisonassignmore?${params.toString()}`);
   };
 
   // Filter revisionData based on search query
@@ -283,9 +309,6 @@ const [isReportLoading, setIsReportLoading] = useState(false);
 
   return (
     <div className="parent-page">
-      {/* Show loader overlay when report is loading */}
-      {isReportLoading && <Loader />}
-      
       {/* Header Section */}
       <div className="revision-header">
         <h1>Revision</h1>
@@ -295,6 +318,7 @@ const [isReportLoading, setIsReportLoading] = useState(false);
             className="modal-yes-button" 
             style={{width:'170px'}}
             onClick={handleGenerateRevision}
+            disabled={isLoader}
           >
             Generate Revision
           </button>
@@ -330,7 +354,7 @@ const [isReportLoading, setIsReportLoading] = useState(false);
           </div>
             
 
-            <div style={{ fontSize: '12px', cursor: 'pointer', display: 'flex', alignItems: 'center' }} onClick={handleTooltipToggle}>
+            <div style={{ fontSize: '12px', cursor: 'pointer', display: 'flex', alignItems: 'center' , width:'65px'}} onClick={handleTooltipToggle}>
               <div className="tch_repo_tooltip-container-click" style={{ marginRight: '5px' }} ref={buttonRef}>
                 <Image src={ReportShot} alt="Sort" width={15} height={15} />
                 
@@ -433,31 +457,42 @@ const [isReportLoading, setIsReportLoading] = useState(false);
                             </span>
                             <span className="metric-label">Accuracy</span>
                           </div>
-                          <div style={{ width: 40, height: 40 }}>
-                            <CircularProgressbar
-                              value={Math.round(classItem.completion * 100)}
-                              text={`${Math.round(classItem.completion * 100)}%`}
-                              strokeWidth={12}
-                              styles={buildStyles({
-                                textSize: '24px',
-                                pathColor: `#3B82F6`,
-                                textColor: '#3B82F6',
-                                trailColor: '#E2E8F0',
-                              })}
-                            />
+
+                          <div className="accuracy-section">
+                            <div style={{ width: 40, height: 40 }}>
+                              <CircularProgressbar
+                                value={Math.round(classItem.completion * 100)}
+                                text={`${Math.round(classItem.completion * 100)}%`}
+                                strokeWidth={12}
+                                styles={buildStyles({
+                                  textSize: '24px',
+                                  pathColor: `#3B82F6`,
+                                  textColor: '#3B82F6',
+                                  trailColor: '#E2E8F0',
+                                })}
+                              />
+                            </div>
+                            <span className="metric-label">Completion</span>
                           </div>
                         </div>
                       </div>
                     ))}
                   </div>
                   <div className="revision-actions">
-                    {/* {revision.is_all_classes_assigned && (
-                      <button className="modal-no-button" style={{width:'170px'}}>Assign to More</button>
-                    )} */}
+                    {!revision.is_all_classes_assigned && (
+                      <button 
+                        className="modal-no-button" 
+                        style={{width:'170px'}}
+                        onClick={() => handleAssignMore(revision)}
+                        disabled={isLoader}
+                      >
+                        Assign to More
+                      </button>
+                    )}
                     <button className="modal-yes-button" 
                     style={{width:'170px'}} 
                     onClick={() => handleRevisionReportForTest(revision.test_id, revision.assignment_info[0]?.section_id)}
-                    disabled={isReportLoading}
+                    disabled={isLoader}
                     >
                       Reports
                     </button>
@@ -472,6 +507,7 @@ const [isReportLoading, setIsReportLoading] = useState(false);
           )}
         </div>
       </div>
+      {isLoader ? <Loader /> : ""}
     </div>
   );
 };

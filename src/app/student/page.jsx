@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { use, useEffect, useState } from "react";
 import Sidebar from "../components/studentcomponent/Sidebar";
 import MainContent from "../components/studentcomponent/MainContent";
 import RightSection from "../components/studentcomponent/RightSection";
@@ -8,40 +8,9 @@ import HomeAssignedChapter from "../components/studentcomponent/HomeAssignedChap
 import axiosInstance from "../auth";
 import Loader from "../components/studentcomponent/Loader";
 import { useSearchParams } from "next/navigation";
-import Gem from "../../../public/images/studentimg/Gems.svg";
-import CoinFrame from "../../../public/images/studentimg/CoinFrame.svg";
 import Image from "next/image";
 import Coin from "../../../public/images/studentimg/Coin.svg";
 import Gems from "../../../public/images/studentimg/Gems.svg";
-
-
-import Chatboticon from "../../../public/images/studentimg/chatbot_icon.svg";
-import Ally from "../../../public/images/studentimg/ally.svg";
-import Sliders from "../../../public/images/studentimg/sliders.svg";
-import Solvedoubts from "../../../public/images/studentimg/solvedoubts-Icon.svg";
-import Exploreknowledge from "../../../public/images/studentimg/exploreknowledge-Icon.svg";
-import Mascot1 from "../../../public/images/studentimg/mascot1.svg";
-import Mascot2 from "../../../public/images/studentimg/mascot2.svg";
-import Mascot3 from "../../../public/images/studentimg/mascot3.svg";
-import ChatbotStar from "../../../public/images/studentimg/chatbot-star.svg";
-import ChatbotCopy from "../../../public/images/studentimg/chatbotcopy.svg";
-import ChatbotEdit from "../../../public/images/studentimg/chatbotedit.svg";
-import ChatbotOrangeCopy from "../../../public/images/studentimg/chatbotorangecopy.svg";
-import ChatbotThumbDown from "../../../public/images/studentimg/chatbotthumbdown.svg";
-import ChatbotThumbUp from "../../../public/images/studentimg/chatbotthumbup.svg";
-import ChatbotAttachment from "../../../public/images/studentimg/chatbotattachment.svg";
-import ChatbotImages from "../../../public/images/studentimg/chatbotImage.svg";
-import ChatbotFiles from "../../../public/images/studentimg/chatbotFiles.svg";
-
-
-
-
-
-
-
-
-
-
 import quizard_full from "../../../public/images/studentimg/quizard_full.svg";
 import gogetter_full from "../../../public/images/studentimg/gogetter_full.svg";
 import mastermarvel_full from "../../../public/images/studentimg/mastermarvel_full.svg";
@@ -55,12 +24,15 @@ import B2cpopupOption4 from "../../../public/images/studentimg/b2cpopupOption4.s
 import B2cpopupOption5 from "../../../public/images/studentimg/b2cpopupOption5.svg";
 import B2cpopupOptionCheck from "../../../public/images/studentimg/b2cpopupOptionCheck.svg";
 import { RxCross2 } from "react-icons/rx";
-import { IoChevronForward } from "react-icons/io5";
 import Bookrocket from "../../../public/images/studentimg/bookrocket.svg";
 import TrialEnded from "../../../public/images/studentimg/trialEnded.svg";
 import WelcomePopupimg from "../../../public/images/studentimg/welcomePopup.svg";
 import ErrorPopup from "../components/studentcomponent/modal/ErrorPopup";
 import { reportIssueApi } from "../components/studentcomponent/studentapi/reportIssueApi";
+import BuyGems from "../components/studentcomponent/modal/BuyGems";
+import ChatBotOpen from "../components/studentcomponent/modal/ChatBotOpen";
+import ChatBotScreen from "../components/studentcomponent/modal/ChatBotScreen";
+import { getStudentAllyIcon } from '../components/studentcomponent/studentapi/studentapis';
 
 export default function StudentWeb() {
   const searchParams = useSearchParams();
@@ -133,12 +105,36 @@ export default function StudentWeb() {
   const [showErrorPopup, setShowErrorPopup] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [isLoaderApi, setIsLoaderApi] = useState(false);
-
+  const [aiOpen, setAiOpen] = useState(false);
+  
+  
   useEffect(() => {
     chapterIdparam ? setNewChapterId(chapterIdparam) : 0;
     courseIdparam ? setNewCourseId(courseIdparam) : 0;
     statusparam ? setChapterStatus(statusparam) : 0;
   }, [chapterIdparam, courseIdparam, statusparam]);
+
+  const [chatIconUrl, setChatIconUrl] = useState(null);
+  const [allyIconUpdateTrigger, setAllyIconUpdateTrigger] = useState(0);
+const fetchAllyIcon = async () => {
+  try {
+    const iconData = await getStudentAllyIcon();
+     
+    if (iconData?.status?.toLowerCase() === 'success' && iconData?.data) {
+      setChatIconUrl(iconData.data); // Set the URL from the data field
+    }
+
+    
+  } catch (error) {
+    console.error("Failed to fetch ally icon:", error);
+  }
+};
+
+
+useEffect(() => {
+    fetchAllyIcon();
+}, [allyIconUpdateTrigger]); // Runs when userData changes
+
 
   const handleReportIssue = async (errorMessage) => {
     setIsLoaderApi(true);
@@ -174,22 +170,6 @@ export default function StudentWeb() {
     setErrorMessage(msg);
     setShowErrorPopup(true);
   };
-
-
-
-
-
-  const [aiOpen, setAiOpen] = useState(false);
-  const [chatMessage, setChatMessage] = useState("");
-  const [showAttachmentMenu, setShowAttachmentMenu] = useState(false);
-  const [showFeedbackModal, setShowFeedbackModal] = useState(false);
-  const [selectedFeedbackOptions, setSelectedFeedbackOptions] = useState([]);
-  const [additionalFeedback, setAdditionalFeedback] = useState("");
-  const toggleAi = () => setAiOpen((v) => !v);
-
-
-
-
   useEffect(() => {
     const fetchUserDetails = async () => {
       try {
@@ -725,21 +705,6 @@ export default function StudentWeb() {
     }
   };
 
-  // Feedback handling functions
-  const handleFeedbackOptionSelect = (option) => {
-    // Single selection - replace the current selection
-    setSelectedFeedbackOptions([option]);
-  };
-
-  const handleSubmitFeedback = () => {
-    console.log('Selected feedback options:', selectedFeedbackOptions);
-    console.log('Additional feedback:', additionalFeedback);
-    // Here you would typically send the feedback to your API
-    setShowFeedbackModal(false);
-    setSelectedFeedbackOptions([]);
-    setAdditionalFeedback("");
-  };
-
   useEffect(() => {
     const getUserData = () => {
       try {
@@ -755,20 +720,6 @@ export default function StudentWeb() {
 
     getUserData();
   }, []);
-
-  // Close attachment menu when clicking outside
-  useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (showAttachmentMenu && !event.target.closest('.attachment-container')) {
-        setShowAttachmentMenu(false);
-      }
-    };
-
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
-  }, [showAttachmentMenu]);
 
   return (
     <div className="student_container">
@@ -810,7 +761,6 @@ export default function StudentWeb() {
         }`}
       >
         <>
-          {/* activeTab == "home" && */}
           {data &&
           data?.status?.toLowerCase() == "success" &&
           data.data.default == true ? (
@@ -886,7 +836,19 @@ export default function StudentWeb() {
         />
       )}
 
-      {(isPopupOpenBuy || callBuyHome) && (
+      <BuyGems
+        isOpen={isPopupOpenBuy || callBuyHome}
+        handleOverlayClick={handleOverlayClick}
+        gemCount={gemCount}
+        handleGemChange={handleGemChange}
+        buyStatus={buyStatus}
+        buyMoreGems={buyMoreGems}
+        remainingCoinsStatus={remainingCoinsStatus}
+        setGemCount={setGemCount}
+        handleBuyGemsFromCoins={handleBuyGemsFromCoins}
+      />
+
+      {/* {(isPopupOpenBuy || callBuyHome) && (
         <div className="popup-overlay" onClick={handleOverlayClick}>
           <div className="popup-box">
             <div className="popup-header buygem">
@@ -997,7 +959,7 @@ export default function StudentWeb() {
             </div>
           </div>
         </div>
-      )}
+      )} */}
 
       {infoCoin && (
         <div className="popup-overlay" onClick={handleOverlayClick}>
@@ -1544,369 +1506,17 @@ export default function StudentWeb() {
         </div>
       ))}
 
+      {/* <ChatBotOpen
+        aiOpen={aiOpen}
+        onClick={() => setAiOpen(true)}
+        // title="Chat with AI Assistant"
+        ariaLabel="Toggle AI chat"
+        chatIconUrl={chatIconUrl}
+      />
 
+      <ChatBotScreen isOpen={aiOpen} onToggle={() => setAiOpen(!aiOpen)} chatIconUrl={chatIconUrl} onAllyIconUpdate={() => setAllyIconUpdateTrigger(prev => prev + 1)}/> */}
 
-
-
-
-      {/* <div className={`ai-widget ${aiOpen ? "open" : ""}`}>
-        <button
-          className="ai-fab"
-          onClick={toggleAi}
-          aria-label="Open AI assistant"
-          title="Ask AcadAlly AI"
-        >
-          <Image src={Chatboticon} alt="Coins Icon" width={40} height={40} />
-        </button>
-      </div> */}
-
-      {aiOpen && (
-        <div className="popup-overlay" onClick={toggleAi}>
-          <div className="ai-chat-card" onClick={(e) => e.stopPropagation()}>
-            
-            
-            {/* Header */}
-            {/* <div className="ai-panel-header">
-              <div className="ai-header-content">
-                <Image src={Ally} alt="Coins Icon" width={30} height={30} />
-                <span>Ally</span>
-              </div>
-              <div className="ai-header-btns">
-                <button className="ai-settings" onClick={toggleAi} aria-label="Open AI settings"><Image src={Sliders} alt="Settings Icon" width={20} height={20} /></button>
-                <button className="ai-close" onClick={toggleAi} aria-label="Close AI panel"><RxCross2 /></button>
-              </div>
-            </div> */}
-
-            {/* Middle Section */}
-            {/* <div className="ai-panel-middle">
-              <div className="ai-queries-section">
-                <div className="ai-queries-content">
-                  <div className="ai-star-icon">
-                    <Image src={ChatbotStar} alt="Coins Icon" width={20} height={20} />
-                  </div>
-                  <span className="ai-queries-text">0/5 queries left today</span>
-                </div>
-                <button className="ai-subscribe-btn">
-                  Subscribe for More
-                </button>
-              </div>
-            </div> */}
-
-            {/* Body Section */}
-            <div className="ai-panel-body">
-
-              {/* <div className="chatbot-first-screen">
-
-                <div className="ai-greeting">
-                  <h2>Hi there!</h2>
-                  <p>I'm here to help you learn, practice, or just explore.</p>
-                </div>
-
-                <div className="ai-mascot-section">
-                  <div className="ai-mascot-images">
-                    <div className="ai-mascot-item mascot-1">
-                      <Image src={Mascot1} alt="Mascot 1" width={90} height={80} />
-                    </div>
-                    <div className="ai-mascot-item mascot-2">
-                      <Image src={Mascot2} alt="Mascot 2" width={150} height={130} />
-                    </div>
-                    <div className="ai-mascot-item mascot-3">
-                      <Image src={Mascot3} alt="Mascot 3" width={90} height={80} />
-                    </div>
-                  </div>
-                </div>
-
-                <div className="ai-actions">
-                  <button
-                    className="ai-action-btn solve-doubts"
-                  >
-                    <div className="action-content">
-                      <div className="action-icon-box">
-                        <span className="action-icon">
-                        <Image src={Solvedoubts} alt="Solve Doubts Icon" width={30} height={30} />  
-                        </span>
-                      </div>
-                      <span className="action-text">Solve <br/> Doubts</span>
-                    </div>
-                    <IoChevronForward className="action-arrow" />
-                  </button>
-
-
-                  <button
-                    className="ai-action-btn explore-knowledge"
-                  >
-                    <div className="action-content">
-                      <div className="action-icon-box">
-                        <span className="action-icon">
-                          <Image src={Exploreknowledge} alt="Explore Knowledge Icon" width={30} height={30} />
-                        </span>
-                      </div>
-                      <span className="action-text">Explore <br/> Knowledge</span>
-                    </div>
-
-                    <IoChevronForward className="action-arrow" />
-                  </button>
-                </div>
-  
-              </div> */}
-
-
-             
-
-
-
-
-
-              {/* ================================ */}
-              {/* ===== Chatbot Second Screen ==== */}
-              {/* ================================ */}
-
-              {/* <div className="chatbot-second-screen">
-
-                <div className="chatbot-chat-messages">
-                  <div className="chatbot-message user-message">
-                    <div className="message-content">
-                      <p> How can i make a robot?</p>
-                    </div>
-                    <div className="message-actions">
-                      <button className="message-action-btn">
-                        <Image src={ChatbotCopy} alt="Copy Message Icon" width={15} height={15} />  
-                      </button>
-                      <button className="message-action-btn">
-                        <Image src={ChatbotEdit} alt="Edit Message Icon" width={15} height={15} />
-                      </button>
-                    </div>
-                  </div>
-
-
-                  <div className="chatbot-message ai-message">
-                    <div className="message-content">
-                      Cool question!<br/>
-                      "Making a robot" can mean different things depending on what type of robot you want:<br/>
-                      A physical robot (moves, senses, interacts in the real world).<br/>
-                      A chatbot/AI robot (like the one you're building in your app).<br/><br/>
-                      I'll explain the physical robot path first (since that's what most people mean when they say "robot"), then the chatbot way.<br/><br/>
-                      Do you want me to give you a step-by-step beginner project plan (like "Line Follower Robot" or "Obstacle Avoiding Robot") that you can actually build at home?
-                    </div>
-                    <div className="message-actions">
-                      <button className="message-action-btn">
-                        <Image src={ChatbotOrangeCopy} alt="Copy Message Icon" width={15} height={15} />
-                      </button>
-                      <button className="message-action-btn">
-                        <Image src={ChatbotThumbUp} alt="Thumbs Up Icon" width={15} height={15} />
-                      </button>
-                      <button 
-                        className="message-action-btn"
-                        onClick={() => {
-                          // Navigate to feedback screen or show feedback form
-                          console.log('Show feedback form');
-                        }}
-                      >
-                        <Image src={ChatbotThumbDown} alt="Thumbs Down Icon" width={15} height={15} />
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className="chatbot-message user-message">
-                    <div className="message-content">
-                      How can i make a robot?
-                    </div>
-                    <div className="message-actions">
-                      <button className="message-action-btn">
-                        <Image src={ChatbotCopy} alt="Copy Message Icon" width={15} height={15} />  
-                      </button>
-                      <button className="message-action-btn">
-                        <Image src={ChatbotEdit} alt="Edit Message Icon" width={15} height={15} />
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className="chatbot-message ai-message">
-                    <div className="message-content">
-                      Cool question!<br/>
-                      "Making a robot" can mean different things depending on what type of robot you want:<br/>
-                      A physical robot (moves, senses, interacts in the real world).<br/>
-                      A chatbot/AI robot (like the one you're building...)
-                    </div>
-                    <div className="message-actions">
-                      <button className="message-action-btn">
-                        <Image src={ChatbotOrangeCopy} alt="Copy Message Icon" width={15} height={15} />
-                      </button>
-                      <button className="message-action-btn">
-                        <Image src={ChatbotThumbUp} alt="Thumbs Up Icon" width={15} height={15} />
-                      </button>
-                      <button className="message-action-btn">
-                        <Image src={ChatbotThumbDown} alt="Thumbs Down Icon" width={15} height={15} />
-                      </button>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="chat-input-section">
-                  <div className="chat-input-container">
-                    <input 
-                      type="text" 
-                      placeholder="Type Message..." 
-                      className="chat-input"
-                      value={chatMessage}
-                      onChange={(e) => setChatMessage(e.target.value)}
-                    />
-                    <div className="attachment-container">
-                      <button 
-                        className="chat-send-btn"
-                        onClick={() => setShowAttachmentMenu(!showAttachmentMenu)}
-                      >
-                        <Image src={ChatbotAttachment} alt="Attachment Icon" width={20} height={20} />
-                      </button>
-                      {showAttachmentMenu && (
-                        <div className="attachment-menu">
-                          <button 
-                            className="attachment-option"
-                            onClick={() => {
-                              document.getElementById('file-input').click();
-                              setShowAttachmentMenu(false);
-                            }}
-                          >
-                            <Image src={ChatbotImages} alt="Thumbs Up Icon" width={20} height={20} />
-                            <span className="attachment-option-text">Add Image</span>
-                          </button>
-                          <button 
-                            className="attachment-option"
-                            onClick={() => {
-                              document.getElementById('file-input-docs').click();
-                              setShowAttachmentMenu(false);
-                            }}
-                          >
-                            <Image src={ChatbotFiles} alt="Thumbs Up Icon" width={20} height={20} />
-                            <span className="attachment-option-text">Add Files</span>
-                          </button>
-                        </div>
-                      )}
-                      <input 
-                        type="file" 
-                        id="file-input" 
-                        style={{ display: 'none' }}
-                        onChange={(e) => {
-                          if (e.target.files && e.target.files[0]) {
-                            console.log('Image selected:', e.target.files[0]);
-                          }
-                        }}
-                        accept="image/jpg, image/jpeg, image/png, image/gif"
-                      />
-                      <input 
-                        type="file" 
-                        id="file-input-docs" 
-                        style={{ display: 'none' }}
-                        onChange={(e) => {
-                          if (e.target.files && e.target.files[0]) {
-                            console.log('File selected:', e.target.files[0]);
-                          }
-                        }}
-                        accept=".pdf,.doc,.docx,.txt,.xls,.xlsx,.ppt,.pptx"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="chat-disclaimer">
-                    Ally can make mistakes. Check important information.
-                  </div>
-                </div>
-              </div> */}
-
-
-
-
-
-              {/* =============================== */}
-              {/* ===== Chatbot Third Screen ==== */}
-              {/* =============================== */}
-
-              {/* 
-              <div className="chatbot-third-screen">
-                <div className="chatbot-feedback-header">
-                  Share Your Feedback
-                </div>
-                
-                <div className="chatbot-feedback-content">
-                  <div className="chatbot-feedback-options">
-                    <button 
-                      className={`chatbot-feedback-option ${selectedFeedbackOptions.includes("didnt-understand") ? "chatbot-selected" : ""}`}
-                      onClick={() => handleFeedbackOptionSelect("didnt-understand")}
-                    >
-                      <span className="chatbot-feedback-emoji">🤔</span>
-                      <span className="chatbot-feedback-text">Didn't understand the explanation</span>
-                    </button>
-                    
-                    <button 
-                      className={`chatbot-feedback-option ${selectedFeedbackOptions.includes("dont-like-style") ? "chatbot-selected" : ""}`}
-                      onClick={() => handleFeedbackOptionSelect("dont-like-style")}
-                    >
-                      <span className="chatbot-feedback-emoji">😕</span>
-                      <span className="chatbot-feedback-text">Don't like the style</span>
-                    </button>
-                    
-                    <button 
-                      className={`chatbot-feedback-option ${selectedFeedbackOptions.includes("answer-incorrect") ? "chatbot-selected" : ""}`}
-                      onClick={() => handleFeedbackOptionSelect("answer-incorrect")}
-                    >
-                      <span className="chatbot-feedback-emoji">⚠️</span>
-                      <span className="chatbot-feedback-text">Answer is incorrect</span>
-                    </button>
-                    
-                    <button 
-                      className={`chatbot-feedback-option ${selectedFeedbackOptions.includes("language-confusing") ? "chatbot-selected" : ""}`}
-                      onClick={() => handleFeedbackOptionSelect("language-confusing")}
-                    >
-                      <span className="chatbot-feedback-emoji">🤷</span>
-                      <span className="chatbot-feedback-text">Language is confusing</span>
-                    </button>
-                    
-                    <button 
-                      className={`chatbot-feedback-option ${selectedFeedbackOptions.includes("not-related") ? "chatbot-selected" : ""}`}
-                      onClick={() => handleFeedbackOptionSelect("not-related")}
-                    >
-                      <span className="chatbot-feedback-emoji">❌</span>
-                      <span className="chatbot-feedback-text">Not related to my question</span>
-                    </button>
-                  </div>
-                  
-                  <div className="chatbot-feedback-textarea-section">
-                    <textarea 
-                      className="chatbot-feedback-textarea"
-                      placeholder="(Optional) Provide additional feedback to help us improve."
-                      value={additionalFeedback}
-                      onChange={(e) => setAdditionalFeedback(e.target.value)}
-                      rows="4"
-                    />
-                  </div>
-                  
-                  
-                </div>
-                  <div className="chatbot-feedback-submit-section">
-                    <button className="chatbot-feedback-submit-btn" onClick={handleSubmitFeedback}>
-                      Submit
-                    </button>
-                  </div>
-              </div> 
-              */}
-
-
-
-
-            </div>
-
-
-          </div>
-        </div>
-      )}
-
-
-
-
-
-
-
-      {isLoader || isLoaderApi || cardLoading ? <Loader /> : ""}
+      {isLoader || isLoaderApi || cardLoading  ? <Loader /> : ""}
     </div>
   );
 }
