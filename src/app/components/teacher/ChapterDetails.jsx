@@ -1513,8 +1513,7 @@ const Mensuration = () => {
           {selectedMedia && (
             <div className="tch-modal-overlay">
               <div
-                className="tch-modal-content"
-                style={{ minWidth: "800px", minHeight: "500px" }}
+                className="tch-modal-content tch-video-modal-content"
               >
                 <div className="dfjs ">
                   <h3 className=" ">Video</h3>

@@ -584,7 +584,7 @@ const RevisionAssignMore = () => {
                             return !hasNewClasses && !hasNewStudents;
                         })()}
                     >
-                        Assign More
+                        Assign
                     </button>
                 </div>
 
