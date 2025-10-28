@@ -1684,6 +1684,21 @@ div#slide-bg {
     width: 100%;
   }
 
+  /* .teacher-link{
+    display: none;
+  } */
+
+   .login-box .logo p {
+    margin-bottom: 15px;
+    font-size: 12px;
+  }
+  .login-box form h2 {
+    font-size: 18px;
+  }
+
+  .download-app p {
+    font-size: 12px;
+  }
   
   .box2 a{
     width: 45%;

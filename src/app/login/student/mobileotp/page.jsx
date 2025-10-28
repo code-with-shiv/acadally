@@ -542,7 +542,7 @@ function MobileOtp() {
               </div>
               <div className="download-app">
                 <p>For Best Experience Download AcadAlly Student App</p>
-                 <Link href="https://apps.apple.com/in/app/acadally-learning-companion/id6447542429" style={{ textDecoration: "none" , marginRight: "10px" }} className="ios-link">
+                <Link href="https://apps.apple.com/in/app/acadally-learning-companion/id6447542429" style={{ textDecoration: "none" , marginRight: "10px" }} className="ios-link">
                   <Image
                     src={ios}
                     alt="QR Code"

@@ -1,50 +1,41 @@
-# This is the pipeline configuration for the 'web-frontend' microservice.
-# Copy this content to the bitbucket-pipelines.yml file in the root of your 'web-frontend' repository.
-
 image: mcr.microsoft.com/azure-cli
 
 pipelines:
-  custom:
-    deploy-web-frontend-dev:
-      - step:
-          name: Build, Push and Deploy to DEV
-          script:
-            - az login --service-principal -u $DEV_AZURE_CLIENT_ID -p $DEV_AZURE_CLIENT_SECRET --tenant $DEV_AZURE_TENANT_ID
-            - az acr build --registry $DEV_ACR_NAME --image web-frontend:dev .
-            - apt-get update && apt-get install -y curl
-            - curl -LO "https://dl.k8s.io/release/v1.27.3/bin/linux/amd64/kubectl"
-            - chmod +x kubectl && mv kubectl /usr/local/bin/
-            - az aks get-credentials --resource-group $DEV_AKS_RESOURCE_GROUP --name $DEV_AKS_CLUSTER_NAME
-            - kubectl rollout restart deployment/web-frontend -n dev
-            - kubectl rollout status deployment/web-frontend -n dev
-          services:
-            - docker
   branches:
-    uat:
+    aks-prod:
       - step:
-          name: Build, Push and Deploy to UAT
+          name: Build and Push to ACR
+          runs-on:
+            - self.hosted
+            - linux
           script:
-            - az login --service-principal -u $DEV_AZURE_CLIENT_ID -p $DEV_AZURE_CLIENT_SECRET --tenant $DEV_AZURE_TENANT_ID
-            - az acr build --registry $DEV_ACR_NAME --image web-frontend:uat .
+            - az login --service-principal -u $AZURE_CLIENT_ID -p $AZURE_CLIENT_SECRET --tenant $AZURE_TENANT_ID
+            - az acr build --registry $ACR_NAME --image web-frontend:$BITBUCKET_COMMIT .
+      - step:
+          name: Deploy to AKS
+          runs-on:
+            - self.hosted
+            - linux
+          script:
             - apt-get update && apt-get install -y curl
             - curl -LO "https://dl.k8s.io/release/v1.27.3/bin/linux/amd64/kubectl"
             - chmod +x kubectl && mv kubectl /usr/local/bin/
-            - az aks get-credentials --resource-group $DEV_AKS_RESOURCE_GROUP --name $DEV_AKS_CLUSTER_NAME
-            - kubectl rollout restart deployment/web-frontend -n uat
-            - kubectl rollout status deployment/web-frontend -n uat
-          services:
-            - docker
-    demo:
+            - az login --service-principal -u $AZURE_CLIENT_ID -p $AZURE_CLIENT_SECRET --tenant $AZURE_TENANT_ID
+            - az aks get-credentials --resource-group $AKS_RESOURCE_GROUP --name $AKS_CLUSTER_NAME
+            - kubectl set image deployment/web-frontend web-frontend=$ACR_NAME.azurecr.io/web-frontend:$BITBUCKET_COMMIT -n $PROD_NAMESPACE
+            - kubectl rollout status deployment/web-frontend -n $PROD_NAMESPACE
+  custom:
+    Rollback:
       - step:
-          name: Build, Push and Deploy to DEMO
+          name: Rollback
+          image: "mcr.microsoft.com/azure-cli"
+          trigger: manual # This step is manual
           script:
-            - az login --service-principal -u $DEV_AZURE_CLIENT_ID -p $DEV_AZURE_CLIENT_SECRET --tenant $DEV_AZURE_TENANT_ID
-            - az acr build --registry $DEV_ACR_NAME --image web-frontend:demo .
             - apt-get update && apt-get install -y curl
             - curl -LO "https://dl.k8s.io/release/v1.27.3/bin/linux/amd64/kubectl"
             - chmod +x kubectl && mv kubectl /usr/local/bin/
-            - az aks get-credentials --resource-group $DEV_AKS_RESOURCE_GROUP --name $DEV_AKS_CLUSTER_NAME
-            - kubectl rollout restart deployment/web-frontend -n demo
-            - kubectl rollout status deployment/web-frontend -n demo
-          services:
-            - docker
+            - az login --service-principal -u $AZURE_CLIENT_ID -p $AZURE_CLIENT_SECRET --tenant $AZURE_TENANT_ID
+            - az aks get-credentials --resource-group $AKS_RESOURCE_GROUP --name $AKS_CLUSTER_NAME
+            - echo "Rolling back web-frontend deployment..."
+            - kubectl rollout undo deployment/web-frontend -n $PROD_NAMESPACE
+            - kubectl rollout status deployment/web-frontend -n $PROD_NAMESPACE
