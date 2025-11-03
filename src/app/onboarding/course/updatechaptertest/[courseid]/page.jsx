@@ -40,34 +40,28 @@ export default function UpdateChapterTest({ params }) {
   };
 
 
-  // Handle update chapters (generate tests for all chapters without tests)
+  // Handle update chapters (call API per chapter sequentially with small payload)
   const handleUpdateChapters = async () => {
     if (chaptersData.length === 0) {
       toast.warning('No chapters available to update');
       return;
     }
 
+    setIsUpdating(true);
+    const sectionId = searchParams.get("section_id");
+    const schoolId = searchParams.get("school_id");
+
     try {
-      setIsUpdating(true);
-      const sectionId = searchParams.get("section_id");
-      const schoolId = searchParams.get("school_id");
-      
-      // Prepare test generation data for all chapters without tests
-      const generateTestData = [];
-      
-      chaptersData.forEach(chapter => {
-        // Check which tests are missing for this specific chapter
+      for (const chapter of chaptersData) {
+        // Determine missing tests for this chapter
         const hasCLT = chapter.quizzes.some(quiz => quiz.includes('CLT'));
         const hasCRQ = chapter.quizzes.some(quiz => quiz.includes('CRQ'));
         const hasPE = chapter.quizzes.some(quiz => quiz.includes('PE'));
-        
-        console.log(`Chapter ${chapter.chapterName}: hasCLT=${hasCLT}, hasCRQ=${hasCRQ}, hasPE=${hasPE}`);
-        console.log(`  Topics:`, chapter.topics);
-        
-        // Only generate missing tests
+
+        const perChapterPayload = [];
+
         if (!hasCLT) {
-          console.log(`  -> Adding CLT test for chapter ${chapter.chapterId}`);
-          generateTestData.push({
+          perChapterPayload.push({
             chapter_id: chapter.chapterId,
             section_id: parseInt(sectionId),
             course_id: parseInt(courseid),
@@ -77,10 +71,9 @@ export default function UpdateChapterTest({ params }) {
             force_update: true
           });
         }
-        
+
         if (!hasCRQ) {
-          console.log(`  -> Adding CRQ test for chapter ${chapter.chapterId}`);
-          generateTestData.push({
+          perChapterPayload.push({
             chapter_id: chapter.chapterId,
             section_id: parseInt(sectionId),
             course_id: parseInt(courseid),
@@ -91,12 +84,9 @@ export default function UpdateChapterTest({ params }) {
           });
         }
 
-        // Add PE tests only if missing and chapter has topics
         if (!hasPE && chapter.topics && chapter.topics.length > 0) {
-          console.log(`  -> Adding PE tests for chapter ${chapter.chapterId} (${chapter.topics.length} topics)`);
-          chapter.topics.forEach((topic, index) => {
-            console.log(`    Topic ${index + 1}:`, topic);
-            generateTestData.push({
+          chapter.topics.forEach((topic) => {
+            perChapterPayload.push({
               chapter_id: chapter.chapterId,
               section_id: parseInt(sectionId),
               course_id: parseInt(courseid),
@@ -106,97 +96,64 @@ export default function UpdateChapterTest({ params }) {
               force_update: true
             });
           });
-        } else if (!hasPE) {
-          console.log(`  -> Skipping PE tests for chapter ${chapter.chapterId} - no topics available`);
         }
-      });
 
-      // Call the test generation API
-      console.log('Generating tests for chapters:', chaptersData.length);
-      console.log('Test data to send:', generateTestData);
-      console.log('Current user token:', localStorage.getItem('accessToken'));
-      console.log('API URL:', 'onboarding/course/generate-tests/');
-      
-      const response = await axiosInstance.post('onboarding/course/generate-tests/', {
-        test_data: generateTestData
-      });
-
-      if (response.data.status === 'success') {
-        // Process the detailed response to show per-chapter status
-        const testResults = response.data.data.response.data || [];
-        const generatedTests = response.data.data.generated_tests || 0;
-        const totalTests = testResults.length;
-        const successfulTests = testResults.filter(test => test.status === 'Success').length;
-        const failedTests = testResults.filter(test => test.status === 'Error').length;
-        
-        // Group results by chapter
-        const chapterResults = {};
-        testResults.forEach(test => {
-          const chapterId = test.original_config.chapter_id;
-          if (!chapterResults[chapterId]) {
-            chapterResults[chapterId] = {
-              chapterId: chapterId,
-              successful: 0,
-              failed: 0,
-              errors: []
-            };
-          }
-          
-          if (test.status === 'Success') {
-            chapterResults[chapterId].successful++;
-          } else {
-            chapterResults[chapterId].failed++;
-            chapterResults[chapterId].errors.push({
-              test_type: test.original_config.test_type,
-              message: test.message
-            });
-          }
-        });
-        
-        // Store status messages for each chapter
-        const newChapterStatuses = {};
-        Object.values(chapterResults).forEach(chapter => {
-          const chapterName = chaptersData.find(c => c.chapterId === chapter.chapterId)?.chapterName || `Chapter ${chapter.chapterId}`;
-          
-          if (chapter.failed === 0) {
-            newChapterStatuses[chapter.chapterId] = {
-              type: 'success',
-              message: `All ${chapter.successful} tests generated successfully!`
-            };
-          } else {
-            const errorMessages = chapter.errors.map(error => `${error.test_type}: ${error.message}`).join(', ');
-            newChapterStatuses[chapter.chapterId] = {
-              type: 'warning',
-              message: `${chapter.successful} tests generated, ${chapter.failed} failed. Errors: ${errorMessages}`
-            };
-          }
-        });
-        
-        setChapterStatuses(newChapterStatuses);
-        
-        // Show overall summary toast
-        if (failedTests === 0) {
-          toast.success(`All ${successfulTests} tests generated successfully!`);
-        } else {
-          toast.warning(`Generated ${successfulTests}/${totalTests} tests. ${failedTests} failed.`);
+        // Skip if no tests needed for this chapter
+        if (perChapterPayload.length === 0) {
+          continue;
         }
-        
-        // Refresh the data to show updated test counts
-        await fetchCourseData();
-      } else {
-        toast.error(response.data.message || 'Failed to generate tests');
+
+        // Mark chapter as loading
+        setChapterStatuses(prev => ({
+          ...prev,
+          [chapter.chapterId]: { type: 'loading', message: 'Generating tests...' }
+        }));
+
+        try {
+          const response = await axiosInstance.post('onboarding/course/generate-tests/', {
+            test_data: perChapterPayload
+          });
+
+          if (response.data.status === 'success') {
+            const testResults = response.data.data.response.data || [];
+            const successful = testResults.filter(t => t.status === 'Success').length;
+            const failed = testResults.filter(t => t.status !== 'Success').length;
+
+            if (failed === 0) {
+              setChapterStatuses(prev => ({
+                ...prev,
+                [chapter.chapterId]: { type: 'success', message: `All ${successful} tests generated successfully!` }
+              }));
+            } else {
+              const errorMessages = testResults
+                .filter(t => t.status !== 'Success')
+                .map(t => `${t.original_config?.test_type}: ${t.message}`)
+                .join(', ');
+              setChapterStatuses(prev => ({
+                ...prev,
+                [chapter.chapterId]: { type: 'warning', message: `${successful} succeeded, ${failed} failed. ${errorMessages}` }
+              }));
+            }
+          } else {
+            setChapterStatuses(prev => ({
+              ...prev,
+              [chapter.chapterId]: { type: 'warning', message: response.data.message || 'Failed to generate tests' }
+            }));
+          }
+        } catch (error) {
+          setChapterStatuses(prev => ({
+            ...prev,
+            [chapter.chapterId]: { type: 'warning', message: error?.response?.data?.message || error.message || 'Request failed' }
+          }));
+        }
       }
 
-    } catch (error) {
-      console.error('Error generating tests:', error);
-      if (error.response) {
-        console.error('Error response:', error.response.data);
-        console.error('Error status:', error.response.status);
-        console.error('Error headers:', error.response.headers);
-        toast.error(`Failed to generate tests: ${error.response.data.message || error.message}`);
-      } else {
-        toast.error('Failed to generate tests. Please try again.');
-      }
+      // Refresh after processing all chapters
+      await fetchCourseData();
+      toast.success('Test generation complete');
+    } catch (e) {
+      // global fallback
+      toast.error('Failed to generate tests, please try again.');
     } finally {
       setIsUpdating(false);
     }
