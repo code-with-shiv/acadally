@@ -153,6 +153,55 @@ const RevisionAssignMore = () => {
         }
     }, [assignStudentsData, assignTo.value]);
     
+    // Auto-update "Select All" checkbox based on selections
+    useEffect(() => {
+        if (!assignStudentsData || !assignStudentsData.classes) {
+            setSelectAll(false);
+            return;
+        }
+
+        if (assignTo.value === 'classes') {
+            // Get all class IDs (including already assigned ones)
+            const allClassIds = assignStudentsData.classes.map(c => c.section_id);
+            
+            // Check if all classes (both new and already assigned) are in selectedClasses
+            // Already assigned classes should always be in selectedClasses
+            const combinedSelectedClasses = [...new Set([...selectedClasses, ...alreadyAssignedSectionIds])];
+            const allSelected = allClassIds.length > 0 && allClassIds.every(id => combinedSelectedClasses.includes(id));
+            setSelectAll(allSelected);
+        } else {
+            // For students - check if all visible/filtered students are selected
+            let allStudents = [];
+            
+            if (selectedClass && selectedClass.value !== 'all') {
+                const classData = assignStudentsData.classes.find(c => c.section_id == selectedClass.value);
+                allStudents = classData ? classData.students : [];
+            } else {
+                allStudents = assignStudentsData.classes.flatMap(c => c.students);
+            }
+            
+            // Apply filters
+            if (searchQuery) {
+                allStudents = allStudents.filter(s => 
+                    s.student_name.toLowerCase().includes(searchQuery.toLowerCase())
+                );
+            }
+            if (filterByBadge) {
+                allStudents = allStudents.filter(s => s.badge);
+            }
+            if (filterByFlag) {
+                allStudents = allStudents.filter(s => s.flag);
+            }
+            
+            const allStudentIds = allStudents.map(s => s.student_id);
+            
+            // Check if all students (both new and already assigned) are selected
+            const combinedSelectedStudents = [...new Set([...selectedStudents, ...alreadyAssignedStudentIds])];
+            const allSelected = allStudentIds.length > 0 && allStudentIds.every(id => combinedSelectedStudents.includes(id));
+            setSelectAll(allSelected);
+        }
+    }, [assignTo, assignStudentsData, selectedClasses, selectedStudents, selectedClass, searchQuery, filterByBadge, filterByFlag, alreadyAssignedSectionIds, alreadyAssignedStudentIds]);
+    
     // Handlers
     const handleClassChange = (selectedOption) => {
         setSelectedClass(selectedOption);

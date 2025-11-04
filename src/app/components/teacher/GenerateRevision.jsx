@@ -3,22 +3,22 @@ import Image from "next/image";
 import Left from "../../../../public/images/teacher/left.svg";
 import Loader from "../../components/teacher/Loader";
 import Ai_button from "../../../../public/images/teacher/Ai_Blue_Button.svg";
+import { ToastContainer, toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 import Addquestion from "../../../../public/images/teacher/addquestion.svg";
 import Questiondelete from "../../../../public/images/teacher/questiondelete.svg";
 import Ai_circle from "../../../../public/images/teacher/Ai_circle_button.svg";
 import RightBlueArrow from "../../../../public/images/teacher/rightBlueArrow.svg";
 import RevisionEdit from "../../../../public/images/teacher/revisionEdit.svg";
-
 import Totalquestion from "../../../../public/images/teacher/totalquestion.svg";
-
-import { FaArrowLeft } from "react-icons/fa6";
-import { FaArrowRight } from "react-icons/fa6";
+import { FaArrowLeft , FaArrowRight , FaMinus , FaPlus} from "react-icons/fa6";
+// import { FaArrowRight } from "react-icons/fa6";
 import { MathJax, MathJaxContext } from "better-react-mathjax";
 import { fetchGradeSubjects, fetchSubjectChapters, generateRevisionTest, fetchRevisionStudents, assignRevisionTest, fetchChapterTopics, configureRevisionQuestions, fetchChapterTopicsWithSubtopics, fetchQuestionPool, fetchReplacementQuestion } from "../../api/teacherAPI";
 import Select from "react-select";
 import { FiChevronDown, FiSearch } from "react-icons/fi";
-import { FaMinus } from "react-icons/fa6";
-import { FaPlus } from "react-icons/fa6";
+// import { FaMinus } from "react-icons/fa6";
+// import { FaPlus } from "react-icons/fa6";
 import SuccesPopup from '../../../../public/images/teacher/SuccesPopup.svg';
 import CLTIcon from '../../../../public/images/teacher/CLTIcon.svg';
 import Summary1 from '../../../../public/images/teacher/Summary1.svg';
@@ -68,6 +68,7 @@ const GenerateRevision = () => {
   const [showRenameTestPopup, setShowRenameTestPopup] = useState(false);
   const [showAssignChaptersTopicsPopup, setShowAssignChaptersTopicsPopup] = useState(false);
   const [showChangeTabsPopup, setShowChangeTabsPopup] = useState(false);
+  const [showCancelCustomizationPopup, setShowCancelCustomizationPopup] = useState(false);
   const [newTestName, setNewTestName] = useState('');
   const [pendingAssignToChange, setPendingAssignToChange] = useState(null);
   const [pendingNavigation, setPendingNavigation] = useState(null);
@@ -543,6 +544,9 @@ const GenerateRevision = () => {
           setSavedTestConfig({});
           
           return newSelection;
+        } else {
+          // Show toast when max limit is reached
+          toast.warning("You can select a maximum of 3 chapters");
         }
         return prev;
       }
@@ -1370,11 +1374,24 @@ const GenerateRevision = () => {
 
   // Handle Cancel button in Customize Test popup
   const handleCancelCustomTestConfig = () => {
+    // Show confirmation popup instead of directly closing
+    setShowCancelCustomizationPopup(true);
+  };
+
+  // Handle confirming cancel customization
+  const handleConfirmCancelCustomization = () => {
     // Restore the backup configuration (discard changes)
     setCustomTestConfig(JSON.parse(JSON.stringify(tempTestConfig)));
     
-    // Close the popup
+    // Close both popups
+    setShowCancelCustomizationPopup(false);
     setShowCustomizeTestPopup(false);
+  };
+
+  // Handle canceling the cancel customization (stay in customize popup)
+  const handleCancelCancelCustomization = () => {
+    // Just close the confirmation popup, keep customize popup open
+    setShowCancelCustomizationPopup(false);
   };
 
   // Handle opening Add Question popup
@@ -1508,10 +1525,14 @@ const GenerateRevision = () => {
       q => q.chapter_id === selectedChapterId
     ).length;
 
-    const maxQuestionsPerChapter = generatedTestData?.question_configuration?.max_question || 18;
+    // Find max question limit for this specific chapter from question_configuration array
+    const chapterConfig = generatedTestData?.question_configuration?.find(
+      config => config.chapter_id === selectedChapterId
+    );
+    const maxQuestionsPerChapter = chapterConfig?.max_question;
     
     if (currentChapterQuestionCount >= maxQuestionsPerChapter) {
-      alert(`Cannot add more questions. Maximum ${maxQuestionsPerChapter} questions per chapter allowed.`);
+      toast.error("Maximum question limit for this chapter has been reached");
       return;
     }
 
@@ -1566,21 +1587,30 @@ const GenerateRevision = () => {
         });
 
         console.log('Question added successfully');
+        
+        // Show success toast
+        toast.success("Question added successfully!");
+        
+        // Close popup and reset
+        setShowAddQuestionPopup(false);
+        setAddQuestionData({
+          chapter: null,
+          topic: null,
+          subTopic: null,
+          difficultyLevel: null
+        });
+        setFetchedQuestion(null);
+      } else {
+        // No questions available
+        toast.warning("No questions available for the selected criteria");
       }
     } catch (error) {
       console.error('Error fetching and adding question:', error);
+      
+      // Show error toast
+      toast.error("Failed to add question. Please try again.");
       return;
     }
-
-    // Close popup and reset
-    setShowAddQuestionPopup(false);
-    setAddQuestionData({
-      chapter: null,
-      topic: null,
-      subTopic: null,
-      difficultyLevel: null
-    });
-    setFetchedQuestion(null);
   };
 
   // Handle delete question button click
@@ -1598,10 +1628,14 @@ const GenerateRevision = () => {
       q => q.chapter_id === questionToDelete.chapter_id
     ).length;
 
-    const minQuestionsPerChapter = generatedTestData?.question_configuration?.min_question || 1;
+    // Find min question limit for this specific chapter from question_configuration array
+    const chapterConfig = generatedTestData?.question_configuration?.find(
+      config => config.chapter_id == questionToDelete.chapter_id
+    );
+    const minQuestionsPerChapter = chapterConfig?.min_question;
 
     if (chapterQuestionCount <= minQuestionsPerChapter) {
-      alert(`Cannot delete question. Minimum ${minQuestionsPerChapter} question per chapter required.`);
+      toast.error(`Cannot delete question. Minimum ${minQuestionsPerChapter} question per chapter required.`);
       setShowDeleteQuestionPopup(false);
       setQuestionToDelete(null);
       return;
@@ -1642,6 +1676,9 @@ const GenerateRevision = () => {
         meta: updatedMeta
       };
     });
+
+    // Show success toast
+    toast.success("Question deleted successfully!");
 
     // Close popup and reset
     setShowDeleteQuestionPopup(false);
@@ -2205,6 +2242,27 @@ const GenerateRevision = () => {
         const currentBasicCount = generatedTestData.questions?.filter(q => q.level == 'basic').length || 0;
         const currentAdvancedCount = generatedTestData.questions?.filter(q => q.level == 'advanced').length || 0;
         
+        // Check if all chapters have reached their max question limit
+        const allChaptersAtMaxLimit = (() => {
+          if (!generatedTestData?.question_configuration || !Array.isArray(generatedTestData.question_configuration)) {
+            console.log('No question_configuration found or not an array');
+            return false;
+          }
+          
+          const result = generatedTestData.question_configuration.every(config => {
+            const currentChapterQuestionCount = generatedTestData.questions?.filter(
+              q => q.chapter_id === config.chapter_id
+            ).length || 0;
+            
+            console.log(`Chapter ${config.chapter_id}: ${currentChapterQuestionCount}/${config.max_question} questions`);
+            
+            return currentChapterQuestionCount >= config.max_question;
+          });
+          
+          console.log('All chapters at max limit:', result);
+          return result;
+        })();
+        
         return (
           <div className="generate-revision-content">
             <h2 style={{marginBottom:'20px'}}>Review Questions</h2>
@@ -2271,8 +2329,22 @@ const GenerateRevision = () => {
                 </label>
                 <button
                   className="modal-yes-button" 
-                  style={{width:'160px' , display:'flex', alignItems:'center' , justifyContent:'center', gap:'5px'}}
-                  onClick={handleOpenAddQuestionPopup}
+                  style={{
+                    width:'160px', 
+                    display:'flex', 
+                    alignItems:'center', 
+                    justifyContent:'center', 
+                    gap:'5px',
+                    opacity: allChaptersAtMaxLimit ? 0.5 : 1,
+                    cursor: allChaptersAtMaxLimit ? 'not-allowed' : 'pointer'
+                  }}
+                  onClick={(e) => {
+                    console.log('Add Questions button clicked. Disabled:', allChaptersAtMaxLimit);
+                    if (!allChaptersAtMaxLimit) {
+                      handleOpenAddQuestionPopup();
+                    }
+                  }}
+                  disabled={allChaptersAtMaxLimit}
                 >
                   <Image src={Addquestion} alt="Back Icon" width={15} height={15} />
                   Add Questions
@@ -3795,6 +3867,39 @@ const GenerateRevision = () => {
 
 
 
+      {/* Cancel Customization Confirmation Popup */}
+      {showCancelCustomizationPopup && (
+        <div className="triangle-popup-overlay">
+          <div className="tch-small-modal-content">
+            <h3>
+              Cancel Customization?
+            </h3>
+            <p>
+              All changes made will be lost. Proceed?
+            </p>
+            <div className="smallpopupbuttons">
+              <button
+                className="modal-no-button"
+                style={{ flex: 1 }}
+                onClick={handleCancelCancelCustomization}
+              >
+                No
+              </button>
+              <button
+                className="modal-yes-button"
+                style={{ flex: 1 }}
+                onClick={handleConfirmCancelCustomization}
+              >
+                Yes
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+
+
+
 
       {showSuccessPopup && (
         <div className="success-popup-overlay">
@@ -3812,6 +3917,18 @@ const GenerateRevision = () => {
 
 
       {isLoader ? <Loader /> : ""}
+      <ToastContainer
+        position="bottom-center"
+        autoClose={3000}
+        hideProgressBar={false}
+        newestOnTop={false}
+        closeOnClick
+        rtl={false}
+        pauseOnFocusLoss
+        draggable
+        pauseOnHover
+        theme="colored"
+      />
     </div>
     </MathJaxContext>
   );
