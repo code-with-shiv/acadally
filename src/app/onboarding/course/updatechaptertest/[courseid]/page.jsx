@@ -25,7 +25,7 @@ export default function UpdateChapterTest({ params }) {
 
   // Course data states
   const [courseData, setCourseData] = useState(null);
-  const [chaptersData, setChaptersData] = useState([]);
+  const [sectionsData, setSectionsData] = useState([]);
   const [isDataLoaded, setIsDataLoaded] = useState(false);
   
   // Update states
@@ -40,193 +40,30 @@ export default function UpdateChapterTest({ params }) {
   };
 
 
-  // Handle update chapters (generate tests for all chapters without tests)
-  const handleUpdateChapters = async () => {
-    if (chaptersData.length === 0) {
-      toast.warning('No chapters available to update');
-      return;
-    }
+  // Fetch course data and chapters using optimized API
+  const fetchCourseData = async () => {
+    if (!courseid) return;
 
     try {
-      setIsUpdating(true);
-      const sectionId = searchParams.get("section_id");
+      setLoading(true);
+      // Get school_id from URL parameters
       const schoolId = searchParams.get("school_id");
       
-      // Prepare test generation data for all chapters without tests
-      const generateTestData = [];
+      const url = schoolId 
+        ? `onboarding/course/${courseid}/chapters-for-update/?school_id=${schoolId}`
+        : `onboarding/course/${courseid}/chapters-for-update/`;
+      const response = await axiosInstance.get(url);
       
-      chaptersData.forEach(chapter => {
-        // Check which tests are missing for this specific chapter
-        const hasCLT = chapter.quizzes.some(quiz => quiz.includes('CLT'));
-        const hasCRQ = chapter.quizzes.some(quiz => quiz.includes('CRQ'));
-        const hasPE = chapter.quizzes.some(quiz => quiz.includes('PE'));
+      if (response.status === 200) {
+        const course = response.data.data;
         
-        console.log(`Chapter ${chapter.chapterName}: hasCLT=${hasCLT}, hasCRQ=${hasCRQ}, hasPE=${hasPE}`);
-        console.log(`  Topics:`, chapter.topics);
-        
-        // Only generate missing tests
-        if (!hasCLT) {
-          console.log(`  -> Adding CLT test for chapter ${chapter.chapterId}`);
-          generateTestData.push({
-            chapter_id: chapter.chapterId,
-            section_id: parseInt(sectionId),
-            course_id: parseInt(courseid),
-            school_id: parseInt(schoolId),
-            test_type: "CLT",
-            topic_id: null,
-            force_update: true
-          });
-        }
-        
-        if (!hasCRQ) {
-          console.log(`  -> Adding CRQ test for chapter ${chapter.chapterId}`);
-          generateTestData.push({
-            chapter_id: chapter.chapterId,
-            section_id: parseInt(sectionId),
-            course_id: parseInt(courseid),
-            school_id: parseInt(schoolId),
-            test_type: "CRQ",
-            topic_id: null,
-            force_update: true
-          });
-        }
-
-        // Add PE tests only if missing and chapter has topics
-        if (!hasPE && chapter.topics && chapter.topics.length > 0) {
-          console.log(`  -> Adding PE tests for chapter ${chapter.chapterId} (${chapter.topics.length} topics)`);
-          chapter.topics.forEach((topic, index) => {
-            console.log(`    Topic ${index + 1}:`, topic);
-            generateTestData.push({
-              chapter_id: chapter.chapterId,
-              section_id: parseInt(sectionId),
-              course_id: parseInt(courseid),
-              school_id: parseInt(schoolId),
-              test_type: "PE",
-              topic_id: topic.topic_id || topic.id,
-              force_update: true
-            });
-          });
-        } else if (!hasPE) {
-          console.log(`  -> Skipping PE tests for chapter ${chapter.chapterId} - no topics available`);
-        }
-      });
-
-      // Call the test generation API
-      console.log('Generating tests for chapters:', chaptersData.length);
-      console.log('Test data to send:', generateTestData);
-      console.log('Current user token:', localStorage.getItem('accessToken'));
-      console.log('API URL:', 'onboarding/course/generate-tests/');
-      
-      const response = await axiosInstance.post('onboarding/course/generate-tests/', {
-        test_data: generateTestData
-      });
-
-      if (response.data.status === 'success') {
-        // Process the detailed response to show per-chapter status
-        const testResults = response.data.data.response.data || [];
-        const generatedTests = response.data.data.generated_tests || 0;
-        const totalTests = testResults.length;
-        const successfulTests = testResults.filter(test => test.status === 'Success').length;
-        const failedTests = testResults.filter(test => test.status === 'Error').length;
-        
-        // Group results by chapter
-        const chapterResults = {};
-        testResults.forEach(test => {
-          const chapterId = test.original_config.chapter_id;
-          if (!chapterResults[chapterId]) {
-            chapterResults[chapterId] = {
-              chapterId: chapterId,
-              successful: 0,
-              failed: 0,
-              errors: []
-            };
-          }
+        if (course) {
+          setCourseData(course);
           
-          if (test.status === 'Success') {
-            chapterResults[chapterId].successful++;
-          } else {
-            chapterResults[chapterId].failed++;
-            chapterResults[chapterId].errors.push({
-              test_type: test.original_config.test_type,
-              message: test.message
-            });
-          }
-        });
-        
-        // Store status messages for each chapter
-        const newChapterStatuses = {};
-        Object.values(chapterResults).forEach(chapter => {
-          const chapterName = chaptersData.find(c => c.chapterId === chapter.chapterId)?.chapterName || `Chapter ${chapter.chapterId}`;
-          
-          if (chapter.failed === 0) {
-            newChapterStatuses[chapter.chapterId] = {
-              type: 'success',
-              message: `All ${chapter.successful} tests generated successfully!`
-            };
-          } else {
-            const errorMessages = chapter.errors.map(error => `${error.test_type}: ${error.message}`).join(', ');
-            newChapterStatuses[chapter.chapterId] = {
-              type: 'warning',
-              message: `${chapter.successful} tests generated, ${chapter.failed} failed. Errors: ${errorMessages}`
-            };
-          }
-        });
-        
-        setChapterStatuses(newChapterStatuses);
-        
-        // Show overall summary toast
-        if (failedTests === 0) {
-          toast.success(`All ${successfulTests} tests generated successfully!`);
-        } else {
-          toast.warning(`Generated ${successfulTests}/${totalTests} tests. ${failedTests} failed.`);
-        }
-        
-        // Refresh the data to show updated test counts
-        await fetchCourseData();
-      } else {
-        toast.error(response.data.message || 'Failed to generate tests');
-      }
-
-    } catch (error) {
-      console.error('Error generating tests:', error);
-      if (error.response) {
-        console.error('Error response:', error.response.data);
-        console.error('Error status:', error.response.status);
-        console.error('Error headers:', error.response.headers);
-        toast.error(`Failed to generate tests: ${error.response.data.message || error.message}`);
-      } else {
-        toast.error('Failed to generate tests. Please try again.');
-      }
-    } finally {
-      setIsUpdating(false);
-    }
-  };
-
-  // Fetch course data and chapters using optimized API
-  useEffect(() => {
-    const fetchCourseData = async () => {
-      if (!courseid) return;
-
-      try {
-        setLoading(true);
-        // Get section_id from URL parameters
-        const sectionId = searchParams.get("section_id");
-        if (!sectionId) {
-          setError('Section ID is required');
-          return;
-        }
-        
-        const response = await axiosInstance.get(`onboarding/course/${courseid}/chapters-for-update/?section_id=${sectionId}`);
-        
-        if (response.status === 200) {
-          const course = response.data.data;
-          
-          if (course) {
-            setCourseData(course);
-            
-            // Format chapters data for display - only show chapters without tests
-            if (course.chapters && course.chapters.length > 0) {
-              const formattedChapters = course.chapters
+          // Format sections data for display - only show chapters without tests
+          if (course.sections && course.sections.length > 0) {
+            const formattedSections = course.sections.map((section) => {
+              const formattedChapters = section.chapters
                 .map((chapter) => ({
                   id: chapter.id,
                   chapterId: chapter.id,
@@ -241,37 +78,197 @@ export default function UpdateChapterTest({ params }) {
                     return false;
                   }
                   
-                  // Check if chapter has all three test types (CLT, CRQ, and PE)
+                  // Check if chapter has CLT and CRQ (chapter-level tests)
                   const hasCLT = chapter.quizzes.some(quiz => quiz.includes('CLT'));
                   const hasCRQ = chapter.quizzes.some(quiz => quiz.includes('CRQ'));
-                  const hasPE = chapter.quizzes.some(quiz => quiz.includes('PE'));
                   
-                  // Show chapter if it's missing ANY of the three test types
-                  const isMissingAnyTest = !hasCLT || !hasCRQ || !hasPE;
+                  // For PE, check if ALL topics have PE tests
+                  // Parse PE count from quizzes array (e.g., "PE (1)" -> 1)
+                  const peQuiz = chapter.quizzes.find(quiz => quiz.includes('PE'));
+                  let peCount = 0;
+                  if (peQuiz) {
+                    const match = peQuiz.match(/PE\s*\((\d+)\)/);
+                    if (match) {
+                      peCount = parseInt(match[1], 10);
+                    }
+                  }
+                  
+                  // Check if all topics have PE tests
+                  const topicsCount = chapter.topics && chapter.topics.length > 0 ? chapter.topics.length : 0;
+                  const hasAllPETests = topicsCount === 0 || peCount >= topicsCount;
+                  
+                  // Show chapter if it's missing CLT, CRQ, or if not all topics have PE tests
+                  const isMissingAnyTest = !hasCLT || !hasCRQ || !hasAllPETests;
                   
                   return isMissingAnyTest;
                 });
               
-              setChaptersData(formattedChapters);
-              setIsDataLoaded(true);
-            } else {
-              setChaptersData([]);
-              setIsDataLoaded(true);
-            }
+              return {
+                section_id: section.section_id,
+                section_name: section.section_name,
+                class_code: section.class_code,
+                chapters: formattedChapters
+              };
+            }).filter(section => section.chapters.length > 0); // Only show sections with chapters that need tests
+            
+            setSectionsData(formattedSections);
+            setIsDataLoaded(true);
           } else {
-            setError('Course not found');
+            setSectionsData([]);
+            setIsDataLoaded(true);
+          }
+        } else {
+          setError('Course not found');
+        }
+      }
+    } catch (err) {
+      console.error('Error fetching course data:', err);
+      setError('Failed to fetch course data');
+      toast.error('Failed to fetch course data');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Handle update chapters (call API per chapter sequentially with small payload)
+  const handleUpdateChapters = async () => {
+    if (sectionsData.length === 0) {
+      toast.warning('No chapters available to update');
+      return;
+    }
+
+    setIsUpdating(true);
+    const schoolId = searchParams.get("school_id");
+
+    try {
+      // Process all sections and their chapters
+      for (const section of sectionsData) {
+        for (const chapter of section.chapters) {
+          // Determine missing tests for this chapter
+          const hasCLT = chapter.quizzes.some(quiz => quiz.includes('CLT'));
+          const hasCRQ = chapter.quizzes.some(quiz => quiz.includes('CRQ'));
+          
+          // For PE, check if ALL topics have PE tests
+          const peQuiz = chapter.quizzes.find(quiz => quiz.includes('PE'));
+          let peCount = 0;
+          if (peQuiz) {
+            const match = peQuiz.match(/PE\s*\((\d+)\)/);
+            if (match) {
+              peCount = parseInt(match[1], 10);
+            }
+          }
+          
+          const topicsCount = chapter.topics && chapter.topics.length > 0 ? chapter.topics.length : 0;
+          const hasAllPETests = topicsCount === 0 || peCount >= topicsCount;
+
+          const perChapterPayload = [];
+
+          if (!hasCLT) {
+            perChapterPayload.push({
+              chapter_id: chapter.chapterId,
+              section_id: parseInt(section.section_id),
+              course_id: parseInt(courseid),
+              school_id: parseInt(schoolId),
+              test_type: "CLT",
+              topic_id: null,
+              force_update: true
+            });
+          }
+
+          if (!hasCRQ) {
+            perChapterPayload.push({
+              chapter_id: chapter.chapterId,
+              section_id: parseInt(section.section_id),
+              course_id: parseInt(courseid),
+              school_id: parseInt(schoolId),
+              test_type: "CRQ",
+              topic_id: null,
+              force_update: true
+            });
+          }
+
+          // Generate PE tests for topics that don't have them
+          if (!hasAllPETests && chapter.topics && chapter.topics.length > 0) {
+            chapter.topics.forEach((topic) => {
+              perChapterPayload.push({
+                chapter_id: chapter.chapterId,
+                section_id: parseInt(section.section_id),
+                course_id: parseInt(courseid),
+                school_id: parseInt(schoolId),
+                test_type: "PE",
+                topic_id: topic.topic_id || topic.id,
+                force_update: true
+              });
+            });
+          }
+
+          // Skip if no tests needed for this chapter
+          if (perChapterPayload.length === 0) {
+            continue;
+          }
+
+          // Mark chapter as loading (use section_id + chapter_id as key)
+          const statusKey = `${section.section_id}_${chapter.chapterId}`;
+          setChapterStatuses(prev => ({
+            ...prev,
+            [statusKey]: { type: 'loading', message: `Generating tests for ${section.section_name}...` }
+          }));
+
+          try {
+            const response = await axiosInstance.post('onboarding/course/generate-tests/', {
+              test_data: perChapterPayload
+            });
+
+            if (response.data.status === 'success') {
+              const testResults = response.data.data.response.data || [];
+              const successful = testResults.filter(t => t.status === 'Success').length;
+              const failed = testResults.filter(t => t.status !== 'Success').length;
+
+              if (failed === 0) {
+                setChapterStatuses(prev => ({
+                  ...prev,
+                  [statusKey]: { type: 'success', message: `${section.section_name}: All ${successful} tests generated successfully!` }
+                }));
+              } else {
+                const errorMessages = testResults
+                  .filter(t => t.status !== 'Success')
+                  .map(t => `${t.original_config?.test_type}: ${t.message}`)
+                  .join(', ');
+                setChapterStatuses(prev => ({
+                  ...prev,
+                  [statusKey]: { type: 'warning', message: `${section.section_name}: ${successful} succeeded, ${failed} failed. ${errorMessages}` }
+                }));
+              }
+            } else {
+              setChapterStatuses(prev => ({
+                ...prev,
+                [statusKey]: { type: 'warning', message: `${section.section_name}: ${response.data.message || 'Failed to generate tests'}` }
+              }));
+            }
+          } catch (error) {
+            setChapterStatuses(prev => ({
+              ...prev,
+              [statusKey]: { type: 'warning', message: `${section.section_name}: ${error?.response?.data?.message || error.message || 'Request failed'}` }
+            }));
           }
         }
-      } catch (err) {
-        console.error('Error fetching course data:', err);
-        setError('Failed to fetch course data');
-        toast.error('Failed to fetch course data');
-      } finally {
-        setLoading(false);
       }
-    };
 
+      // Refresh after processing all chapters
+      await fetchCourseData();
+      toast.success('Test generation complete');
+    } catch (e) {
+      // global fallback
+      toast.error('Failed to generate tests, please try again.');
+    } finally {
+      setIsUpdating(false);
+    }
+  };
+
+  // Fetch course data on component mount
+  useEffect(() => {
     fetchCourseData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [courseid]);
 
 
@@ -308,79 +305,108 @@ export default function UpdateChapterTest({ params }) {
 
             {isDataLoaded && (
               <div className="chapters-table-section">
-                <div className="table-container">
-                  <table className="chapters-table">
-                    <thead>
-                      <tr>
-                        <th>Chapter</th>
-                        <th>Status</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {chaptersData.length > 0 ? (
-                        chaptersData.map((chapter, index) => {
-                          // Check which tests are missing
-                          const hasCLT = chapter.quizzes.some(quiz => quiz.includes('CLT'));
-                          const hasCRQ = chapter.quizzes.some(quiz => quiz.includes('CRQ'));
-                          const hasPE = chapter.quizzes.some(quiz => quiz.includes('PE'));
-                          
-                          const missingTests = [];
-                          if (!hasCLT) missingTests.push('CLT');
-                          if (!hasCRQ) missingTests.push('CRQ');
-                          if (!hasPE) missingTests.push('PE');
-                          
-                          const missingText = missingTests.length > 0 
-                            ? `Missing: ${missingTests.join(', ')}`
-                            : 'Ready for generation';
-                          
-                          const statusClass = missingTests.length > 0 
-                            ? 'missing-tests' 
-                            : 'no-tests-status';
-                          
-                          const chapterStatus = chapterStatuses[chapter.chapterId];
-                          
-                          return (
-                            <React.Fragment key={chapter.id || index}>
+                {sectionsData.length > 0 ? (
+                  sectionsData.map((section, sectionIndex) => {
+                    const totalChapters = section.chapters.length;
+                    return (
+                      <div key={section.section_id || sectionIndex} className="section-group">
+                        <div className="section-header">
+                          <h3>{section.section_name} ({section.class_code})</h3>
+                          <span className="section-chapter-count">{totalChapters} chapter{totalChapters !== 1 ? 's' : ''} need tests</span>
+                        </div>
+                        <div className="table-container">
+                          <table className="chapters-table">
+                            <thead>
                               <tr>
-                                <td className="chapter-name">{chapter.chapterName}</td>
-                                <td>
-                                  <span className={statusClass}>
-                                    {missingText}
-                                  </span>
-                                </td>
+                                <th>Chapter</th>
+                                <th>Status</th>
                               </tr>
-                              {chapterStatus && (
-                                <tr className="status-row">
-                                  <td colSpan="2" className={`status-message ${chapterStatus.type}`}>
-                                    <div className="status-content">
-                                      <span className="status-icon">
-                                        {chapterStatus.type === 'success' ? '✅' : '⚠️'}
-                                      </span>
-                                      <span className="status-text">{chapterStatus.message}</span>
-                                    </div>
-                                  </td>
-                                </tr>
-                              )}
-                            </React.Fragment>
-                          );
-                        })
-                      ) : (
-                        <tr>
-                          <td colSpan="2" className="no-data">
-                            All chapters have complete test sets (CLT, CRQ, and PE)
-                          </td>
-                        </tr>
-                      )}
-                    </tbody>
-                  </table>
-                </div>
+                            </thead>
+                            <tbody>
+                              {section.chapters.map((chapter, index) => {
+                                // Check which tests are missing
+                                const hasCLT = chapter.quizzes.some(quiz => quiz.includes('CLT'));
+                                const hasCRQ = chapter.quizzes.some(quiz => quiz.includes('CRQ'));
+                                
+                                // For PE, check if ALL topics have PE tests
+                                const peQuiz = chapter.quizzes.find(quiz => quiz.includes('PE'));
+                                let peCount = 0;
+                                if (peQuiz) {
+                                  const match = peQuiz.match(/PE\s*\((\d+)\)/);
+                                  if (match) {
+                                    peCount = parseInt(match[1], 10);
+                                  }
+                                }
+                                const topicsCount = chapter.topics && chapter.topics.length > 0 ? chapter.topics.length : 0;
+                                const hasAllPETests = topicsCount === 0 || peCount >= topicsCount;
+                                
+                                const missingTests = [];
+                                if (!hasCLT) missingTests.push('CLT');
+                                if (!hasCRQ) missingTests.push('CRQ');
+                                if (!hasAllPETests) {
+                                  if (topicsCount > 0) {
+                                    missingTests.push(`PE (${peCount}/${topicsCount} topics)`);
+                                  } else {
+                                    missingTests.push('PE');
+                                  }
+                                }
+                                
+                                const missingText = missingTests.length > 0 
+                                  ? `Missing: ${missingTests.join(', ')}`
+                                  : 'Ready for generation';
+                                
+                                const statusClass = missingTests.length > 0 
+                                  ? 'missing-tests' 
+                                  : 'no-tests-status';
+                                
+                                const statusKey = `${section.section_id}_${chapter.chapterId}`;
+                                const chapterStatus = chapterStatuses[statusKey];
+                                
+                                return (
+                                  <React.Fragment key={chapter.id || index}>
+                                    <tr>
+                                      <td className="chapter-name">{chapter.chapterName}</td>
+                                      <td>
+                                        <span className={statusClass}>
+                                          {missingText}
+                                        </span>
+                                      </td>
+                                    </tr>
+                                    {chapterStatus && (
+                                      <tr className="status-row">
+                                        <td colSpan="2" className={`status-message ${chapterStatus.type}`}>
+                                          <div className="status-content">
+                                            <span className="status-icon">
+                                              {chapterStatus.type === 'success' ? '✅' : '⚠️'}
+                                            </span>
+                                            <span className="status-text">{chapterStatus.message}</span>
+                                          </div>
+                                        </td>
+                                      </tr>
+                                    )}
+                                  </React.Fragment>
+                                );
+                              })}
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    );
+                  })
+                ) : (
+                  <div className="no-data-container">
+                    <p className="no-data">
+                      All chapters have complete test sets (CLT, CRQ, and PE) across all sections
+                    </p>
+                  </div>
+                )}
 
                 {/* Update Chapters Button */}
                 <div className="update-chapters-section">
                   <button 
                     onClick={handleUpdateChapters}
-                    disabled={chaptersData.length === 0 || isUpdating}
-                    className={`update-chapters-btn ${chaptersData.length === 0 ? 'disabled' : ''}`}
+                    disabled={sectionsData.length === 0 || isUpdating}
+                    className={`update-chapters-btn ${sectionsData.length === 0 ? 'disabled' : ''}`}
                   >
                     {isUpdating ? (
                       <>
@@ -388,13 +414,21 @@ export default function UpdateChapterTest({ params }) {
                         Generating Tests...
                       </>
                     ) : (
-                      `Generate Tests for ${chaptersData.length} Chapter${chaptersData.length !== 1 ? 's' : ''}`
+                      (() => {
+                        const totalChapters = sectionsData.reduce((sum, section) => sum + section.chapters.length, 0);
+                        const totalSections = sectionsData.length;
+                        return `Generate Tests for ${totalChapters} Chapter${totalChapters !== 1 ? 's' : ''} across ${totalSections} Section${totalSections !== 1 ? 's' : ''}`;
+                      })()
                     )}
                   </button>
                   
-                  {chaptersData.length > 0 && (
+                  {sectionsData.length > 0 && (
                     <p className="selection-info">
-                      {chaptersData.length} chapter{chaptersData.length !== 1 ? 's' : ''} without tests - ready for generation
+                      {(() => {
+                        const totalChapters = sectionsData.reduce((sum, section) => sum + section.chapters.length, 0);
+                        const totalSections = sectionsData.length;
+                        return `${totalChapters} chapter${totalChapters !== 1 ? 's' : ''} across ${totalSections} section${totalSections !== 1 ? 's' : ''} without tests - ready for generation`;
+                      })()}
                     </p>
                   )}
                 </div>
@@ -413,8 +447,10 @@ export default function UpdateChapterTest({ params }) {
       <style jsx>{`
         .right_content {
           padding: 20px;
+          padding-bottom: 0;
           background: #f8f9fa;
           min-height: 100vh;
+          overflow: visible;
         }
 
         .update-chapter-header {
@@ -478,34 +514,74 @@ export default function UpdateChapterTest({ params }) {
         .chapters-table-section {
           background: white;
           padding: 20px;
+          padding-bottom: 250px;
           border-radius: 8px;
           box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+          overflow-y: auto;
+          max-height: calc(100vh - 280px);
+        }
+
+        .section-group {
+          margin-bottom: 30px;
+          border: 1px solid #e0e0e0;
+          border-radius: 8px;
+          overflow: hidden;
+        }
+
+        .section-group:last-child {
+          margin-bottom: 0;
+        }
+
+        .section-header {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          padding: 15px 20px;
+          background: #f5f5f5;
+          border-bottom: 1px solid #e0e0e0;
+        }
+
+        .section-header h3 {
+          margin: 0;
+          font-size: 18px;
+          font-weight: 600;
+          color: #333;
+        }
+
+        .section-chapter-count {
+          font-size: 14px;
+          color: #666;
+          font-weight: 500;
+        }
+
+        .no-data-container {
+          padding: 40px;
+          text-align: center;
         }
 
         .table-container {
           margin-bottom: 20px;
-          max-height: 500px;
-          overflow-y: auto;
+          overflow-x: auto;
           border-radius: 8px;
           box-shadow: 0 1px 3px rgba(0,0,0,0.1);
         }
 
         /* Custom vertical scrollbar styling */
-        .table-container::-webkit-scrollbar {
+        .chapters-table-section::-webkit-scrollbar {
           width: 8px;
         }
 
-        .table-container::-webkit-scrollbar-track {
+        .chapters-table-section::-webkit-scrollbar-track {
           background: #f1f1f1;
           border-radius: 4px;
         }
 
-        .table-container::-webkit-scrollbar-thumb {
+        .chapters-table-section::-webkit-scrollbar-thumb {
           background: #c1c1c1;
           border-radius: 4px;
         }
 
-        .table-container::-webkit-scrollbar-thumb:hover {
+        .chapters-table-section::-webkit-scrollbar-thumb:hover {
           background: #a8a8a8;
         }
 
@@ -659,11 +735,31 @@ export default function UpdateChapterTest({ params }) {
 
         /* Update chapters section */
         .update-chapters-section {
+          position: fixed;
+          bottom: 0;
+          left: 17%;
+          width: calc(100% - 17%);
           margin-top: 20px;
           padding: 20px;
           background: #f8f9fa;
-          border-radius: 8px;
+          border-radius: 8px 8px 0 0;
           text-align: center;
+          box-shadow: 0 -2px 8px rgba(0,0,0,0.1);
+          z-index: 100;
+          transition: left 0.3s ease, width 0.3s ease;
+        }
+
+        /* Adjust for sidebar if collapsed */
+        .main-content.expanded .update-chapters-section {
+          left: 6.5%;
+          width: calc(100% - 6.5%);
+        }
+
+        @media (max-width: 768px) {
+          .update-chapters-section {
+            left: 0 !important;
+            width: 100% !important;
+          }
         }
 
         .update-chapters-btn {
