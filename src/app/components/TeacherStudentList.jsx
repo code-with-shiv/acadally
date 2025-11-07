@@ -609,6 +609,7 @@ const handleMessageOptionChange = (type) => {
   });
 };
   const handleExport = async () => {
+    setIsLoader(true);
     let user_role = isTeacherView ? "teacher" : "student";
     
     // If we have filtered data (from search), export that instead of making a new API call
@@ -618,9 +619,32 @@ const handleMessageOptionChange = (type) => {
         const csvData = parse(filteredData);
         const blob = new Blob([csvData], { type: "text/csv;charset=utf-8;" });
         saveAs(blob, `${user_role}_filtered_data.csv`);
+        setIsLoader(false);
+        toast.success("Data exported successfully", {
+          position: "bottom-center",
+          autoClose: 3000,
+          hideProgressBar: false,
+          closeOnClick: true,
+          pauseOnHover: true,
+          draggable: true,
+          progress: undefined,
+          theme: "colored",
+        });
         return;
       } catch (error) {
         console.error("Error exporting filtered data:", error);
+        setIsLoader(false);
+        toast.error("Error exporting filtered data", {
+          position: "bottom-center",
+          autoClose: 5000,
+          hideProgressBar: false,
+          closeOnClick: true,
+          pauseOnHover: true,
+          draggable: true,
+          progress: undefined,
+          theme: "colored",
+        });
+        return;
       }
     }
 
@@ -688,7 +712,19 @@ const handleMessageOptionChange = (type) => {
           // Create a Blob object and trigger download
           const blob = new Blob([csvData], { type: "text/csv;charset=utf-8;" });
           saveAs(blob, `${user_role}_data.csv`);
+          setIsLoader(false);
+          toast.success("Data exported successfully", {
+            position: "bottom-center",
+            autoClose: 3000,
+            hideProgressBar: false,
+            closeOnClick: true,
+            pauseOnHover: true,
+            draggable: true,
+            progress: undefined,
+            theme: "colored",
+          });
         } else {
+          setIsLoader(false);
           toast.info("No data available to export", {
             position: "bottom-center",
             autoClose: 3000,
@@ -701,6 +737,7 @@ const handleMessageOptionChange = (type) => {
           });
         }
       } else {
+        setIsLoader(false);
         console.error("Error fetching data:", response.status);
         toast.error("Failed to export data", {
           position: "bottom-center",
@@ -714,6 +751,7 @@ const handleMessageOptionChange = (type) => {
         });
       }
     } catch (error) {
+      setIsLoader(false);
       console.error("Error during API call:", error);
       toast.error("Error exporting data", {
         position: "bottom-center",
