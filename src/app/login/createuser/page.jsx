@@ -105,15 +105,33 @@ const [canResend, setCanResend] = useState(true);
     const fetchCities = async () => {
       try {
         const response = await axiosInstance.get("/onboarding/cities/");
-        // Use response.data.data as the array
         const allCities = (response.data.data || []).map((cityObj) => ({
           value: cityObj.id,
           label: `${cityObj.city}, ${cityObj.state}`,
         }));
-        // Sort cities alphabetically by label
-        allCities.sort((a, b) => a.label.localeCompare(b.label));
         
-        setCityOptions(allCities);
+        const priorityCities = ["Delhi", "Bengaluru", "Pune", "Hyderabad", "Patna"];
+        const priorityList = [];
+        const otherCities = [];
+        
+        allCities.forEach((city) => {
+          const cityName = city.label.split(",")[0].trim();
+          if (priorityCities.includes(cityName)) {
+            priorityList.push(city);
+          } else {
+            otherCities.push(city);
+          }
+        });
+        
+        priorityList.sort((a, b) => {
+          const aCity = a.label.split(",")[0].trim();
+          const bCity = b.label.split(",")[0].trim();
+          return priorityCities.indexOf(aCity) - priorityCities.indexOf(bCity);
+        });
+        
+        otherCities.sort((a, b) => a.label.localeCompare(b.label));
+        
+        setCityOptions([...priorityList, ...otherCities]);
       } catch (error) {
         setCityOptions([]);
         console.error("Error fetching cities:", error);

@@ -730,7 +730,7 @@ const ActionMenu = ({ row, tableData, setTableData }) => {
       )}
       
       {/* Update Chapter Test button */}
-      <Link href={`/onboarding/course/updatechaptertest/${row.original.id}?school_id=${schoolId_url || row.original.school_id || ''}&section_id=${row.original.sections?.[0]?.section_id || ''}`} passHref>
+      <Link href={`/onboarding/course/updatechaptertest/${row.original.id}?school_id=${schoolId_url || row.original.school_id || ''}`} passHref>
         <button 
           className="update-chapter-test-btn" 
           style={{
@@ -743,13 +743,6 @@ const ActionMenu = ({ row, tableData, setTableData }) => {
             cursor: 'pointer',
             fontSize: '12px',
             marginRight: '8px'
-          }}
-          onClick={() => {
-            console.log('Course sections:', row.original.sections);
-            console.log('First section ID:', row.original.sections?.[0]?.section_id);
-            console.log('School ID URL:', schoolId_url);
-            console.log('School ID from course:', row.original.school_id);
-            console.log('Full URL will be:', `/onboarding/course/updatechaptertest/${row.original.id}?school_id=${schoolId_url || row.original.school_id || ''}&section_id=${row.original.sections?.[0]?.section_id || ''}`);
           }}
         >
           Update Chapter
