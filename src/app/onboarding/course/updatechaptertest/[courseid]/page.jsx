@@ -74,9 +74,9 @@ export default function UpdateChapterTest({ params }) {
                 }))
                 .filter(chapter => {
                   // Don't show locked chapters
-                  if (chapter.is_locked) {
-                    return false;
-                  }
+                  // if (chapter.is_locked) {
+                  //   return false;
+                  // }
                   
                   // Check if chapter has CLT and CRQ (chapter-level tests)
                   const hasCLT = chapter.quizzes.some(quiz => quiz.includes('CLT'));
