@@ -1,35 +1,4 @@
-
-// /** @type {import('next').NextConfig} */
-// const nextConfig = {
-//   experimental: {
-//     missingSuspenseWithCSRBailout: false,
-//   },
-//   images: {
-//     domains: ['api.acadally.com'],
-// },
-
-
-//   webpack: (config, { isServer, webpack }) => {
-//     if (!isServer) {  // Only add ProvidePlugin on the client-side
-//       config.plugins.push(
-//         new webpack.ProvidePlugin({
-//           $: 'jquery',
-//           jQuery: 'jquery',
-//           'window.jQuery': 'jquery',
-//         })
-//       );
-//     }
-//     return config;
-//   },
-// };
-
-// export default nextConfig;
-
-
-
-
-
-
+import withPWA from 'next-pwa';
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -78,7 +47,12 @@ images: {
   },
 };
 
-export default nextConfig;
+export default withPWA({
+  dest: 'public',
+  register: true,
+  skipWaiting: true,
+  disable: process.env.NODE_ENV === 'development',
+})(nextConfig);
 
 
 
