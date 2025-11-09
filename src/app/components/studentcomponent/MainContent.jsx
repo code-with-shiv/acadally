@@ -41,6 +41,7 @@ import { useVasSubscriptionPay } from "../../components/studentcomponent/student
 import ResourceSuccessPopupVas from "../../components/studentcomponent/modal/ResourceSuccessVas";
 import UpgradePlanPopup from "../../components/studentcomponent/modal/UpgradeSubscriptionPopup";
 import { useUpgradeSubscription } from "../../components/studentcomponent/studentapi/useUpgradeSubscription";
+import { createPortal } from "react-dom";
 const MainContent = ({ courseId, studentId }) => {
   const [isLoader, setIsLoader] = useState(false);
   const router = useRouter();
@@ -57,39 +58,39 @@ const MainContent = ({ courseId, studentId }) => {
   const [isLoaderApi, setIsLoaderApi] = useState(false);
 
 
-  
-                  const [aiOpen, setAiOpen] = useState(false);
-                  const [upgradePlanPopup, setUpgradePlanPopup] = useState(false);
-                        const [showUpgardePopup, setShowUpgradePopup] = useState(false);
-                        const [upgradeSuccessfulPopup, setUpgradeSuccessfulPopup] = useState(false);
-                        const [acadAllyProPopup, setAcadAllyProPopup] = useState(false);
-                   const [showPlanPopup, setShowPlanPopup] = useState(false);
-                   const [resourceSuccessPopUp, setResourceSuccessPopUp] = useState(false);
-                    const [allyIconUpdateTrigger, setAllyIconUpdateTrigger] = useState(0);
-                    const [userData, setUserData] = useState(null);
-                      const resourcesuccessPopupRef = useRef(null);
-                      const [reCallUserData, setReCallUserData] = useState(0);
-                        const [chatIconUrl, setChatIconUrl] = useState(null);
-                  
-                  
-                        
-                          useEffect(() => {
-                            // Only add if not already present
-                            if (!document.getElementById("razorpay-sdk")) {
-                              const script = document.createElement("script");
-                              script.id = "razorpay-sdk";
-                              script.src = "https://checkout.razorpay.com/v1/checkout.js";
-                              script.async = true;
-                              document.body.appendChild(script);
-                            }
-                          }, []);
-                       
-                         const formatDate = (timestamp) => {
-                           if (!timestamp) return "-";
-                           return dayjs.unix(timestamp).format("DD MMM YYYY");
-                         };
 
-                         
+  const [aiOpen, setAiOpen] = useState(false);
+  const [upgradePlanPopup, setUpgradePlanPopup] = useState(false);
+  const [showUpgardePopup, setShowUpgradePopup] = useState(false);
+  const [upgradeSuccessfulPopup, setUpgradeSuccessfulPopup] = useState(false);
+  const [acadAllyProPopup, setAcadAllyProPopup] = useState(false);
+  const [showPlanPopup, setShowPlanPopup] = useState(false);
+  const [resourceSuccessPopUp, setResourceSuccessPopUp] = useState(false);
+  const [allyIconUpdateTrigger, setAllyIconUpdateTrigger] = useState(0);
+  const [userData, setUserData] = useState(null);
+  const resourcesuccessPopupRef = useRef(null);
+  const [reCallUserData, setReCallUserData] = useState(0);
+  const [chatIconUrl, setChatIconUrl] = useState(null);
+
+
+
+  useEffect(() => {
+    // Only add if not already present
+    if (!document.getElementById("razorpay-sdk")) {
+      const script = document.createElement("script");
+      script.id = "razorpay-sdk";
+      script.src = "https://checkout.razorpay.com/v1/checkout.js";
+      script.async = true;
+      document.body.appendChild(script);
+    }
+  }, []);
+
+  const formatDate = (timestamp) => {
+    if (!timestamp) return "-";
+    return dayjs.unix(timestamp).format("DD MMM YYYY");
+  };
+
+
   function calculateRemainingAmount(
     currentStart,
     currentEnd,
@@ -110,83 +111,83 @@ const MainContent = ({ courseId, studentId }) => {
       (remainingSeconds / totalSeconds) * discounted_price;
     return Math.round(remainingAmount);
   }
-                          
-                            const { handlePayNowUpgrade, isApiLoaderUp } = useUpgradeSubscription({
-                              onSuccess: (plan) => {
-                                setPlanData(plan);
-                                setUpgradeSuccessfulPopup(true);
-                                setUpgradePlanPopup(false);
-                              },
-                              onError: (msg, endpoint, param = null) => {
-                                showApiError(endpoint, msg, param);
-                                console.error(endpoint, msg);
-                              },
-                              onUserUpdate: (user) => setReCallUserData((prev) => (prev === 1 ? 0 : 1)),
-                              getPlans: () => isSubscriptionsData?.data?.available_plans || [],
-                              getCurrentSubscriptionId: () =>
-                                isSubscriptionsData?.data?.current_plan?.subscription_id,
-                              getUserData: () => userData,
-                              onClosePopup: () => setUpgradePlanPopup(false),
-                            });
-                          
 
-                  
-                        const { handlePayNow: handleVasPayNow, isApiLoader: isVasApiLoader } =
-                            useVasSubscriptionPay({
-                              onSuccess: () => { 
-                                setAcadAllyProPopup(false);
-                                setShowUpgradePopup(false);
-                                // Handle success (e.g., show a success popup, refresh user data, etc.)
-                                setReCallUserData((prev) => (prev === 1 ? 0 : 1));
-                                setShowFlashcard(false);
-                                setResourceSuccessPopUp(true);
-                                setShowPlanPopup(false);
-                                setTimeout(() => {
-                                  // setRecallResource((prev) => (prev === 1 ? 0 : 1));
-                                  setResourceSuccessPopUp(false);
-                                }, 1000);
-                              },
-                              onError: (msg, endpoint, param) => {
-                                // showApiError(endpoint, msg, param);
-                              },
-                            });
-                  
-                      const fetchAllyIcon = async () => {
-                        try {
-                          const iconData = await getStudentAllyIcon();
-                          if (iconData?.status?.toLowerCase() === 'success' && iconData?.data) {
-                            setChatIconUrl(iconData.data); // Set the URL from the data field
-                          }
-                      
-                          
-                        } catch (error) {
-                          console.error("Failed to fetch ally icon:", error);
-                        }
-                      };
-                      
-                      
-                      useEffect(() => {
-                          fetchAllyIcon();
-                      }, [allyIconUpdateTrigger]); // Runs when userData changes
-                      
-                  
-                      
-                        useEffect(() => {
-                          function handleClickOutside(event) {
-                            if (
-                              resourcesuccessPopupRef.current &&
-                              !resourcesuccessPopupRef.current.contains(event.target)
-                            ) {
-                              setResourceSuccessPopUp(false);
-                            }
-                          }
-                          if (resourceSuccessPopUp) {
-                            document.addEventListener("mousedown", handleClickOutside);
-                          }
-                          return () => {
-                            document.removeEventListener("mousedown", handleClickOutside);
-                          };
-                        }, [resourceSuccessPopUp]);
+  const { handlePayNowUpgrade, isApiLoaderUp } = useUpgradeSubscription({
+    onSuccess: (plan) => {
+      setPlanData(plan);
+      setUpgradeSuccessfulPopup(true);
+      setUpgradePlanPopup(false);
+    },
+    onError: (msg, endpoint, param = null) => {
+      showApiError(endpoint, msg, param);
+      console.error(endpoint, msg);
+    },
+    onUserUpdate: (user) => setReCallUserData((prev) => (prev === 1 ? 0 : 1)),
+    getPlans: () => isSubscriptionsData?.data?.available_plans || [],
+    getCurrentSubscriptionId: () =>
+      isSubscriptionsData?.data?.current_plan?.subscription_id,
+    getUserData: () => userData,
+    onClosePopup: () => setUpgradePlanPopup(false),
+  });
+
+
+
+  const { handlePayNow: handleVasPayNow, isApiLoader: isVasApiLoader } =
+    useVasSubscriptionPay({
+      onSuccess: () => {
+        setAcadAllyProPopup(false);
+        setShowUpgradePopup(false);
+        // Handle success (e.g., show a success popup, refresh user data, etc.)
+        setReCallUserData((prev) => (prev === 1 ? 0 : 1));
+        setShowFlashcard(false);
+        setResourceSuccessPopUp(true);
+        setShowPlanPopup(false);
+        setTimeout(() => {
+          // setRecallResource((prev) => (prev === 1 ? 0 : 1));
+          setResourceSuccessPopUp(false);
+        }, 1000);
+      },
+      onError: (msg, endpoint, param) => {
+        // showApiError(endpoint, msg, param);
+      },
+    });
+
+  const fetchAllyIcon = async () => {
+    try {
+      const iconData = await getStudentAllyIcon();
+      if (iconData?.status?.toLowerCase() === 'success' && iconData?.data) {
+        setChatIconUrl(iconData.data); // Set the URL from the data field
+      }
+
+
+    } catch (error) {
+      console.error("Failed to fetch ally icon:", error);
+    }
+  };
+
+
+  useEffect(() => {
+    fetchAllyIcon();
+  }, [allyIconUpdateTrigger]); // Runs when userData changes
+
+
+
+  useEffect(() => {
+    function handleClickOutside(event) {
+      if (
+        resourcesuccessPopupRef.current &&
+        !resourcesuccessPopupRef.current.contains(event.target)
+      ) {
+        setResourceSuccessPopUp(false);
+      }
+    }
+    if (resourceSuccessPopUp) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [resourceSuccessPopUp]);
 
   const showApiError = (apiUrl, error, requestData = null) => {
     let msg = `API Error: ${apiUrl}`;
@@ -459,9 +460,9 @@ const MainContent = ({ courseId, studentId }) => {
         style={{
           top:
             userData &&
-            userData.is_b2c == true &&
-            userData.free == true &&
-            userData.subscription_id == null
+              userData.is_b2c == true &&
+              userData.free == true &&
+              userData.subscription_id == null
               ? "120px"
               : undefined,
         }}
@@ -590,9 +591,9 @@ const MainContent = ({ courseId, studentId }) => {
         style={{
           top:
             userData &&
-            userData.is_b2c == true &&
-            userData.free == true &&
-            userData.subscription_id == null
+              userData.is_b2c == true &&
+              userData.free == true &&
+              userData.subscription_id == null
               ? "120px"
               : undefined,
         }}
@@ -716,12 +717,12 @@ const MainContent = ({ courseId, studentId }) => {
 
       {isSubscriptionsPopup && (
         <SubscriptionPopup
-    open={isSubscriptionsPopup}
-    onClose={() => setIsSubscriptionsPopup(false)}
-    plansData={isSubscriptionsData.data}
-    onPayNow={(planId,appliedCoupon,amount) => {
-      handlePayNow(planId,appliedCoupon,amount);
-    }}
+          open={isSubscriptionsPopup}
+          onClose={() => setIsSubscriptionsPopup(false)}
+          plansData={isSubscriptionsData.data}
+          onPayNow={(planId, appliedCoupon, amount) => {
+            handlePayNow(planId, appliedCoupon, amount);
+          }}
         />
       )}
 
@@ -738,36 +739,36 @@ const MainContent = ({ courseId, studentId }) => {
 
 
 
-        <AcadallyProPopup
-                open={acadAllyProPopup}
-                onClose={() => setAcadAllyProPopup(false)}
-                setShowPlanPopup={setShowPlanPopup}
-                handleVasPayNow={handleVasPayNow}
-                isVasApiLoader={isVasApiLoader}
-        />
+      <AcadallyProPopup
+        open={acadAllyProPopup}
+        onClose={() => setAcadAllyProPopup(false)}
+        setShowPlanPopup={setShowPlanPopup}
+        handleVasPayNow={handleVasPayNow}
+        isVasApiLoader={isVasApiLoader}
+      />
 
 
 
-        <ChatBotOpen
-          aiOpen={aiOpen}
-          onClick={() => setAiOpen(true)}
-          // title="Chat with AI Assistant"
-          ariaLabel="Toggle AI chat"
-          chatIconUrl={chatIconUrl}
-        />
+      <ChatBotOpen
+        aiOpen={aiOpen}
+        onClick={() => setAiOpen(true)}
+        // title="Chat with AI Assistant"
+        ariaLabel="Toggle AI chat"
+        chatIconUrl={chatIconUrl}
+      />
 
-      <ChatBotScreen isOpen={aiOpen} onToggle={() => setAiOpen(!aiOpen)} chatIconUrl={chatIconUrl} onAllyIconUpdate={() => setAllyIconUpdateTrigger(prev => prev + 1)} setAcadAllyProPopup ={setAcadAllyProPopup} userData={userData} setIsSubscriptionsPopup={setIsSubscriptionsPopup} 
-      setUpgradePlanPopup={setUpgradePlanPopup}
-        />
-
-
-<ResourceSuccessPopupVas
-          isOpen={resourceSuccessPopUp}
-  onClose={() => setResourceSuccessPopUp(false)}
-        />
+      <ChatBotScreen isOpen={aiOpen} onToggle={() => setAiOpen(!aiOpen)} chatIconUrl={chatIconUrl} onAllyIconUpdate={() => setAllyIconUpdateTrigger(prev => prev + 1)} setAcadAllyProPopup={setAcadAllyProPopup} userData={userData} setIsSubscriptionsPopup={setIsSubscriptionsPopup}
+        setUpgradePlanPopup={setUpgradePlanPopup}
+      />
 
 
-{upgradePlanPopup && (
+      <ResourceSuccessPopupVas
+        isOpen={resourceSuccessPopUp}
+        onClose={() => setResourceSuccessPopUp(false)}
+      />
+
+
+      {upgradePlanPopup && (
         // <UpgradePlanPopup
         //   open={upgradePlanPopup}
         //   onClose={() => setUpgradePlanPopup(false)}
@@ -789,22 +790,22 @@ const MainContent = ({ courseId, studentId }) => {
           selectedPlan={selectedPlan}
           onSelectPlan={handlePlanSelect}
           // onPayNow={handlePayNow}
-          onPayNow={(new_plan_id,appliedCoupon,amount) =>
-            handlePayNowUpgrade(new_plan_id,appliedCoupon, amount)
+          onPayNow={(new_plan_id, appliedCoupon, amount) =>
+            handlePayNowUpgrade(new_plan_id, appliedCoupon, amount)
           }
           formatDate={formatDate}
           calculateRemainingAmount={calculateRemainingAmount}
         />
       )}
 
-{upgradeSuccessfulPopup && planData && (
+      {upgradeSuccessfulPopup && planData && (
         <SubscriptionSuccessPopup
           open={upgradeSuccessfulPopup}
           onClose={() => setUpgradeSuccessfulPopup(false)}
           plan={planData}
           type="upgrade"
         />
-      )} 
+      )}
 
 
       {/* Popups Section */}
@@ -843,7 +844,7 @@ const MainContent = ({ courseId, studentId }) => {
   /* Readiness Popup */
 }
 const ReadinessPopupBox = ({ handleClosePopup }) => (
-  <div className="popup-overlay">
+  createPortal(<div style={{ zIndex: 10000 }} className="popup-overlay">
     <div className="popup-box">
       <div className="popup-header">
         <h2>Readiness</h2>
@@ -883,14 +884,14 @@ const ReadinessPopupBox = ({ handleClosePopup }) => (
         </div>
       </div>
     </div>
-  </div>
+  </div>, document.body)
 );
 
 {
   /* Quest Popup */
 }
 const QuestPopupBox = ({ handleClosePopup }) => (
-  <div className="popup-overlay">
+  createPortal(<div style={{ zIndex: 10000 }} className="popup-overlay">
     <div className="popup-box">
       <div className="popup-header">
         <h2>Quest</h2>
@@ -923,7 +924,7 @@ const QuestPopupBox = ({ handleClosePopup }) => (
         </div>
       </div>
     </div>
-  </div>
+  </div>, document.body)
 );
 
 {
@@ -934,7 +935,7 @@ const MilestonePopupBox = ({
   userData,
   handleChapterClick,
 }) => (
-  <div className="popup-overlay">
+  createPortal(<div style={{ zIndex: 10000 }} className="popup-overlay">
     <div className="popup-box">
       <div className="popup-header">
         <h2>Milestone</h2>
@@ -979,14 +980,14 @@ const MilestonePopupBox = ({
         </div>
       </div>
     </div>
-  </div>
+  </div>, document.body)
 );
 
 {
   /* Booster Popup */
 }
 const MagicLampPopupBox = ({ handleClosePopup }) => (
-  <div className="popup-overlay">
+  createPortal(<div style={{ zIndex: 10000 }} className="popup-overlay">
     <div
       className="popup-box"
       style={{
@@ -1038,14 +1039,14 @@ const MagicLampPopupBox = ({ handleClosePopup }) => (
         </div>
       </div>
     </div>
-  </div>
+  </div>, document.body)
 );
 
 {
   /*  Sapling Popup  */
 }
 const SaplingPopupBox = ({ handleClosePopup }) => (
-  <div className="popup-overlay">
+  createPortal(<div style={{ zIndex: 10000 }} className="popup-overlay">
     <div className="popup-box">
       <div className="popup-header">
         <h2>Beginner</h2>
@@ -1088,14 +1089,14 @@ const SaplingPopupBox = ({ handleClosePopup }) => (
         </div>
       </div>
     </div>
-  </div>
+  </div>, document.body)
 );
 
 {
   /* Developing Popup */
 }
 const PlantPopupBox = ({ handleClosePopup }) => (
-  <div className="popup-overlay">
+  createPortal(<div style={{ zIndex: 10000 }} className="popup-overlay">
     <div className="popup-box">
       <div className="popup-header">
         <h2>Developing</h2>
@@ -1138,14 +1139,14 @@ const PlantPopupBox = ({ handleClosePopup }) => (
         </div>
       </div>
     </div>
-  </div>
+  </div>, document.body)
 );
 
 {
   /* Proficient Popup */
 }
 const TreePopupBox = ({ handleClosePopup }) => (
-  <div className="popup-overlay">
+  createPortal(<div style={{ zIndex: 10000 }} className="popup-overlay">
     <div className="popup-box">
       <div className="popup-header">
         <h2>Proficient</h2>
@@ -1188,14 +1189,14 @@ const TreePopupBox = ({ handleClosePopup }) => (
         </div>
       </div>
     </div>
-  </div>
-);
+  </div>, document.body)
+)
 
 {
   /* Proficient Popup */
 }
 const MasterPopupBox = ({ handleClosePopup, userData, handleChapterClick }) => (
-  <div className="popup-overlay">
+  createPortal(<div style={{ zIndex: 10000 }} className="popup-overlay">
     <div className="popup-box">
       <div className="popup-header">
         <h2>Master</h2>
@@ -1242,7 +1243,7 @@ const MasterPopupBox = ({ handleClosePopup, userData, handleChapterClick }) => (
         </div>
       </div>
     </div>
-  </div>
+  </div>, document.body)
 );
 
 export default MainContent;

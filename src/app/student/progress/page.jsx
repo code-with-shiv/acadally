@@ -18,6 +18,7 @@ import Bookrocket from "../../../../public/images/studentimg/bookrocket.svg";
 import ErrorPopup from "../../components/studentcomponent/modal/ErrorPopup";
 import { reportIssueApi } from "../../components/studentcomponent/studentapi/reportIssueApi";
 import BuyGems from "../../components/studentcomponent/modal/BuyGems";
+import { createPortal } from "react-dom";
 
 export default function StudentWeb() {
   const searchParams = useSearchParams();
@@ -124,7 +125,7 @@ export default function StudentWeb() {
     };
     fetchUserDetails();
   }, []);
-  
+
   useEffect(() => {
     chapterIdparam ? setChapterId(chapterIdparam) : 0;
     courseIdparam ? setNewCourseId(courseIdparam) : 0;
@@ -315,7 +316,7 @@ export default function StudentWeb() {
       setBuyMoreGems(moreGems);
     }
   };
-const handleOverlayClick = (e) => {
+  const handleOverlayClick = (e) => {
     if (e.target.classList.contains("popup-overlay")) {
       setIsPopupOpenBuy(false);
       setCallBuyHome(false);
@@ -400,13 +401,12 @@ const handleOverlayClick = (e) => {
       />
 
       <div
-        className={`main-right-container ${
-          isSidebarCollapsed ? "collapsed" : ""
-        }`}
+        className={`main-right-container ${isSidebarCollapsed ? "collapsed" : ""
+          }`}
       >
         {activeTab == "progress" &&
-        progressData &&
-        progressData?.status?.toLowerCase() == "success" ? (
+          progressData &&
+          progressData?.status?.toLowerCase() == "success" ? (
           <Progress
             progressData={progressData}
             courseId={courseId}
@@ -455,7 +455,7 @@ const handleOverlayClick = (e) => {
       </div>
 
       {freeTrialBtc2 && (
-        <div className="modal-overlay">
+        createPortal(<div style={{ zIndex: 10000 }} className="modal-overlay">
           <div className="b2c-modalPopup">
             <div className="popup-header">
               <h2></h2>
@@ -492,7 +492,7 @@ const handleOverlayClick = (e) => {
               <button className="understood-btn">Subscribe Now</button>
             </div>
           </div>
-        </div>
+        </div>, document.body)
       )}
       {/* {isPopupOpenBuy && (
         <div className="popup-overlay">
@@ -608,16 +608,16 @@ const handleOverlayClick = (e) => {
       )} */}
 
       <BuyGems
-  isOpen={isPopupOpenBuy}
-  handleOverlayClick={handleOverlayClick}
-  gemCount={gemCount}
-  handleGemChange={handleGemChange}
-  buyStatus={buyStatus}
-  buyMoreGems={buyMoreGems}
-  remainingCoinsStatus={remainingCoinsStatus}
-  setGemCount={setGemCount}
-  handleBuyGemsFromCoins={handleBuyGemsFromCoins}
-/>
+        isOpen={isPopupOpenBuy}
+        handleOverlayClick={handleOverlayClick}
+        gemCount={gemCount}
+        handleGemChange={handleGemChange}
+        buyStatus={buyStatus}
+        buyMoreGems={buyMoreGems}
+        remainingCoinsStatus={remainingCoinsStatus}
+        setGemCount={setGemCount}
+        handleBuyGemsFromCoins={handleBuyGemsFromCoins}
+      />
 
       {showErrorPopup && (
         <ErrorPopup
@@ -629,7 +629,7 @@ const handleOverlayClick = (e) => {
       )}
 
       {infoCoin && (
-        <div className="popup-overlay">
+        createPortal(<div style={{ zIndex: 10000 }} className="popup-overlay">
           <div
             className="popup-box bg-gradian backgroundImage2"
             ref={infoCoinPopupRef}
@@ -681,10 +681,10 @@ const handleOverlayClick = (e) => {
               </button>
             </div>
           </div>
-        </div>
+        </div>, document.body)
       )}
       {infoGems && (
-        <div className="popup-overlay">
+        createPortal(<div style={{ zIndex: 10000 }} className="popup-overlay">
           <div
             className="popup-box bg-gradian backgroundImage3"
             ref={infoGemsPopupRef}
@@ -738,7 +738,7 @@ const handleOverlayClick = (e) => {
               </button>
             </div>
           </div>
-        </div>
+        </div>, document.body)
       )}
     </div>
   );

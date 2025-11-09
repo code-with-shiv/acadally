@@ -35,6 +35,7 @@ import ShowPlanPopupVas from "../../components/studentcomponent/modal/ShowPlanPo
 import ReviewLimitReached from "../../../../public/images/studentimg/reviewlimitreached.svg";
 import UpgradePlanPopup from "../../components/studentcomponent/modal/UpgradeSubscriptionPopup";
 import { useUpgradeSubscription } from "../../components/studentcomponent/studentapi/useUpgradeSubscription";
+import { createPortal } from "react-dom";
 const RevisionZone = ({
   userData,
   myRevisionTests,
@@ -77,7 +78,7 @@ const RevisionZone = ({
   const [planData, setPlanData] = useState(null);
   const [selectedPlan, setSelectedPlan] = useState("yearly");
   const resourcesuccessPopupRef = useRef(null);
-  const[freeLimitReached,setFreeLimitReached]=useState(false)
+  const [freeLimitReached, setFreeLimitReached] = useState(false)
   const [upgradePlanPopup, setUpgradePlanPopup] = useState(false);
   useEffect(() => {
     function handleClickOutside(event) {
@@ -147,40 +148,40 @@ const RevisionZone = ({
     });
 
 
-    const { handlePayNowUpgrade, isApiLoaderUp } = useUpgradeSubscription({
-        onSuccess: (plan) => {
-          setPlanData(plan);
-          setUpgradeSuccessfulPopup(true);
-          setUpgradePlanPopup(false);
-          setReCallUserData((prev) => (prev === 1 ? 0 : 1));
-        setRstudentRecall((prev) => (prev == 0 ? 1 : 0));
-        },
-        onError: (msg, endpoint, param = null) => {
-          showApiError(endpoint, msg, param);
-          console.error(endpoint, msg);
-        },
-        onUserUpdate: (user) => setReCallUserData((prev) => (prev === 1 ? 0 : 1)),
-        getPlans: () => isSubscriptionsData?.data?.available_plans || [],
-        getCurrentSubscriptionId: () =>
-          isSubscriptionsData?.data?.current_plan?.subscription_id,
-        getUserData: () => userData,
-        onClosePopup: () => setUpgradePlanPopup(false),
-      });
+  const { handlePayNowUpgrade, isApiLoaderUp } = useUpgradeSubscription({
+    onSuccess: (plan) => {
+      setPlanData(plan);
+      setUpgradeSuccessfulPopup(true);
+      setUpgradePlanPopup(false);
+      setReCallUserData((prev) => (prev === 1 ? 0 : 1));
+      setRstudentRecall((prev) => (prev == 0 ? 1 : 0));
+    },
+    onError: (msg, endpoint, param = null) => {
+      showApiError(endpoint, msg, param);
+      console.error(endpoint, msg);
+    },
+    onUserUpdate: (user) => setReCallUserData((prev) => (prev === 1 ? 0 : 1)),
+    getPlans: () => isSubscriptionsData?.data?.available_plans || [],
+    getCurrentSubscriptionId: () =>
+      isSubscriptionsData?.data?.current_plan?.subscription_id,
+    getUserData: () => userData,
+    onClosePopup: () => setUpgradePlanPopup(false),
+  });
 
   const { handlePayNow, isApiLoader } = useSubscriptionPayment({
     onSuccess: (plan) => {
-     
 
-      
-        setRstudentRecall((prev) => (prev == 0 ? 1 : 0))
+
+
+      setRstudentRecall((prev) => (prev == 0 ? 1 : 0))
       setShowFlashcard(false);
       setReCallUserData((prev) => (prev === 1 ? 0 : 1));
-      
+
       setIsSubscriptionsPopup(false);
       setPlanData(plan);
 
       setSubscribeSuccessfulPopup(true);
-       moengage.track_event("subscription_successful", {
+      moengage.track_event("subscription_successful", {
         user_id: userData?.student_id || "",
         platform: "Web",
       });
@@ -246,80 +247,80 @@ const RevisionZone = ({
   };
 
   const handleCreateRevisionTestLimit = () => {
-   if (myRevisionTests?.max_revision_count_reached === true) {
-    setFreeLimitReached(true);
-    return; // Exit early, don't proceed with test creation
-  }
+    if (myRevisionTests?.max_revision_count_reached === true) {
+      setFreeLimitReached(true);
+      return; // Exit early, don't proceed with test creation
+    }
   }
 
   const handleBuyPlan = () => {
-if(userData?.is_b2c === true){
-    if (userData?.is_b2c === true &&  userData?.plan_access?.unlimited_revision_access === false) {
-      // B2C user without valid plan - show subscription popup
-      // setUpgradePlanPopup
-      const plans = isSubscriptionsData?.data?.available_plans || [];
-      let highestPlan = "yearly";
-      if (plans.length) {
-        const order = { yearly: 3, half_yearly: 2, quarterly: 1 };
-        highestPlan =
-          plans
-            .slice()
-            .sort((a, b) => (order[b.name] || 0) - (order[a.name] || 0))[0]
-            ?.name || "yearly";
-      }
-      setSelectedPlan(highestPlan);
+    if (userData?.is_b2c === true) {
+      if (userData?.is_b2c === true && userData?.plan_access?.unlimited_revision_access === false) {
+        // B2C user without valid plan - show subscription popup
+        // setUpgradePlanPopup
+        const plans = isSubscriptionsData?.data?.available_plans || [];
+        let highestPlan = "yearly";
+        if (plans.length) {
+          const order = { yearly: 3, half_yearly: 2, quarterly: 1 };
+          highestPlan =
+            plans
+              .slice()
+              .sort((a, b) => (order[b.name] || 0) - (order[a.name] || 0))[0]
+              ?.name || "yearly";
+        }
+        setSelectedPlan(highestPlan);
 
-      // B2C user without valid plan - show appropriate popup based on subscription status
-      if(userData?.subscription_id != null && userData?.plan_access?.unlimited_revision_access == false){
-        setUpgradePlanPopup(true);
-      }else{
+        // B2C user without valid plan - show appropriate popup based on subscription status
+        if (userData?.subscription_id != null && userData?.plan_access?.unlimited_revision_access == false) {
+          setUpgradePlanPopup(true);
+        } else {
 
-      if (userData?.is_valid_plan === false && userData?.subscription_id == null) {
-        setFreeTrialBtcNew1(true);
-      } else {
-        setIsSubscriptionEndedPopUp(true);
+          if (userData?.is_valid_plan === false && userData?.subscription_id == null) {
+            setFreeTrialBtcNew1(true);
+          } else {
+            setIsSubscriptionEndedPopUp(true);
+          }
+        }
+        return; // Exit early, don't proceed with test creation
       }
     }
-      return; // Exit early, don't proceed with test creation
-    }
-  }
-  else{
+    else {
       setAcadAllyProPopup(true);
       return;
-  }
+    }
   }
 
   const handleCreateRevisionTest = () => {
-    if(userData?.is_b2c === true){
-    if (userData?.is_b2c === true &&  userData?.plan_access?.unlimited_revision_access === false) {
-      // B2C user without valid plan - show subscription popup
-      // setUpgradePlanPopup
-      const plans = isSubscriptionsData?.data?.available_plans || [];
-      let highestPlan = "yearly";
-      if (plans.length) {
-        const order = { yearly: 3, half_yearly: 2, quarterly: 1 };
-        highestPlan =
-          plans
-            .slice()
-            .sort((a, b) => (order[b.name] || 0) - (order[a.name] || 0))[0]
-            ?.name || "yearly";
-      }
-      setSelectedPlan(highestPlan);
+    if (userData?.is_b2c === true) {
+      if (userData?.is_b2c === true && userData?.plan_access?.unlimited_revision_access === false) {
+        // B2C user without valid plan - show subscription popup
+        // setUpgradePlanPopup
+        const plans = isSubscriptionsData?.data?.available_plans || [];
+        let highestPlan = "yearly";
+        if (plans.length) {
+          const order = { yearly: 3, half_yearly: 2, quarterly: 1 };
+          highestPlan =
+            plans
+              .slice()
+              .sort((a, b) => (order[b.name] || 0) - (order[a.name] || 0))[0]
+              ?.name || "yearly";
+        }
+        setSelectedPlan(highestPlan);
 
-      // B2C user without valid plan - show appropriate popup based on subscription status
-      if(userData?.subscription_id != null && userData?.plan_access?.unlimited_revision_access == false){
-        setUpgradePlanPopup(true);
-      }else{
+        // B2C user without valid plan - show appropriate popup based on subscription status
+        if (userData?.subscription_id != null && userData?.plan_access?.unlimited_revision_access == false) {
+          setUpgradePlanPopup(true);
+        } else {
 
-      if (userData?.is_valid_plan === false && userData?.subscription_id == null) {
-        setFreeTrialBtcNew1(true);
-      } else {
-        setIsSubscriptionEndedPopUp(true);
+          if (userData?.is_valid_plan === false && userData?.subscription_id == null) {
+            setFreeTrialBtcNew1(true);
+          } else {
+            setIsSubscriptionEndedPopUp(true);
+          }
+        }
+        return; // Exit early, don't proceed with test creation
       }
     }
-      return; // Exit early, don't proceed with test creation
-    }
-  }
     setShowCreatePopup(true);
     setCurrentStep(1);
     setSelectedSubject("");
@@ -595,24 +596,22 @@ if(userData?.is_b2c === true){
             (ch) => ch.chapter_id === sectionId
           );
           const actualSectionId = sectionId;
-              if(testtext == "review") {
+          if (testtext == "review") {
+            router.push(
+              `/student/revisionreview?tabvalue=${activeTab}&revid=${rev_id}&section_id=${actualSectionId}&review_name=${review_name}&subject_name=${encodeURIComponent(
+                subjectName
+              )}`
+            );
 
-                        router.push(
-                              `/student/revisionreview?tabvalue=${activeTab}&revid=${rev_id}&section_id=${actualSectionId}&review_name=${review_name}&subject_name=${encodeURIComponent(
-                                subjectName
-                              )}`
-                            );
-
-                        return; // Exit early, don't show flashcard
-              }else{
-              router.push(
-                          `/student/revisiontest?tabvalue=${activeTab}&revid=${rev_id}&section_id=${actualSectionId}&review_name=${review_name}&subject_name=${encodeURIComponent(
-                            subjectName
-                          )}`
-                        );
-                        return; // Exit early, don't show flashcard
-              }
-          
+            return; // Exit early, don't show flashcard
+          } else {
+            router.push(
+              `/student/revisiontest?tabvalue=${activeTab}&revid=${rev_id}&section_id=${actualSectionId}&review_name=${review_name}&subject_name=${encodeURIComponent(
+                subjectName
+              )}`
+            );
+            return; // Exit early, don't show flashcard
+          }
         }
         // Store the current revision data
         setCurrentRevId(rev_id);
@@ -648,18 +647,16 @@ if(userData?.is_b2c === true){
           <div className="revision-tabs">
             {userData?.is_b2c !== true && (
               <button
-                className={`revision-tab ${
-                  activeTab === "teacher" ? "active" : ""
-                }`}
+                className={`revision-tab ${activeTab === "teacher" ? "active" : ""
+                  }`}
                 onClick={() => setActiveTab("teacher")}
               >
                 Assigned by Teacher
               </button>
             )}
             <button
-              className={`revision-tab ${
-                activeTab === "revision" ? "active" : ""
-              }`}
+              className={`revision-tab ${activeTab === "revision" ? "active" : ""
+                }`}
               onClick={() => {
                 userData?.is_b2c == false ? setActiveTab("revision") : null;
               }}
@@ -676,10 +673,11 @@ if(userData?.is_b2c === true){
           {(activeTab === "revision" || userData?.is_b2c === true) && (
             <button
               className="revision-create-btn"
-              onClick={() => {myRevisionTests?.max_revision_count_reached === true 
-      ? handleCreateRevisionTestLimit() 
-      : handleCreateRevisionTest()
-  }}
+              onClick={() => {
+                myRevisionTests?.max_revision_count_reached === true
+                  ? handleCreateRevisionTestLimit()
+                  : handleCreateRevisionTest()
+              }}
             >
               <Image
                 src={NewRevisionAdd}
@@ -709,7 +707,7 @@ if(userData?.is_b2c === true){
                         </h3>
                         <p className="revision-test-subtitle">
                           {test.is_open == false ||
-                          test.session_status == "active"
+                            test.session_status == "active"
                             ? `Assigned on: ${formatDate(test.assigned_at)}`
                             : `Submitted on: ${formatDate(test.assigned_at)}`}
                         </p>
@@ -722,10 +720,10 @@ if(userData?.is_b2c === true){
                               <span className="revision-accuracy-percentage-txt">
                                 {test.total_questions > 0
                                   ? Math.round(
-                                      (test.total_correct /
-                                        test.total_questions) *
-                                        100
-                                    )
+                                    (test.total_correct /
+                                      test.total_questions) *
+                                    100
+                                  )
                                   : 0}
                                 %
                               </span>
@@ -848,7 +846,7 @@ if(userData?.is_b2c === true){
                         </h3>
                         <p className="revision-test-subtitle">
                           {test.is_open == false ||
-                          test.session_status == "active"
+                            test.session_status == "active"
                             ? `Assigned on: ${formatDate(test.assigned_at)}`
                             : `Submitted on: ${formatDate(test.assigned_at)}`}
                         </p>
@@ -861,10 +859,10 @@ if(userData?.is_b2c === true){
                               <span className="revision-accuracy-percentage-txt">
                                 {test.total_questions > 0
                                   ? Math.round(
-                                      (test.total_correct /
-                                        test.total_questions) *
-                                        100
-                                    )
+                                    (test.total_correct /
+                                      test.total_questions) *
+                                    100
+                                  )
                                   : 0}
                                 %
                               </span>
@@ -987,143 +985,143 @@ if(userData?.is_b2c === true){
               </div>
             )
           ) : // Show My Revision Tests for B2B users
-          myRevisionTests?.data?.length > 0 ? (
-            myRevisionTests?.data?.map((test) => (
-              <div key={test.rev_id} className="revision-test-card">
-                <div>
-                  <div className="revision-test-header">
-                    <Image
-                      src={getRevisionIcon(test.is_open, test.session_status)}
-                      alt="Revision Icon"
-                      className="revision-header-icon"
-                    />
-                    <div className="revision-test-info">
-                      <h3 className="revision-test-title">{test.test_name}</h3>
-                      <p className="revision-test-subtitle">
-                        {test.is_open == false ||
-                        test.session_status == "active"
-                          ? `Created on: ${formatDate(test.assigned_at)}`
-                          : `Submitted on: ${formatDate(test.assigned_at)}`}
-                      </p>
-                    </div>
+            myRevisionTests?.data?.length > 0 ? (
+              myRevisionTests?.data?.map((test) => (
+                <div key={test.rev_id} className="revision-test-card">
+                  <div>
+                    <div className="revision-test-header">
+                      <Image
+                        src={getRevisionIcon(test.is_open, test.session_status)}
+                        alt="Revision Icon"
+                        className="revision-header-icon"
+                      />
+                      <div className="revision-test-info">
+                        <h3 className="revision-test-title">{test.test_name}</h3>
+                        <p className="revision-test-subtitle">
+                          {test.is_open == false ||
+                            test.session_status == "active"
+                            ? `Created on: ${formatDate(test.assigned_at)}`
+                            : `Submitted on: ${formatDate(test.assigned_at)}`}
+                        </p>
+                      </div>
 
-                    {test.is_open == true &&
-                      test.session_status == "completed" && (
-                        <>
-                          <div className="revision-accuracy-percentage">
-                            <span className="revision-accuracy-percentage-txt">
-                              {test.total_questions > 0
-                                ? Math.round(
+                      {test.is_open == true &&
+                        test.session_status == "completed" && (
+                          <>
+                            <div className="revision-accuracy-percentage">
+                              <span className="revision-accuracy-percentage-txt">
+                                {test.total_questions > 0
+                                  ? Math.round(
                                     (test.total_correct /
                                       test.total_questions) *
-                                      100
+                                    100
                                   )
-                                : 0}
-                              %
-                            </span>
-                            <p
-                              style={{
-                                fontSize: "12px",
-                                color: "#7CB342",
-                                fontWeight: "600",
-                                margin: "0",
+                                  : 0}
+                                %
+                              </span>
+                              <p
+                                style={{
+                                  fontSize: "12px",
+                                  color: "#7CB342",
+                                  fontWeight: "600",
+                                  margin: "0",
+                                }}
+                              >
+                                Accuracy
+                              </p>
+                            </div>
+
+                            <div
+                              className="revision-accuracy-percentage-openflashcard"
+                              style={{ cursor: "pointer", flexShrink: 0, minWidth: "40px", minHeight: "40px" }}
+                              onClick={() => {
+                                // Open flashcard for completed test
+                                const chapterData = chapterList.find(
+                                  (ch) => ch.chapter_id === test.chapter_ids[0]
+                                );
+                                const courseId = chapterData?.course_id;
+                                const sectionId = chapterData?.section_id;
+                                const chapterIdsString =
+                                  test.chapter_ids.join(",");
+                                const subjectName =
+                                  chapterData?.subject_name || "";
+
+                                fetchRevisionFeedback(
+                                  courseId,
+                                  sectionId,
+                                  test.rev_id,
+                                  test.test_name,
+                                  subjectName,
+                                  chapterIdsString,
+                                  "review"
+                                );
                               }}
                             >
-                              Accuracy
-                            </p>
-                          </div>
-
-                          <div
-                            className="revision-accuracy-percentage-openflashcard"
-                            style={{ cursor: "pointer", flexShrink: 0, minWidth: "40px", minHeight: "40px" }}
-                            onClick={() => {
-                              // Open flashcard for completed test
-                              const chapterData = chapterList.find(
-                                (ch) => ch.chapter_id === test.chapter_ids[0]
-                              );
-                              const courseId = chapterData?.course_id;
-                              const sectionId = chapterData?.section_id;
-                              const chapterIdsString =
-                                test.chapter_ids.join(",");
-                              const subjectName =
-                                chapterData?.subject_name || "";
-
-                              fetchRevisionFeedback(
-                                courseId,
-                                sectionId,
-                                test.rev_id,
-                                test.test_name,
-                                subjectName,
-                                chapterIdsString,
-                                "review"
-                              );
-                            }}
-                          >
-                            <Image
-                              src={reviewflashcard}
-                              width={40}
-                              height={40}
-                              style={{ width: "40px", height: "40px", objectFit: "contain" }}
-                            />
-                          </div>
-                        </>
-                      )}
-                    {test.is_open === true &&
-                      test.session_status == "active" && (
-                        <button className="revision-play-icon">
-                          <FaPause />
-                        </button>
-                      )}
+                              <Image
+                                src={reviewflashcard}
+                                width={40}
+                                height={40}
+                                style={{ width: "40px", height: "40px", objectFit: "contain" }}
+                              />
+                            </div>
+                          </>
+                        )}
+                      {test.is_open === true &&
+                        test.session_status == "active" && (
+                          <button className="revision-play-icon">
+                            <FaPause />
+                          </button>
+                        )}
+                    </div>
+                    <div className="revision-topics-list">
+                      {test.chapter_names.map((topic, index) => (
+                        <div key={index} className="revision-topic-item">
+                          <Image
+                            src={RaiseBook}
+                            alt="Raise Book Icon"
+                            className="revision-topic-icon"
+                          />
+                          <span>{topic}</span>
+                        </div>
+                      ))}
+                    </div>
                   </div>
-                  <div className="revision-topics-list">
-                    {test.chapter_names.map((topic, index) => (
-                      <div key={index} className="revision-topic-item">
-                        <Image
-                          src={RaiseBook}
-                          alt="Raise Book Icon"
-                          className="revision-topic-icon"
-                        />
-                        <span>{topic}</span>
-                      </div>
-                    ))}
+                  <div className="revision-action-buttons">
+                    {getActionButtons(
+                      test.is_open,
+                      test.session_status,
+                      test.rev_id,
+                      test.chapter_ids[0],
+                      test.test_name,
+                      test.chapter_ids
+                    )}
                   </div>
                 </div>
-                <div className="revision-action-buttons">
-                  {getActionButtons(
-                    test.is_open,
-                    test.session_status,
-                    test.rev_id,
-                    test.chapter_ids[0],
-                    test.test_name,
-                    test.chapter_ids
-                  )}
+              ))
+            ) : (
+              <div className="revision-empty-state">
+                <div className="progress-chapter-static">
+                  <div className="popup-center">
+                    <Image
+                      src={NoRevision}
+                      alt="Chapter loading"
+                      className="progress-popup-icon"
+                      width={300}
+                      height={300}
+                    />
+                  </div>
+                  <div className="progress-chapter-static-content">
+                    <h3>Hey Explorer!</h3>
+                    <p>You have not created any revision tests yet.</p>
+                  </div>
                 </div>
               </div>
-            ))
-          ) : (
-            <div className="revision-empty-state">
-              <div className="progress-chapter-static">
-                <div className="popup-center">
-                  <Image
-                    src={NoRevision}
-                    alt="Chapter loading"
-                    className="progress-popup-icon"
-                    width={300}
-                    height={300}
-                  />
-                </div>
-                <div className="progress-chapter-static-content">
-                  <h3>Hey Explorer!</h3>
-                  <p>You have not created any revision tests yet.</p>
-                </div>
-              </div>
-            </div>
-          )}
+            )}
         </div>
       </div>
 
       {showCreatePopup && (
-        <div className="popup-overlay">
+        createPortal(<div style={{ zIndex: 10000 }} className="popup-overlay">
           <div
             className="b2c-subscription-action popupHeightResp"
           >
@@ -1172,9 +1170,8 @@ if(userData?.is_b2c === true){
                   {subjects.map((subject) => (
                     <div
                       key={subject.id}
-                      className={`subject-item ${
-                        selectedSubject === subject.name ? "selected" : ""
-                      }`}
+                      className={`subject-item ${selectedSubject === subject.name ? "selected" : ""
+                        }`}
                       onClick={() => handleSubjectSelect(subject.name)}
                     >
                       {subject.name}
@@ -1196,9 +1193,8 @@ if(userData?.is_b2c === true){
                     return (
                       <div
                         key={chapter.id}
-                        className={`revision-chapter-item ${
-                          isSelected ? "selected" : ""
-                        } ${isDisabled ? "disabled" : ""}`}
+                        className={`revision-chapter-item ${isSelected ? "selected" : ""
+                          } ${isDisabled ? "disabled" : ""}`}
                         onClick={() => {
                           if (!isDisabled) {
                             handleChapterSelect(chapter);
@@ -1260,7 +1256,7 @@ if(userData?.is_b2c === true){
               </button>
             </div>
           </div>
-        </div>
+        </div> , document.body)
       )}
       <FlashcardApp
         isOpen={showFlashcard}
@@ -1293,11 +1289,11 @@ if(userData?.is_b2c === true){
           //   handlePayNow(selectedPlan, userData, appliedCoupon)
           // }
           open={isSubscriptionsPopup}
-    onClose={() => setIsSubscriptionsPopup(false)}
-    plansData={isSubscriptionsData.data}
-    onPayNow={(planId,appliedCoupon,amount) => {
-      handlePayNow(planId,appliedCoupon,amount);
-    }}
+          onClose={() => setIsSubscriptionsPopup(false)}
+          plansData={isSubscriptionsData.data}
+          onPayNow={(planId, appliedCoupon, amount) => {
+            handlePayNow(planId, appliedCoupon, amount);
+          }}
         />
       )}
 
@@ -1319,7 +1315,7 @@ if(userData?.is_b2c === true){
           calculateRemainingAmount={calculateRemainingAmount}
         />
       )}
-{upgradeSuccessfulPopup && planData && (
+      {upgradeSuccessfulPopup && planData && (
         <SubscriptionSuccessPopup
           open={upgradeSuccessfulPopup}
           onClose={() => setUpgradeSuccessfulPopup(false)}
@@ -1328,7 +1324,7 @@ if(userData?.is_b2c === true){
         />
       )}
       {freeTrialBtcNew1 && (
-        <div className="modal-overlay">
+        createPortal(<div style={{ zIndex: 10000 }} className="modal-overlay">
           <div className="b2c-modalPopup">
             <div className="popup-header">
               <h2></h2>
@@ -1387,7 +1383,7 @@ if(userData?.is_b2c === true){
               </button>
             </div>
           </div>
-        </div>
+        </div>, document.body)
       )}
 
       {subscribeSuccessfulPopup && planData && (
@@ -1412,13 +1408,13 @@ if(userData?.is_b2c === true){
         setShowPlanPopup={setShowPlanPopup}
       /> */}
 
-        <AcadallyProPopup
-          open={acadAllyProPopup}
-          onClose={() => setAcadAllyProPopup(false)}
-          setShowPlanPopup={setShowPlanPopup}
-          handleVasPayNow={handleVasPayNow}
-          isVasApiLoader={isVasApiLoader}
-        />
+      <AcadallyProPopup
+        open={acadAllyProPopup}
+        onClose={() => setAcadAllyProPopup(false)}
+        setShowPlanPopup={setShowPlanPopup}
+        handleVasPayNow={handleVasPayNow}
+        isVasApiLoader={isVasApiLoader}
+      />
 
       {/* <ShowPlanPopupVas
         open={showPlanPopup}
@@ -1428,7 +1424,7 @@ if(userData?.is_b2c === true){
       /> */}
 
       {isSubscriptionEndedPopUp && (
-        <div className="modal-overlay">
+        createPortal(<div style={{ zIndex: 10000 }} className="modal-overlay">
           <div className="b2c-modalPopup">
             <div className="popup-header">
               <h2></h2>
@@ -1489,11 +1485,11 @@ if(userData?.is_b2c === true){
               </button>
             </div>
           </div>
-        </div>
+        </div>, document.body)
       )}
 
-{freeLimitReached &&(
-<div className="modal-overlay">
+      {freeLimitReached && (
+        createPortal(<div style={{ zIndex: 10000 }} className="modal-overlay">
           <div className="b2c-modalPopup">
             <div className="popup-header">
               <h2>Free Limit Reached!</h2>
@@ -1530,19 +1526,19 @@ if(userData?.is_b2c === true){
               <button
                 className="understood-btn"
                 onClick={() => {
-    setFreeLimitReached(false);
-    handleBuyPlan(); // Add parentheses to call the function
-  }}
+                  setFreeLimitReached(false);
+                  handleBuyPlan(); // Add parentheses to call the function
+                }}
               >
                 Upgrade
               </button>
             </div>
           </div>
-        </div>
+        </div>, document.body)
 
-)}
+      )}
       {resourceSuccessPopUp && (
-        <div className="success-popup-overlay">
+        createPortal(<div style={{ zIndex: 10000 }} className="success-popup-overlay">
           <div
             className="success-popup"
             ref={resourcesuccessPopupRef}
@@ -1562,11 +1558,11 @@ if(userData?.is_b2c === true){
               </p>
             </div>
           </div>
-        </div>
+        </div>, document.body)
       )}
 
-      {isLoader || isApiLoader || isVasApiLoader || isApiLoaderUp? <Loader /> : ""}
-      
+      {isLoader || isApiLoader || isVasApiLoader || isApiLoaderUp ? <Loader /> : ""}
+
     </div>
   );
 };

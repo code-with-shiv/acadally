@@ -5,6 +5,7 @@ import BestValue from "../../../../../public/images/studentimg/bestValue_banner.
 import Originalpriceline from "../../../../../public/images/studentimg/originalpriceline.svg";
 import InfoTooltip from "../../../../../public/images/studentimg/InfoTooltip.svg";
 import axiosInstance from "../../../auth";
+import { createPortal } from "react-dom";
 const SubscriptionPopup = ({ open, onClose, plansData, onPayNow }) => {
   // Move ALL state declarations to the top, before any functions
   const [couponCode, setCouponCode] = useState("");
@@ -164,7 +165,7 @@ const SubscriptionPopup = ({ open, onClose, plansData, onPayNow }) => {
         Math.round(
           ((plan.config.original_price - plan.config.discounted_price) /
             plan.config.original_price) *
-            100
+          100
         )
       )
     );
@@ -182,7 +183,7 @@ const SubscriptionPopup = ({ open, onClose, plansData, onPayNow }) => {
 
   return (
     <>
-      <div className="popup-overlay">
+      createPortal(<div className="popup-overlay" style={{ zIndex: 10000 }}>
         <div className="popup-box" style={{ padding: "0px" }}>
           <div
             className="popup-header"
@@ -214,11 +215,10 @@ const SubscriptionPopup = ({ open, onClose, plansData, onPayNow }) => {
               return (
                 <div
                   key={planName}
-                  className={`b2c-subscription-plan-card ${
-                    planName === "AcadAlly Core"
-                      ? "subscription-plan-core"
-                      : "subscription-plan-smart"
-                  } ${selectedPlan === bestPlan.name ? "selected" : ""}`}
+                  className={`b2c-subscription-plan-card ${planName === "AcadAlly Core"
+                    ? "subscription-plan-core"
+                    : "subscription-plan-smart"
+                    } ${selectedPlan === bestPlan.name ? "selected" : ""}`}
                   onClick={() => handlePlanSelect(bestPlan.name, bestPlan)}
                 >
                   <div className="subscription-plan-header">
@@ -252,10 +252,10 @@ const SubscriptionPopup = ({ open, onClose, plansData, onPayNow }) => {
             </button>
           </div>
         </div>
-      </div>
+      </div>, document.body)
 
       {ShowPlanPopupB2c && selectedPlanData && (
-        <div className="popup-overlay">
+        createPortal(<div className="popup-overlay" style={{ zIndex: 10000 }}>
           <div className="popup-box" style={{ padding: "0px" }}>
             <div
               className="popup-header"
@@ -301,9 +301,8 @@ const SubscriptionPopup = ({ open, onClose, plansData, onPayNow }) => {
                 return (
                   <div
                     key={plan.name}
-                    className={`subscription-card b2c-${
-                      plan.config.plan_type
-                    }-card ${isActive ? "active" : ""}`}
+                    className={`subscription-card b2c-${plan.config.plan_type
+                      }-card ${isActive ? "active" : ""}`}
                     onClick={() => {
                       setSelectedPlanData(plan);
                       setSelectedPlanId(plan.name); // Store the plan ID (like "b2c0001")
@@ -314,8 +313,8 @@ const SubscriptionPopup = ({ open, onClose, plansData, onPayNow }) => {
                         {plan.config.plan_type === "yearly"
                           ? "Yearly"
                           : plan.config.duration_months === 6
-                          ? "Half Yearly"
-                          : "Quarterly"}
+                            ? "Half Yearly"
+                            : "Quarterly"}
                       </h3>
                       <p className="duration">
                         {plan.config.duration_months} Months
@@ -368,19 +367,17 @@ const SubscriptionPopup = ({ open, onClose, plansData, onPayNow }) => {
               <div className="coupon-section" style={{ margin: "0px" }}>
                 <label className="coupon-label">Coupon Code</label>
                 <div
-                  className={`coupon-input-row ${
-                    couponStatus === "success" ? "coupon-applied" : ""
-                  }`}
+                  className={`coupon-input-row ${couponStatus === "success" ? "coupon-applied" : ""
+                    }`}
                 >
                   <input
                     type="text"
-                    className={`coupon-input ${
-                      couponStatus === "success"
-                        ? "success"
-                        : couponStatus === "error"
+                    className={`coupon-input ${couponStatus === "success"
+                      ? "success"
+                      : couponStatus === "error"
                         ? "error"
                         : ""
-                    }`}
+                      }`}
                     placeholder="Enter Code"
                     value={couponCode}
                     onChange={(e) => setCouponCode(e.target.value)}
@@ -544,7 +541,7 @@ const SubscriptionPopup = ({ open, onClose, plansData, onPayNow }) => {
               </button>
             </div>
           </div>
-        </div>
+        </div>, document.body)
       )}
     </>
   );

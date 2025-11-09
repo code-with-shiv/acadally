@@ -31,6 +31,7 @@ import ErrorPopup from "../../components/studentcomponent/modal/ErrorPopup";
 import { reportIssueApi } from "../../components/studentcomponent/studentapi/reportIssueApi";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 import coin from "../../../../public/images/studentimg/Coin.svg";
+import { createPortal } from "react-dom";
 const BoosterQuiz = ({
   homeId,
   startpaaValue,
@@ -180,8 +181,8 @@ const BoosterQuiz = ({
       if (response?.data?.status?.toLowerCase() == "success") {
 
         if (response?.data?.data?.show_first_time_topic_coin == true) {
-            localStorage.setItem("show_first_time_topic_coin", JSON.stringify(response?.data?.data?.show_first_time_topic_coin));
-          }
+          localStorage.setItem("show_first_time_topic_coin", JSON.stringify(response?.data?.data?.show_first_time_topic_coin));
+        }
         if (response?.data?.data?.booster_module.length > 0) {
           setBoosterModule(response?.data?.data?.booster_module);
         }
@@ -231,26 +232,23 @@ const BoosterQuiz = ({
           response.data.data.topic_before == 1 &&
           response.data.data.topic_after == 2
         ) {
-          const url = `/student/advancepaa?id=1&home=${homeId}&start=${startpaaValue}&resourceValue=${resourceValue}&pagestatus=${pageStatus}${
-            luId ? `&lu_id=${luId}` : ""
-          }`;
+          const url = `/student/advancepaa?id=1&home=${homeId}&start=${startpaaValue}&resourceValue=${resourceValue}&pagestatus=${pageStatus}${luId ? `&lu_id=${luId}` : ""
+            }`;
           router.push(url);
         } else if (
           response.data.data.topic_before == 0 &&
           response.data.data.topic_after == 2
         ) {
-          const url = `/student/advancepaa?id=2&home=${homeId}&start=${startpaaValue}&resourceValue=${resourceValue}&pagestatus=${pageStatus}${
-            luId ? `&lu_id=${luId}` : ""
-          }`;
+          const url = `/student/advancepaa?id=2&home=${homeId}&start=${startpaaValue}&resourceValue=${resourceValue}&pagestatus=${pageStatus}${luId ? `&lu_id=${luId}` : ""
+            }`;
           router.push(url);
         } else if (
           (response.data.data.topic_before == 2 &&
             response.data.data.topic_after == 3) ||
           response.data.data.topic_after == 3
         ) {
-          const url = `/student/advancepaa?id=3&home=${homeId}&start=${startpaaValue}&resourceValue=${resourceValue}&pagestatus=${pageStatus}${
-            luId ? `&lu_id=${luId}` : ""
-          }`;
+          const url = `/student/advancepaa?id=3&home=${homeId}&start=${startpaaValue}&resourceValue=${resourceValue}&pagestatus=${pageStatus}${luId ? `&lu_id=${luId}` : ""
+            }`;
           router.push(url);
         } else if (response?.data?.data?.boost_flag == true) {
           setShowSubmitPopup(false);
@@ -261,17 +259,12 @@ const BoosterQuiz = ({
           }
           setIsBeginnerpopup(true);
         } else if (response.data.data.submit == true) {
-          const url = `/student/boosterreview?booster_key=${
-            paaData?.data?.booster_key
-          }&chapterid=${paaData?.data?.chapter_id}&sectionid=${
-            paaData?.data?.section_id
-          }&courseid=${paaData?.data?.course_id}&topicid=${
-            paaData?.data?.topic_id
-          }&version=${
-            paaData?.data?.version
-          }&home=${homeId}&only_topic=1&start=${startpaaValue}&resourceValue=${resourceValue}&pagestatus=${pageStatus}${
-            luId ? `&lu_id=${luId}` : ""
-          }`;
+          const url = `/student/boosterreview?booster_key=${paaData?.data?.booster_key
+            }&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id
+            }&courseid=${paaData?.data?.course_id}&topicid=${paaData?.data?.topic_id
+            }&version=${paaData?.data?.version
+            }&home=${homeId}&only_topic=1&start=${startpaaValue}&resourceValue=${resourceValue}&pagestatus=${pageStatus}${luId ? `&lu_id=${luId}` : ""
+            }`;
           router.push(url);
         } else if (response.data.data.submit == false) {
           setShowSubmitPopup(false);
@@ -323,17 +316,12 @@ const BoosterQuiz = ({
     setIsBeginnerpopup(false);
     setReadingWomenpopup(false);
     if (showNextQuestion == true) {
-      const url = `/student/boosterreview?booster_key=${
-        paaData?.data?.booster_key
-      }&chapterid=${paaData?.data?.chapter_id}&sectionid=${
-        paaData?.data?.section_id
-      }&courseid=${paaData?.data?.course_id}&topicid=${
-        paaData?.data?.topic_id
-      }&version=${
-        paaData?.data?.version
-      }&home=${homeId}&only_topic=1&start=${startpaaValue}&resourceValue=${resourceValue}&pagestatus=${pageStatus}${
-        luId ? `&lu_id=${luId}` : ""
-      }`;
+      const url = `/student/boosterreview?booster_key=${paaData?.data?.booster_key
+        }&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id
+        }&courseid=${paaData?.data?.course_id}&topicid=${paaData?.data?.topic_id
+        }&version=${paaData?.data?.version
+        }&home=${homeId}&only_topic=1&start=${startpaaValue}&resourceValue=${resourceValue}&pagestatus=${pageStatus}${luId ? `&lu_id=${luId}` : ""
+        }`;
       router.push(url);
     } else {
       setCurrentQuestionIndex(0);
@@ -363,9 +351,8 @@ const BoosterQuiz = ({
 
   const handleQuitReview = () => {
     setIsloader(true);
-    const url = `/student/booster?home=${homeId}&resourceValue=${resourceValue}&pagestatus=${pageStatus}${
-      luId ? `&lu_id=${luId}` : ""
-    }`;
+    const url = `/student/booster?home=${homeId}&resourceValue=${resourceValue}&pagestatus=${pageStatus}${luId ? `&lu_id=${luId}` : ""
+      }`;
     router.push(url);
   };
   const mathJaxConfig = {
@@ -604,10 +591,10 @@ const BoosterQuiz = ({
                       }}
                     >
                       {questions[currentQuestionIndex]?.correct_answer !==
-                      undefined
+                        undefined
                         ? String.fromCharCode(
-                            65 + questions[currentQuestionIndex]?.correct_answer
-                          )
+                          65 + questions[currentQuestionIndex]?.correct_answer
+                        )
                         : "N/A"}
                     </div>
                   )}
@@ -722,16 +709,16 @@ const BoosterQuiz = ({
                               <Image
                                 src={qItem.content}
                                 width={0}
-                            height={0}
-                            sizes="100vw"
-                            style={{
-                              width: "auto", // Auto width based on natural dimensions
-                              height: "auto", // Auto height based on natural dimensions
-                              maxWidth: "300px", // Maximum width constraint
-                              maxHeight: "300px", // Maximum height constraint
-                              
-                            }}                            
-                            unoptimized
+                                height={0}
+                                sizes="100vw"
+                                style={{
+                                  width: "auto", // Auto width based on natural dimensions
+                                  height: "auto", // Auto height based on natural dimensions
+                                  maxWidth: "300px", // Maximum width constraint
+                                  maxHeight: "300px", // Maximum height constraint
+
+                                }}
+                                unoptimized
                                 alt="Question Image"
                               />
                             ) : null}
@@ -746,9 +733,8 @@ const BoosterQuiz = ({
                     (option, index) => (
                       <div
                         key={index}
-                        className={`option-card ${
-                          selectedOptionIndex === index ? "selected" : ""
-                        }`}
+                        className={`option-card ${selectedOptionIndex === index ? "selected" : ""
+                          }`}
                         onClick={() => handleOptionSelect(index)}
                       >
                         <span className="option-label-box">
@@ -785,16 +771,16 @@ const BoosterQuiz = ({
                                 <Image
                                   src={optionchild.content}
                                   width={0}
-                            height={0}
-                            sizes="100vw"
-                            style={{
-                              width: "auto", // Auto width based on natural dimensions
-                              height: "auto", // Auto height based on natural dimensions
-                              maxWidth: "225px", // Maximum width constraint
-                              maxHeight: "225px", // Maximum height constraint
-                              
-                            }}                            
-                            unoptimized
+                                  height={0}
+                                  sizes="100vw"
+                                  style={{
+                                    width: "auto", // Auto width based on natural dimensions
+                                    height: "auto", // Auto height based on natural dimensions
+                                    maxWidth: "225px", // Maximum width constraint
+                                    maxHeight: "225px", // Maximum height constraint
+
+                                  }}
+                                  unoptimized
                                   alt="Option Image"
                                 />
                               ) : null}
@@ -911,7 +897,7 @@ const BoosterQuiz = ({
           )}
 
           {isBeginnerpopup && (
-            <div className="popup-overlay">
+            createPortal(<div className="popup-overlay" style={{ zIndex: 10000 }}>
               <div
                 className="quiz-popup-box"
                 style={{ width: "450px", minHeight: "350px" }}
@@ -937,12 +923,12 @@ const BoosterQuiz = ({
                       topicAfterValue == 0
                         ? SaplingPopup
                         : topicAfterValue == 1
-                        ? PlantPopup
-                        : topicAfterValue == 2
-                        ? TreePopup
-                        : topicAfterValue == 3
-                        ? MasterPopup
-                        : SaplingPopup
+                          ? PlantPopup
+                          : topicAfterValue == 2
+                            ? TreePopup
+                            : topicAfterValue == 3
+                              ? MasterPopup
+                              : SaplingPopup
                     }
                     alt="Boost Icon"
                     width={150}
@@ -960,12 +946,12 @@ const BoosterQuiz = ({
                   {topicAfterValue == 0
                     ? "Beginner"
                     : topicAfterValue == 1
-                    ? "Developing"
-                    : topicAfterValue == 2
-                    ? "Proficient"
-                    : topicAfterValue == 3
-                    ? "Master"
-                    : "Beginner"}
+                      ? "Developing"
+                      : topicAfterValue == 2
+                        ? "Proficient"
+                        : topicAfterValue == 3
+                          ? "Master"
+                          : "Beginner"}
                 </p>
 
                 {/* <div
@@ -1020,11 +1006,11 @@ const BoosterQuiz = ({
                   </button>
                 </div>
               </div>
-            </div>
+            </div>, document.body)
           )}
 
           {quizErrorPopup.show && (
-            <div className="popup-overlay">
+            createPortal(<div className="popup-overlay" style={{ zIndex: 10000 }}>
               <div className="quiz-popup-box">
                 <h3>Error</h3>
                 <p>{quizErrorPopup.message}</p>
@@ -1041,11 +1027,11 @@ const BoosterQuiz = ({
                   </button>
                 </div>
               </div>
-            </div>
+            </div>, document.body)
           )}
 
           {readingWomenpopup && (
-            <div className="popup-overlay">
+            createPortal(<div className="popup-overlay" style={{ zIndex: 10000 }}>
               <div
                 className="quiz-popup-box"
                 style={{ Width: "450px", minHeight: "350px" }}
@@ -1091,10 +1077,10 @@ const BoosterQuiz = ({
                   </button>
                 </div>
               </div>
-            </div>
+            </div>, document.body)
           )}
           {isPopupOpenFeedback && (
-            <div className="popup-overlay">
+            createPortal(<div className="popup-overlay" style={{ zIndex: 10000 }}>
               <div
                 className="quiz-popup-box"
                 style={{ minWidth: "450px", minHeight: "350px" }}
@@ -1162,7 +1148,7 @@ const BoosterQuiz = ({
                   </button>
                 </div>
               </div>
-            </div>
+            </div>, document.body)
           )}
 
           {showErrorPopup && (
@@ -1175,7 +1161,7 @@ const BoosterQuiz = ({
           )}
 
           {showReportPopup && (
-            <div className="popup-overlay">
+            createPortal(<div className="popup-overlay" style={{ zIndex: 10000 }}>
               <div className="report-popup-box">
                 <h3 className="reportheading">
                   Report an issue in this question
@@ -1253,7 +1239,7 @@ const BoosterQuiz = ({
                   </button>
                 </div>
               </div>
-            </div>
+            </div>, document.body)
           )}
           <ToastContainer
             position="bottom-center"

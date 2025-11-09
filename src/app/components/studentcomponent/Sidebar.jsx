@@ -16,6 +16,7 @@ import Prepare from "../../../../public/images/studentimg/PrepareWhite.svg";
 import { useRouter } from "next/navigation";
 import axiosInstance from "../../auth";
 import userprofiledefault from "../../../../public/images/studentimg/userprofiledefault.svg";
+
 const Sidebar = ({
   keyvalue,
   isCollapsed,
@@ -48,37 +49,29 @@ const Sidebar = ({
   courseIdActive,
 }) => {
   const [curGems, setCurGems] = useState(null);
-  const [curCoins, setCurCoins] = useState(null); // Initially set to null
-  const [increase, setIncrease] = useState(false); // State to control the increment
+  const [curCoins, setCurCoins] = useState(null);
+  const [increase, setIncrease] = useState(false);
   const [decrease, setDecrease] = useState(false);
-  const [increaseGems, setIncreaseGems] = useState(false); // State to control the increment for gems
-  const [decreaseGems, setDecreaseGems] = useState(false); // State to control the decrement for gems
+  const [increaseGems, setIncreaseGems] = useState(false);
+  const [decreaseGems, setDecreaseGems] = useState(false);
   const [initialCoin, setinitialCoin] = useState(0);
   const [initialGems, setinitialGems] = useState(0);
   const [studentData, setStudentData] = useState([]);
   const [newCourseid, setNewCourseid] = useState(0);
   const [notificationCount, setNotificationCount] = useState(0);
   const router = useRouter();
+
   useEffect(() => {
     if (courseIdActive > 0) {
       setNewCourseid(courseIdActive);
     }
   }, [courseIdActive]);
 
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-
-
-// Add this state after other useState declarations
-const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-
-// Add this function to toggle mobile menu
-const toggleMobileMenu = () => {
-  setIsMobileMenuOpen(!isMobileMenuOpen);
-};
-
-
-
-
+  const toggleMobileMenu = () => {
+    setIsMobileMenuOpen(!isMobileMenuOpen);
+  };
 
   useEffect(() => {
     const fetchStudentInfo = async () => {
@@ -142,40 +135,35 @@ const toggleMobileMenu = () => {
       const firstTimeLogin = localStorage.getItem("loginfirstTime");
       const todayLogin = localStorage.getItem("logintodayLogin");
 
-      // Start with initial values from balanceData
       let newCoins = Number(balanceData.data.cur_coins);
       let newGems = Number(balanceData.data.cur_gems);
-      // Calculate new values based on conditions with exact values
+
       if (review_coin > 0) {
-        // For review coins, subtract exact review amount
         newCoins = Math.max(
           0,
           Number(balanceData.data.cur_coins) - review_coin
         );
       } else if (firstTimeLogin) {
-        // For first time login, subtract exactly 50
         let valuecheck = Number(balanceData.data.cur_coins) - 50;
         newCoins = Math.max(0, Number(balanceData.data.cur_coins) - 50);
         newGems = Math.max(0, Number(balanceData.data.cur_gems) - 50);
       } else if (todayLogin) {
-        // For today's login, subtract exactly 10
         newCoins = Math.max(0, Number(balanceData.data.cur_coins) - 10);
       }
 
-      // Set the calculated values
       setCurCoins(newCoins);
       setinitialCoin(newCoins);
       setCurGems(newGems);
       setinitialGems(newGems);
     }
-  }, [balanceData]); // Only depend on balanceData changes
+  }, [balanceData]);
 
   useEffect(() => {
     let timer;
     localStorage.removeItem("firstTime");
     localStorage.removeItem("todayLogin");
     localStorage.removeItem("storedReviewclaim");
-    // localStorage.removeItem("UserLoginvaluedata");
+
     if (increase && curCoins < initialCoin + Number(increase)) {
       timer = setInterval(() => {
         setCurCoins((prevCoins) => Math.min(prevCoins + 1));
@@ -201,7 +189,7 @@ const toggleMobileMenu = () => {
         setCurCoins((prevCoins) => Math.max(prevCoins - 1, 0));
         if (curCoins - 1 == initialCoin - decrease) {
         }
-      }, 10); // Adjust interval as needed
+      }, 10);
     } else {
       clearInterval(timer);
       if (decrease) {
@@ -209,14 +197,13 @@ const toggleMobileMenu = () => {
         setTimeout(() => {
           setShouldFetchBalance((prevCoin) => (prevCoin == 1 ? 0 : 1));
         }, 200);
-      } // Stop the timer if conditions are not met
+      }
     }
     return () => {
-      clearInterval(timer); // Clean up on dependency change
+      clearInterval(timer);
     };
   }, [curCoins, decrease, reCallCoins]);
 
-  // Auto-increment curGems only if increaseGems is true and curGems is less than 100
   useEffect(() => {
     let timer;
     localStorage.removeItem("firstTime");
@@ -224,41 +211,38 @@ const toggleMobileMenu = () => {
 
     if (increaseGems && curGems < initialGems + increaseGems) {
       timer = setInterval(() => {
-        setCurGems((prevGems) => Math.min(prevGems + 1)); // Increment by 1 but not above 100
-      }, 10); // Adjust interval as needed (100ms here)
+        setCurGems((prevGems) => Math.min(prevGems + 1));
+      }, 10);
     } else {
       clearInterval(timer);
       if (increaseGems) {
         setinitialGems(initialGems + increaseGems);
-      } // Stop incrementing when 100 is reached or increaseGems is false
+      }
     }
-    return () => clearInterval(timer); // Cleanup interval on component unmount
+    return () => clearInterval(timer);
   }, [curGems, increaseGems, reCallCoins]);
 
-  // Auto-decrement curGems only if decreaseGems is true and curGems is greater than 0
   useEffect(() => {
     let timer;
     if (decreaseGems && curGems > 0) {
       timer = setInterval(() => {
-        setCurGems((prevGems) => Math.max(prevGems - 1, 0)); // Decrement by 1 but not below 0
-      }, 10); // Adjust interval as needed (100ms here)
+        setCurGems((prevGems) => Math.max(prevGems - 1, 0));
+      }, 10);
     } else {
       clearInterval(timer);
     }
 
-    return () => clearInterval(timer); // Cleanup interval on component unmount
+    return () => clearInterval(timer);
   }, [curGems, decreaseGems]);
 
   const handleRedirect = (path) => {
-    // setChapterStatus((prevKey) => (prevKey == 1 ? 0 : 1));
-
     setKey((prevKey) => prevKey + 1);
     router.push(`/${path}`);
   };
 
   const handleBuyGemBuy = () => {
-    setIsPopupOpenBuy(true); // Open popup
-    handleBuyGem(); // Execute the logic passed as a parameter
+    setIsPopupOpenBuy(true);
+    handleBuyGem();
   };
 
   useEffect(() => {
@@ -277,7 +261,7 @@ const toggleMobileMenu = () => {
           ).length;
           setNotificationCount(enabledCount);
         } else {
-          setNotificationCount(0); // or handle no data case
+          setNotificationCount(0);
           console.warn("No data received or not in expected format");
         }
       } catch (error) {
@@ -290,173 +274,390 @@ const toggleMobileMenu = () => {
   }, []);
 
   return (
-    <div className={`sidebar ${isCollapsed ? "collapsed" : ""}`}>
-      <div className="side-top">
+    <>
+      {/* Desktop & Tablet Sidebar */}
+      <div
+        className={`
+          hidden sm:flex sm:flex-col sm:fixed sm:top-0 sm:left-0 sm:h-full
+          bg-[#FF8A00]
+          ${isCollapsed ? 'sm:w-[8%] sm:p-2.5' : 'sm:w-[22%] md:w-[20%] lg:w-[18%] p-2 sm:p-2.5 md:p-3 lg:p-5'}
+          transition-all duration-300 ease-in-out z-[100]
+        `}
+      >
+        {/* Top Section */}
         <div
-          className="userInfo"
+          className="flex-shrink-0 pb-2.5"
+          style={{ borderBottom: '2px solid rgba(255, 255, 255, 0.2)' }}
+        >
+          {/* User Info */}
+          <div
+            className={`
+              text-center bg-white rounded-lg p-2.5 mx-auto mb-2.5 cursor-pointer
+              flex items-center relative
+              ${isCollapsed ? 'flex-col w-full' : 'flex-col w-[95%]'}
+            `}
+            onClick={handleGoBack}
+          >
+            <Image
+              src={studentData?.profile_url ? studentData?.profile_url : userprofiledefault}
+              alt="User Avatar"
+              className="w-auto"
+              width={isCollapsed ? 40 : 50}
+              height={isCollapsed ? 40 : 50}
+              priority
+              style={{ objectFit: "contain" }}
+            />
+            <div className={`${isCollapsed ? 'hidden' : 'block'}`}>
+              <h3 className="text-[#535353] font-bold text-base mt-2.5 mb-0">
+                {studentData?.first_name
+                  ? studentData?.first_name?.charAt(0).toUpperCase() +
+                    studentData?.first_name?.slice(1)
+                  : ""}{" "}
+                {studentData?.last_name}
+              </h3>
+              <p className="text-[#949494] font-normal text-xs m-0">
+                {studentData?.school_name
+                  ? studentData.school_name.split(" b2c")[0]
+                  : ""}
+              </p>
+            </div>
+          </div>
+
+          {/* Coins & Gems */}
+          <div
+            className={`
+              flex my-2.5 gap-1.5
+              ${isCollapsed ? 'flex-col gap-1.5 justify-center' : 'flex-col lg:flex-row lg:gap-1.5 lg:justify-center'}
+            `}
+          >
+            <div
+              className={`
+                flex items-center gap-1.5 bg-[#FEF3E1] rounded-lg p-1
+                border border-[#CE9000]
+                ${isCollapsed ? 'w-full flex-col' : 'w-full lg:w-[45%] justify-center lg:justify-start'}
+              `}
+            >
+              <Image src={Coin} alt="Coin Icon" className="w-auto" />
+              <span className="text-xs font-bold text-[#535353]">
+                {curCoins !== null ? curCoins : "..."}
+              </span>
+            </div>
+            <div
+              className={`
+                flex items-center gap-1.5 bg-[#FEF3E1] rounded-lg p-1
+                border border-[#00A763]
+                ${isCollapsed ? 'w-full flex-col' : 'w-full lg:w-[45%] justify-center lg:justify-start'}
+              `}
+            >
+              <Image src={Diamond} alt="Gems Icon" className="w-auto" />
+              <span className="text-xs font-bold text-[#535353]">
+                {curGems !== null ? curGems : "..."}
+              </span>
+              <IoAddCircle
+                onClick={() => handleBuyGemBuy()}
+                className="text-[#00A763] text-[22px] cursor-pointer"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Navigation Menu */}
+        <nav className="mt-2.5 flex-grow">
+          <button
+            className={`
+              w-full flex items-center my-1.5 rounded-lg p-1.5 sm:p-2 md:p-2.5 border-none cursor-pointer
+              transition-all duration-200
+              ${activeTab == "home"
+                ? 'bg-white text-[#FF8A00] font-extrabold'
+                : 'bg-transparent text-white hover:bg-[#ff7a00]'}
+              ${isCollapsed ? 'justify-center' : ''}
+            `}
+            onClick={() => {
+              const url = newCourseid > 0 ? `student?courseId=${newCourseid}` : `student`;
+              handleRedirect(url);
+            }}
+          >
+            <Image
+              src={Home}
+              alt="Home"
+              className={`
+                mr-1 sm:mr-1.5 w-auto
+                ${activeTab == "home" ? 'hover-image1-active' : 'hover-image1'}
+              `}
+              style={{
+                content: activeTab == "home"
+                  ? "url('/images/studentimg/Home.svg')"
+                  : "url('/images/studentimg/HomeWhite.svg')"
+              }}
+            />
+            <span className={`${isCollapsed ? 'hidden' : 'block text-sm sm:text-sm md:text-base'}`}>Home</span>
+          </button>
+          <button
+            className={`
+              w-full flex items-center my-1.5 rounded-lg p-1.5 sm:p-2 md:p-2.5 border-none cursor-pointer
+              transition-all duration-200
+              ${activeTab == "progress"
+                ? 'bg-white text-[#FF8A00] font-extrabold'
+                : 'bg-transparent text-white hover:bg-[#ff7a00]'}
+              ${isCollapsed ? 'justify-center' : ''}
+            `}
+            onClick={() => {
+              const url = newCourseid > 0
+                ? `student/progress?courseid=${newCourseid}`
+                : `student/progress`;
+              handleRedirect(url);
+            }}
+          >
+            <Image
+              src={BarChart}
+              alt="Bar Chart"
+              className={`
+                mr-1 sm:mr-1.5 w-auto
+                ${activeTab == "progress" ? 'hover-image2-active' : 'hover-image2'}
+              `}
+              style={{
+                content: activeTab == "progress"
+                  ? "url('/images/studentimg/BarChart.svg')"
+                  : "url('/images/studentimg/BarChartWhite.svg')"
+              }}
+            />
+            <span className={`${isCollapsed ? 'hidden' : 'block text-sm sm:text-sm md:text-base'}`}>Progress</span>
+          </button>
+          <button
+            className={`
+              w-full flex items-center my-1.5 rounded-lg p-1.5 sm:p-2 md:p-2.5 border-none cursor-pointer
+              transition-all duration-200
+              ${activeTab == "prepare"
+                ? 'bg-white text-[#FF8A00] font-extrabold'
+                : 'bg-transparent text-white hover:bg-[#ff7a00]'}
+              ${isCollapsed ? 'justify-center' : ''}
+            `}
+            onClick={() => {
+              const url = newCourseid > 0
+                ? `student/prepare?courseid=${newCourseid}`
+                : `student/prepare`;
+              handleRedirect(url);
+            }}
+          >
+            <Image
+              src={Prepare}
+              alt="Prepare"
+              className={`
+                mr-1 sm:mr-1.5 w-auto
+                ${activeTab == "prepare" ? 'hover-image4-active' : 'hover-image4'}
+              `}
+              style={{
+                content: activeTab == "prepare"
+                  ? "url('/images/studentimg/Prepare.svg')"
+                  : "url('/images/studentimg/PrepareWhite.svg')"
+              }}
+            />
+            <span className={`${isCollapsed ? 'hidden' : 'block text-sm sm:text-sm md:text-base'}`}>Prepare</span>
+          </button>
+        </nav>
+
+        {/* Bottom Icons */}
+        <div
+          className={`
+            relative w-full flex justify-around pt-2.5
+            ${isCollapsed ? 'flex-col items-center gap-1' : ''}
+          `}
+          style={{ borderTop: isCollapsed ? 'none' : '2px solid rgba(255, 255, 255, 0.2)' }}
+        >
+          <button
+            className={`
+              flex justify-center items-center bg-white rounded-lg relative cursor-pointer border-none
+              ${isCollapsed ? 'w-10 h-10 my-1.5' : 'w-10 h-10 p-2'}
+            `}
+            onClick={handleNotification}
+          >
+            <Image src={Bell} alt="Bell Icon" className="w-6 h-6" />
+            <span
+              className="absolute -top-1 -right-1 bg-red-600 text-white text-[10px] font-bold rounded-full px-1.5 py-0.5 min-w-[18px] text-center"
+            >
+              {notificationCount}
+            </span>
+          </button>
+          <button
+            className={`
+              flex justify-center items-center bg-white rounded-lg cursor-pointer border-none
+              ${isCollapsed ? 'w-10 h-10 my-1.5' : 'w-10 h-10 p-2'}
+            `}
+            onClick={handleRaiseTicket}
+          >
+            <Image src={Help} alt="Help Icon" className="w-6 h-6" />
+          </button>
+        </div>
+
+        {/* Toggle Sidebar Button */}
+        <button
+          className="bg-transparent border-none text-white p-2.5 absolute top-1/2 -translate-y-1/2 right-[-30px] cursor-pointer"
+          onClick={toggleSidebar}
+        >
+          <div className="relative">
+            <Image
+              src={Ellipse}
+              alt="Expand Sidebar"
+              className="transition-transform duration-300"
+              width={40}
+              height={40}
+            />
+            <div className="absolute inset-0 rounded-full border border-black/30 [clip-path:inset(0_50%_0_0)]"></div>
+          </div>
+        </button>
+      </div>
+
+      {/* Mobile Sidebar */}
+      <div className="sm:hidden fixed top-0 left-0 right-0 z-[100] bg-[#FF8A00] p-2.5 flex items-center justify-between">
+        {/* User Info with Settings Icon Overlay */}
+        <div
+          className="relative cursor-pointer"
           onClick={handleGoBack}
-          style={{ cursor: "pointer" }}
         >
           <Image
-            src={
-              studentData?.profile_url
-                ? studentData?.profile_url
-                : userprofiledefault
-            }
-            // User_img
+            src={studentData?.profile_url ? studentData?.profile_url : userprofiledefault}
             alt="User Avatar"
-            className="avatar"
-            width={50}
-            height={50}
+            className="w-10 h-10 rounded-md border border-white"
+            width={40}
+            height={40}
             priority
             style={{ objectFit: "contain" }}
           />
-          <div className="user-details">
-            <h3>
-              {studentData?.first_name
-                ? studentData?.first_name?.charAt(0).toUpperCase() +
-                  studentData?.first_name?.slice(1)
-                : ""}{" "}
-              {studentData?.last_name}
-            </h3>
-            <p>
-              {" "}
-              {studentData?.school_name
-                ? studentData.school_name.split(" b2c")[0]
-                : ""}
-            </p>
-          </div>
-          <AiOutlineSetting  className="edit-icon-mobile" />
+          <AiOutlineSetting
+            className="absolute -top-2 right-0 text-sm text-white cursor-pointer bg-[#FF8A00] rounded-full p-0.5"
+            style={{
+              fontSize: '16px',
+              transform: 'translate(25%, 25%)'
+            }}
+          />
         </div>
-        <div className="coin-diamond">
-          <div className="cod-1">
-            <Image src={Coin} alt="Coin Icon" />
-            <span>{curCoins !== null ? curCoins : "..."} </span>
+
+        {/* Right section: Coins, Gems & Bell */}
+        <div className="flex items-center gap-2">
+          {/* Coins & Gems */}
+          <div className="flex items-center gap-1.5">
+            <div className="flex items-center justify-center gap-1 bg-[#FEF3E1] rounded-lg p-1 border border-[#CE9000] min-w-[60px] h-[30px]">
+              <Image src={Coin} alt="Coin Icon" className="w-4 h-4" />
+              <span className="text-[10px] font-bold text-[#535353]">
+                {curCoins !== null ? curCoins : "..."}
+              </span>
+            </div>
+            <div className="flex items-center justify-center gap-1 bg-[#FEF3E1] rounded-lg p-1 border border-[#00A763] min-w-[60px] h-[30px]">
+              <Image src={Diamond} alt="Gems Icon" className="w-4 h-4" />
+              <span className="text-[10px] font-bold text-[#535353]">
+                {curGems !== null ? curGems : "..."}
+              </span>
+              <IoAddCircle
+                onClick={() => handleBuyGemBuy()}
+                className="text-[#00A763] text-base cursor-pointer"
+              />
+            </div>
           </div>
-          <div className="cod-2">
-            <Image src={Diamond} alt="Gems Icon" />
-            <span>{curGems !== null ? curGems : "..."}</span>
-            <IoAddCircle
-              onClick={() => handleBuyGemBuy()}
-              style={{ cursor: "pointer" }}
-            />
-          </div>
+
+          {/* Bell Icon */}
+          <button
+            className="flex justify-center items-center bg-white rounded-lg w-[30px] h-[30px] p-1 relative cursor-pointer border-none"
+            onClick={handleNotification}
+          >
+            <Image src={Bell} alt="Bell Icon" className="w-5 h-5" />
+            <span className="absolute -top-1 -right-1 bg-red-600 text-white text-[10px] font-bold rounded-full px-1.5 py-0.5 min-w-[18px] text-center">
+              {notificationCount}
+            </span>
+          </button>
         </div>
       </div>
 
-      <nav className="navMenu">
+      {/* Mobile Bottom Navigation */}
+      <nav className="sm:hidden fixed bottom-0 left-0 right-0 z-[9999] bg-[#FF8A00] flex justify-around items-center pt-2" style={{ paddingBottom: 'calc(8px + env(safe-area-inset-bottom))' }}>
         <button
-          className={`navLink ${activeTab == "home" ? "active" : ""}`}
+          className={`
+            flex flex-col items-center justify-center border-none cursor-pointer text-xs rounded-lg px-2 py-1 flex-1 mx-1
+            transition-all duration-200
+            ${activeTab == "home"
+              ? 'bg-white text-[#FF8A00] font-extrabold'
+              : 'bg-transparent text-white hover:bg-[#ff7a00]'}
+          `}
           onClick={() => {
-            const url =
-              newCourseid > 0 ? `student?courseId=${newCourseid}` : `student`;
+            const url = newCourseid > 0 ? `student?courseId=${newCourseid}` : `student`;
             handleRedirect(url);
           }}
         >
-          {" "}
-          <Image src={Home} alt="Home" className="hover-image1" />
-          <span>Home</span>{" "}
+          <Image
+            src={Home}
+            alt="Home"
+            className="w-6 h-6 mb-1"
+            style={{
+              content: activeTab == "home"
+                ? "url('/images/studentimg/Home.svg')"
+                : "url('/images/studentimg/HomeWhite.svg')"
+            }}
+          />
+          <span>Home</span>
         </button>
         <button
-          className={`navLink ${activeTab == "progress" ? "active" : ""}`}
+          className={`
+            flex flex-col items-center justify-center border-none cursor-pointer text-xs rounded-lg px-2 py-1 flex-1 mx-1
+            transition-all duration-200
+            ${activeTab == "progress"
+              ? 'bg-white text-[#FF8A00] font-extrabold'
+              : 'bg-transparent text-white hover:bg-[#ff7a00]'}
+          `}
           onClick={() => {
-            const url =
-              newCourseid > 0
+            const url = newCourseid > 0
                 ? `student/progress?courseid=${newCourseid}`
                 : `student/progress`;
             handleRedirect(url);
           }}
         >
-          <Image src={BarChart} alt="Bar Chart" className="hover-image2" />
-          <span> Progress</span>{" "}
+          <Image
+            src={BarChart}
+            alt="Bar Chart"
+            className="w-6 h-6 mb-1"
+            style={{
+              content: activeTab == "progress"
+                ? "url('/images/studentimg/BarChart.svg')"
+                : "url('/images/studentimg/BarChartWhite.svg')"
+            }}
+          />
+          <span>Progress</span>
         </button>
         <button
-          className={`navLink ${activeTab == "prepare" ? "active" : ""}`}
+          className={`
+            flex flex-col items-center justify-center border-none cursor-pointer text-xs rounded-lg px-2 py-1 flex-1 mx-1
+            transition-all duration-200
+            ${activeTab == "prepare"
+              ? 'bg-white text-[#FF8A00] font-extrabold'
+              : 'bg-transparent text-white hover:bg-[#ff7a00]'}
+          `}
           onClick={() => {
-            const url =
-              newCourseid > 0
+            const url = newCourseid > 0
                 ? `student/prepare?courseid=${newCourseid}`
                 : `student/prepare`;
             handleRedirect(url);
           }}
         >
-          <Image src={Prepare} alt="Prepare" className="hover-image4" />
-          <span> Prepare</span>{" "}
+          <Image
+            src={Prepare}
+            alt="Prepare"
+            className="w-6 h-6 mb-1"
+            style={{
+              content: activeTab == "prepare"
+                ? "url('/images/studentimg/Prepare.svg')"
+                : "url('/images/studentimg/PrepareWhite.svg')"
+            }}
+          />
+          <span>Prepare</span>
         </button>
-
-
-
-
       </nav>
 
-      <div className="bottom-icons">
-        <button className="bottom-cards" onClick={handleNotification}>
-          {" "}
-          <Image src={Bell} alt="Help Icon" className="sid-bell-icon" />
-          <span className="notification-badge">{notificationCount}</span>
-        </button>
-        <button className="bottom-cards mobilehelpcardnone" onClick={handleRaiseTicket}>
-          {" "}
-          <Image src={Help} alt="Help Icon" className="sid-help-icon" />
-        </button>
-      </div>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-      {/* <button className="mobile-menu-toggle" onClick={toggleMobileMenu}>
-        <PiDotsThreeOutlineVerticalFill />
-      </button>
-
-      {isMobileMenuOpen && (
-        <div className="mobile-menu-overlay" onClick={toggleMobileMenu}>
-          <div className="mobile-menu-content" onClick={(e) => e.stopPropagation()}>
-            <div className="mobile-bottom-icons">
-              <button className="mobile-bottom-cards" onClick={handleNotification}>
-                <Image src={Bell} alt="Notification Icon" className="sid-bell-icon" />
-                <span style={{color: "#535353"}}>Notifications</span>
-                {notificationCount > 0 && (
-                  <span className="notification-badge">{notificationCount}</span>
-                )}
-              </button>
-              <button className="mobile-bottom-cards" onClick={handleRaiseTicket}>
-                <Image src={Help} alt="Help Icon" className="sid-help-icon" />
-                <span style={{color: "#535353"}}>Help</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      )} */}
-
-
-
-
-
-      <button className="std-toggle-sidebar" onClick={toggleSidebar}>
-        <Image
-          src={Ellipse}
-          alt="Expand Sidebar"
-          className="toggle-icon"
-          width={40}
-          height={40}
-        />
-      </button>
-    </div>
+      <style jsx>{`
+        .hover-image1-active,
+        .hover-image2-active,
+        .hover-image4-active {
+          filter: brightness(0) saturate(100%) invert(53%) sepia(96%) saturate(2394%) hue-rotate(1deg) brightness(102%) contrast(104%);
+        }
+      `}</style>
+    </>
   );
 };
 

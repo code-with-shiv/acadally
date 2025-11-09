@@ -2,12 +2,13 @@ import React from "react";
 import Image from "next/image";
 import { RxCross2 } from "react-icons/rx";
 import UnlockVideo from "../../../../../public/images/studentimg/UnlockVideo.svg";
+import { createPortal } from "react-dom";
 
 const UnlockVideoPopup = ({ open, onClose, setAcadAllyProPopup }) => {
   if (!open) return null;
 
   return (
-    <div className="modal-overlay">
+    createPortal(<div className="modal-overlay" style={{ zIndex: 10000 }}>
       <div className="resources-unlockVideo">
         <div className="popup-header">
           <h2></h2>
@@ -51,7 +52,7 @@ const UnlockVideoPopup = ({ open, onClose, setAcadAllyProPopup }) => {
           </button>
         </div>
       </div>
-    </div>
+    </div>, document.body)
   );
 };
 

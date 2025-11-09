@@ -20,6 +20,7 @@ import BuyGems from "../../components/studentcomponent/modal/BuyGems";
 import ChatBotOpen from "../../components/studentcomponent/modal/ChatBotOpen";
 import ChatBotScreen from "../../components/studentcomponent/modal/ChatBotScreen";
 import { getStudentAllyIcon } from '../../components/studentcomponent/studentapi/studentapis';
+import { createPortal } from "react-dom";
 export default function ProgressChpt() {
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -122,28 +123,28 @@ export default function ProgressChpt() {
   ]);
 
   const [aiOpen, setAiOpen] = useState(false);
-  
+
   const [allyIconUpdateTrigger, setAllyIconUpdateTrigger] = useState(0);
-    const [chatIconUrl, setChatIconUrl] = useState(null);
+  const [chatIconUrl, setChatIconUrl] = useState(null);
   const fetchAllyIcon = async () => {
     try {
       const iconData = await getStudentAllyIcon();
-    
+
       if (iconData?.status?.toLowerCase() === 'success' && iconData?.data) {
         setChatIconUrl(iconData.data); // Set the URL from the data field
       }
-  
-      
+
+
     } catch (error) {
       console.error("Failed to fetch ally icon:", error);
     }
   };
-  
-  
+
+
   useEffect(() => {
-      fetchAllyIcon();
+    fetchAllyIcon();
   }, [allyIconUpdateTrigger]); // Runs when userData changes
-  
+
 
   const toggleSidebar = () => {
     setIsSidebarCollapsed(!isSidebarCollapsed);
@@ -308,8 +309,6 @@ export default function ProgressChpt() {
       setIncreaseGems(gemCount);
       setIncrease(false);
       setReCallCoins((prevCoin) => (prevCoin === 1 ? 0 : 1));
-      setShouldFetchBalance((prevCoin) => (prevCoin == 1 ? 0 : 1));
-      // setShouldFetchBalance((prevCoin) => (prevCoin === 1 ? 0 : 1));
       return response.data;
     } catch (error) {
       setIsPopupOpenBuy(false);
@@ -419,8 +418,7 @@ export default function ProgressChpt() {
       setIsLoader(true);
       try {
         const response = await axiosInstance.get(
-          `/studentapis/get_resource?course_id=${courseId}&chapter_id=${chapterId}&section_id=${sectionId}&topic_id=${topicId}${
-            luId ? `&lu_id=${luId}` : ""
+          `/studentapis/get_resource?course_id=${courseId}&chapter_id=${chapterId}&section_id=${sectionId}&topic_id=${topicId}${luId ? `&lu_id=${luId}` : ""
           }`
         );
         if (response.status == 200) {
@@ -428,8 +426,7 @@ export default function ProgressChpt() {
         }
       } catch (error) {
         showApiError(
-          `/studentapis/get_resource?course_id=${courseId}&chapter_id=${chapterId}&section_id=${sectionId}&topic_id=${topicId}${
-            luId ? `&lu_id=${luId}` : ""
+          `/studentapis/get_resource?course_id=${courseId}&chapter_id=${chapterId}&section_id=${sectionId}&topic_id=${topicId}${luId ? `&lu_id=${luId}` : ""
           }`,
           error
         );
@@ -518,9 +515,8 @@ export default function ProgressChpt() {
       />
 
       <div
-        className={`main-right-container ${
-          isSidebarCollapsed ? "collapsed" : ""
-        }`}
+        className={`main-right-container ${isSidebarCollapsed ? "collapsed" : ""
+          }`}
       >
         {resourceData?.status?.toLowerCase() == "success" ? (
           <ResourceList
@@ -669,19 +665,19 @@ export default function ProgressChpt() {
           </div>
         )} */}
         <BuyGems
-  isOpen={isPopupOpenBuy}
-  handleOverlayClick={handleOverlayClick}
-  gemCount={gemCount}
-  handleGemChange={handleGemChange}
-  buyStatus={buyStatus}
-  buyMoreGems={buyMoreGems}
-  remainingCoinsStatus={remainingCoinsStatus}
-  setGemCount={setGemCount}
-  handleBuyGemsFromCoins={handleBuyGemsFromCoins}
-/>
+          isOpen={isPopupOpenBuy}
+          handleOverlayClick={handleOverlayClick}
+          gemCount={gemCount}
+          handleGemChange={handleGemChange}
+          buyStatus={buyStatus}
+          buyMoreGems={buyMoreGems}
+          remainingCoinsStatus={remainingCoinsStatus}
+          setGemCount={setGemCount}
+          handleBuyGemsFromCoins={handleBuyGemsFromCoins}
+        />
 
 
-{/* 
+        {/* 
 <ChatBotOpen
         aiOpen={aiOpen}
         onClick={() => setAiOpen(true)}
@@ -693,7 +689,7 @@ export default function ProgressChpt() {
       <ChatBotScreen isOpen={aiOpen} onToggle={() => setAiOpen(!aiOpen)} chatIconUrl={chatIconUrl} onAllyIconUpdate={() => setAllyIconUpdateTrigger(prev => prev + 1)}/> */}
 
         {visibleBadges.map((badge, index) => (
-          <div className="modal-overlay" key={index}>
+          createPortal(<div style={{ zIndex: 10000 }} className="modal-overlay" key={index}>
             <div className="std-modal-content">
               <div className="modal-body">
                 <h2>Congratulations!</h2>
@@ -702,14 +698,14 @@ export default function ProgressChpt() {
                     badge.medal_name == "book"
                       ? quizard_full
                       : badge.medal_name == "go"
-                      ? gogetter_full
-                      : badge.medal_name == "rockstar"
-                      ? rockstar_full
-                      : badge.medal_name == "marvel"
-                      ? mastermarvel_full
-                      : badge.medal_name == "ninja"
-                      ? ninja_full
-                      : ""
+                        ? gogetter_full
+                        : badge.medal_name == "rockstar"
+                          ? rockstar_full
+                          : badge.medal_name == "marvel"
+                            ? mastermarvel_full
+                            : badge.medal_name == "ninja"
+                              ? ninja_full
+                              : ""
                   }
                   alt="Badge Popup"
                   className="popup-img"
@@ -718,27 +714,27 @@ export default function ProgressChpt() {
                   {badge.medal_name == "book"
                     ? "Quizard"
                     : badge.medal_name == "go"
-                    ? "Go Getter"
-                    : badge.medal_name == "rockstar"
-                    ? "Rockstar"
-                    : badge.medal_name == "marvel"
-                    ? "Master Marvel"
-                    : badge.medal_name == "ninja"
-                    ? "Review Ninja"
-                    : ""}
+                      ? "Go Getter"
+                      : badge.medal_name == "rockstar"
+                        ? "Rockstar"
+                        : badge.medal_name == "marvel"
+                          ? "Master Marvel"
+                          : badge.medal_name == "ninja"
+                            ? "Review Ninja"
+                            : ""}
                 </h3>
                 <p className="modal-badge-description">
                   {badge.medal_name == "book"
                     ? "Great! You have completed a total of 50 quizzes."
                     : badge.medal_name == "go"
-                    ? "Wonderful! You have earned 1500 coins this month."
-                    : badge.medal_name == "rockstar"
-                    ? `Yay! You have completed all the quizzes of ${badge.chapter_name}.`
-                    : badge.medal_name == "marvel"
-                    ? `Superb! You are proficient in ${badge.chapter_name}.`
-                    : badge.medal_name == "ninja"
-                    ? `Awesome! You have reviewed all your quizzes of ${badge.chapter_name}.`
-                    : ""}
+                      ? "Wonderful! You have earned 1500 coins this month."
+                      : badge.medal_name == "rockstar"
+                        ? `Yay! You have completed all the quizzes of ${badge.chapter_name}.`
+                        : badge.medal_name == "marvel"
+                          ? `Superb! You are proficient in ${badge.chapter_name}.`
+                          : badge.medal_name == "ninja"
+                            ? `Awesome! You have reviewed all your quizzes of ${badge.chapter_name}.`
+                            : ""}
                 </p>
                 <button
                   className="claim-btn"
@@ -759,7 +755,7 @@ export default function ProgressChpt() {
                 </button>
               </div>
             </div>
-          </div>
+          </div>, document.body)
         ))}
       </div>
     </div>

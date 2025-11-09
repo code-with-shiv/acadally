@@ -39,17 +39,17 @@ import moengage from "@moengage/web-sdk";
 // import { useVasSubscriptionPay } from "../../components/studentcomponent/studentapi/useVasSubscriptionPay";
 // import ResourceSuccessPopupVas from "../../components/studentcomponent/modal/ResourceSuccessVas";
 
-
 import SubscriptionPopup from "../../components/studentcomponent/modal/SubscriptionPopup";
 import SubscriptionSuccessPopup from "../../components/studentcomponent/modal/SubscriptionSuccessPopup";
 import ChatBotOpen from "../../components/studentcomponent/modal/ChatBotOpen";
 import ChatBotScreen from "../../components/studentcomponent/modal/ChatBotScreen";
-import { getStudentAllyIcon } from '../../components/studentcomponent/studentapi/studentapis';
+import { getStudentAllyIcon } from "../../components/studentcomponent/studentapi/studentapis";
 import AcadallyProPopup from "../../components/studentcomponent/modal/AcadallyProPopup";
 import { useVasSubscriptionPay } from "../../components/studentcomponent/studentapi/useVasSubscriptionPay";
 import ResourceSuccessPopupVas from "../../components/studentcomponent/modal/ResourceSuccessVas";
 import UpgradePlanPopup from "../../components/studentcomponent/modal/UpgradeSubscriptionPopup";
 import { useUpgradeSubscription } from "../../components/studentcomponent/studentapi/useUpgradeSubscription";
+import { createPortal } from "react-dom";
 
 const HomeAssignedChapter = ({
   chapterData,
@@ -96,15 +96,14 @@ const HomeAssignedChapter = ({
   const [reviewSubjectName, setReviewSubjectName] = useState("");
   const [isBoosterPopupOpen, setIsBoosterPopupOpen] = useState(false);
   const [visibleTooltipId, setVisibleTooltipId] = useState(null);
-  
+
   const tooltipRef = useRef(null);
   const buttonRef = useRef(null);
   const [trialCountdown, setTrialCountdown] = useState("");
   const [showCountdown, setShowCountdown] = useState(false);
-  
+
   const [selectedPlan, setSelectedPlan] = useState("yearly");
-  
-  
+
   const [isBoostersectionId, setIsBoostersectionId] = useState(0);
   const [isBoostercourseId, setIsBoostercourseId] = useState(0);
   const [isBoosterchapterId, setIsBoosterchapterId] = useState(0);
@@ -114,7 +113,7 @@ const HomeAssignedChapter = ({
   const [isBoosterchapterName, setIsBoosterchapterName] = useState("");
   const [isBoosterheading, setIsBoosterheading] = useState("");
   const [isBoosterVersion, setIsBoosterVersion] = useState(0);
-  
+
   const [showPopup, setShowPopup] = useState({
     Readiness: false,
     // Quest: false,
@@ -141,144 +140,130 @@ const HomeAssignedChapter = ({
   const [errorMessage, setErrorMessage] = useState("");
   const [isLoaderApi, setIsLoaderApi] = useState(false);
 
+  const [aiOpen, setAiOpen] = useState(false);
+  const [isSubscriptionsData, setIsSubscriptionsData] = useState([]);
+  const [subscribeSuccessfulPopup, setSubscribeSuccessfulPopup] =
+    useState(false);
+  const [isSubscriptionsPopup, setIsSubscriptionsPopup] = useState(false);
+  const [isSubscriptionEndedPopUp, setIsSubscriptionEndedPopUp] =
+    useState(false);
+  const [upgradePlanPopup, setUpgradePlanPopup] = useState(false);
+  const [showUpgardePopup, setShowUpgradePopup] = useState(false);
+  const [upgradeSuccessfulPopup, setUpgradeSuccessfulPopup] = useState(false);
+  const [acadAllyProPopup, setAcadAllyProPopup] = useState(false);
+  const [showPlanPopup, setShowPlanPopup] = useState(false);
+  const [resourceSuccessPopUp, setResourceSuccessPopUp] = useState(false);
+  const [allyIconUpdateTrigger, setAllyIconUpdateTrigger] = useState(0);
+  const [userData, setUserData] = useState(null);
+  const resourcesuccessPopupRef = useRef(null);
+  const [reCallUserData, setReCallUserData] = useState(0);
+  const [chatIconUrl, setChatIconUrl] = useState(null);
 
-  
-                    const [aiOpen, setAiOpen] = useState(false);
-                    const [isSubscriptionsData, setIsSubscriptionsData] = useState([]);
-                    const [subscribeSuccessfulPopup, setSubscribeSuccessfulPopup] =
-    useState(false);
-                    const [isSubscriptionsPopup, setIsSubscriptionsPopup] = useState(false);
-const [isSubscriptionEndedPopUp, setIsSubscriptionEndedPopUp] =
-    useState(false);
-                    const [upgradePlanPopup, setUpgradePlanPopup] = useState(false);
-                          const [showUpgardePopup, setShowUpgradePopup] = useState(false);
-                          const [upgradeSuccessfulPopup, setUpgradeSuccessfulPopup] = useState(false);
-                          const [acadAllyProPopup, setAcadAllyProPopup] = useState(false);
-                     const [showPlanPopup, setShowPlanPopup] = useState(false);
-                     const [resourceSuccessPopUp, setResourceSuccessPopUp] = useState(false);
-                      const [allyIconUpdateTrigger, setAllyIconUpdateTrigger] = useState(0);
-                      const [userData, setUserData] = useState(null);
-                        const resourcesuccessPopupRef = useRef(null);
-                        const [reCallUserData, setReCallUserData] = useState(0);
-                          const [chatIconUrl, setChatIconUrl] = useState(null);
-                    
-                    
-                          
-                            useEffect(() => {
-                              // Only add if not already present
-                              if (!document.getElementById("razorpay-sdk")) {
-                                const script = document.createElement("script");
-                                script.id = "razorpay-sdk";
-                                script.src = "https://checkout.razorpay.com/v1/checkout.js";
-                                script.async = true;
-                                document.body.appendChild(script);
-                              }
-                            }, []);
-                         
-                           const formatDate = (timestamp) => {
-                             if (!timestamp) return "-";
-                             return dayjs.unix(timestamp).format("DD MMM YYYY");
-                           };
-  
-                           
-    function calculateRemainingAmount(
-      currentStart,
-      currentEnd,
-      discounted_price
-    ) {
-      const now = Math.floor(Date.now() / 1000); // current time in seconds
-  
-      if (now >= currentEnd) {
-        return 0;
-      }
-      if (now <= currentStart) {
-        return discounted_price;
-      }
-  
-      const totalSeconds = currentEnd - currentStart;
-      const remainingSeconds = currentEnd - now;
-      const remainingAmount =
-        (remainingSeconds / totalSeconds) * discounted_price;
-      return Math.round(remainingAmount);
+  useEffect(() => {
+    // Only add if not already present
+    if (!document.getElementById("razorpay-sdk")) {
+      const script = document.createElement("script");
+      script.id = "razorpay-sdk";
+      script.src = "https://checkout.razorpay.com/v1/checkout.js";
+      script.async = true;
+      document.body.appendChild(script);
     }
-                            
-                              const { handlePayNowUpgrade, isApiLoaderUp } = useUpgradeSubscription({
-                                onSuccess: (plan) => {
-                                  setPlanData(plan);
-                                  setUpgradeSuccessfulPopup(true);
-                                  setUpgradePlanPopup(false);
-                                },
-                                onError: (msg, endpoint, param = null) => {
-                                  showApiError(endpoint, msg, param);
-                                  console.error(endpoint, msg);
-                                },
-                                onUserUpdate: (user) => setReCallUserData((prev) => (prev === 1 ? 0 : 1)),
-                                getPlans: () => isSubscriptionsData?.data?.available_plans || [],
-                                getCurrentSubscriptionId: () =>
-                                  isSubscriptionsData?.data?.current_plan?.subscription_id,
-                                getUserData: () => userData,
-                                onClosePopup: () => setUpgradePlanPopup(false),
-                              });
-            
-                    
-                        const fetchAllyIcon = async () => {
-                          try {
-                            const iconData = await getStudentAllyIcon();
-                            if (iconData?.status?.toLowerCase() === 'success' && iconData?.data) {
-                              setChatIconUrl(iconData.data); // Set the URL from the data field
-                            }
-                        
-                            
-                          } catch (error) {
-                            console.error("Failed to fetch ally icon:", error);
-                          }
-                        };
-                        
-                        
-                        useEffect(() => {
-                            fetchAllyIcon();
-                        }, [allyIconUpdateTrigger]); // Runs when userData changes
-                        
-                    
-                        
-                          useEffect(() => {
-                            function handleClickOutside(event) {
-                              if (
-                                resourcesuccessPopupRef.current &&
-                                !resourcesuccessPopupRef.current.contains(event.target)
-                              ) {
-                                setResourceSuccessPopUp(false);
-                              }
-                            }
-                            if (resourceSuccessPopUp) {
-                              document.addEventListener("mousedown", handleClickOutside);
-                            }
-                            return () => {
-                              document.removeEventListener("mousedown", handleClickOutside);
-                            };
-                          }, [resourceSuccessPopUp]);
-  
-    const { handlePayNow: handleVasPayNow, isApiLoader: isVasApiLoader } =
-        useVasSubscriptionPay({
-          onSuccess: () => { 
-            setAcadAllyProPopup(false);
-            setShowUpgradePopup(false);
-            // Handle success (e.g., show a success popup, refresh user data, etc.)
-            setReCallUserData((prev) => (prev === 1 ? 0 : 1));
-            setShowFlashcard(false);
-            setResourceSuccessPopUp(true);
-            setShowPlanPopup(false);
-            setTimeout(() => {
-              
-              setResourceSuccessPopUp(false);
-            }, 1000);
-          },
-          onError: (msg, endpoint, param) => {
-            // showApiError(endpoint, msg, param);
-          },
-        });
-    
+  }, []);
 
+  const formatDate = (timestamp) => {
+    if (!timestamp) return "-";
+    return dayjs.unix(timestamp).format("DD MMM YYYY");
+  };
+
+  function calculateRemainingAmount(
+    currentStart,
+    currentEnd,
+    discounted_price
+  ) {
+    const now = Math.floor(Date.now() / 1000); // current time in seconds
+
+    if (now >= currentEnd) {
+      return 0;
+    }
+    if (now <= currentStart) {
+      return discounted_price;
+    }
+
+    const totalSeconds = currentEnd - currentStart;
+    const remainingSeconds = currentEnd - now;
+    const remainingAmount =
+      (remainingSeconds / totalSeconds) * discounted_price;
+    return Math.round(remainingAmount);
+  }
+
+  const { handlePayNowUpgrade, isApiLoaderUp } = useUpgradeSubscription({
+    onSuccess: (plan) => {
+      setPlanData(plan);
+      setUpgradeSuccessfulPopup(true);
+      setUpgradePlanPopup(false);
+    },
+    onError: (msg, endpoint, param = null) => {
+      showApiError(endpoint, msg, param);
+      console.error(endpoint, msg);
+    },
+    onUserUpdate: (user) => setReCallUserData((prev) => (prev === 1 ? 0 : 1)),
+    getPlans: () => isSubscriptionsData?.data?.available_plans || [],
+    getCurrentSubscriptionId: () =>
+      isSubscriptionsData?.data?.current_plan?.subscription_id,
+    getUserData: () => userData,
+    onClosePopup: () => setUpgradePlanPopup(false),
+  });
+
+  const fetchAllyIcon = async () => {
+    try {
+      const iconData = await getStudentAllyIcon();
+      if (iconData?.status?.toLowerCase() === "success" && iconData?.data) {
+        setChatIconUrl(iconData.data); // Set the URL from the data field
+      }
+    } catch (error) {
+      console.error("Failed to fetch ally icon:", error);
+    }
+  };
+
+  useEffect(() => {
+    fetchAllyIcon();
+  }, [allyIconUpdateTrigger]); // Runs when userData changes
+
+  useEffect(() => {
+    function handleClickOutside(event) {
+      if (
+        resourcesuccessPopupRef.current &&
+        !resourcesuccessPopupRef.current.contains(event.target)
+      ) {
+        setResourceSuccessPopUp(false);
+      }
+    }
+    if (resourceSuccessPopUp) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [resourceSuccessPopUp]);
+
+  const { handlePayNow: handleVasPayNow, isApiLoader: isVasApiLoader } =
+    useVasSubscriptionPay({
+      onSuccess: () => {
+        setAcadAllyProPopup(false);
+        setShowUpgradePopup(false);
+        // Handle success (e.g., show a success popup, refresh user data, etc.)
+        setReCallUserData((prev) => (prev === 1 ? 0 : 1));
+        setShowFlashcard(false);
+        setResourceSuccessPopUp(true);
+        setShowPlanPopup(false);
+        setTimeout(() => {
+          setResourceSuccessPopUp(false);
+        }, 1000);
+      },
+      onError: (msg, endpoint, param) => {
+        // showApiError(endpoint, msg, param);
+      },
+    });
 
   const showApiError = (apiUrl, error, requestData = null) => {
     let msg = `API Error: ${apiUrl}`;
@@ -496,16 +481,16 @@ const [isSubscriptionEndedPopUp, setIsSubscriptionEndedPopUp] =
         ) {
           if (is_submit === false && totalGems < start_gems) {
             setOopspopShow(true);
-          } else 
+          }
           // if (is_submit == false) {
           //   setShowPopup({ ...showPopup, [popupType]: true });
           // } else
-             {
-              if (is_submit == false) {
-            setShowPopup({ ...showPopup, [popupType]: true });
-          } else{
-            setReviewPopShow(true);
-          }
+          else {
+            if (is_submit == false) {
+              setShowPopup({ ...showPopup, [popupType]: true });
+            } else {
+              setReviewPopShow(true);
+            }
           }
         } else {
           if (is_submit === false) {
@@ -891,7 +876,13 @@ const [isSubscriptionEndedPopUp, setIsSubscriptionEndedPopUp] =
                     height={30}
                   />
                 </div>
-                <div className={`progress-details ${userData?.is_b2c == true && chapter.chapter_id <= 0 ? 'next-chapter-start' : ''}`}>
+                <div
+                  className={`progress-details ${
+                    userData?.is_b2c == true && chapter.chapter_id <= 0
+                      ? "next-chapter-start"
+                      : ""
+                  }`}
+                >
                   <div className="progress-info std-progresshead">
                     <span>
                       {userData?.is_b2c == true
@@ -1417,311 +1408,333 @@ const [isSubscriptionEndedPopUp, setIsSubscriptionEndedPopUp] =
       ) : (
         <Loader />
       )}
-      {(showPopup.Readiness || showPopup.Milestone || showPopup.Quest) && (
-        <div className="popup-overlay">
-          <div className="popup-box" ref={modalRef}>
-            <ReadinessPopupBox
-              handleClosePopup={handleClosePopup}
-              heading={heading}
-              subHeading={subHeading}
-              chapterName={chapterName}
-              popType={popType}
-              requiredgem={requiredgem}
-              rewardawarded={rewardawarded}
-              testUrl={testUrl}
-              startGems={startGems}
-              handleQuestionRedirect={handleQuestionRedirect}
-            />
-          </div>
-        </div>
-      )}
-      {oopspopShow && (
-        <div className="popup-overlay">
-          <div className="popup-box oops-popup" ref={oopsPopupRef}>
-            <OopsPopUp
-              handleBuyGem={handleBuyGem}
-              setOopspopShow={setOopspopShow}
-              setCallBuyHome={setCallBuyHome}
-            />
-          </div>
-        </div>
-      )}
-      {showPopup.magicLamp && (
-        <div className="popup-overlay">
-          <div
-            className="popup-box"
-            ref={modalRef}
-            style={{ background: "#FDF4DB" }}
-          >
-            <MagicLampPopupBox handleClosePopup={handleClosePopup} />
-          </div>
-        </div>
-      )}
-      {showPopup.readinessblue && (
-        <div className="popup-overlay">
-          <div className="popup-box" ref={modalRef}>
-            <ReadinessBluePopupBox handleClosePopup={handleClosePopup} />
-          </div>
-        </div>
-      )}
-      {showPopup.plant && (
-        <div className="popup-overlay">
-          <div className="popup-box" ref={modalRef}>
-            <PlantPopupBox handleClosePopup={handleClosePopup} />
-          </div>
-        </div>
-      )}
-      {showPopup.tree && (
-        <div className="popup-overlay">
-          <div className="popup-box" ref={modalRef}>
-            <TreePopupBox handleClosePopup={handleClosePopup} />
-          </div>
-        </div>
-      )}
-      {reviewPopClaimShow && (
-        <div className="modal-overlay">
-          <div className="std-modal-content">
-            <div className="modal-body">
-              <h2>Congratulations!</h2>
-              <Image src={popupImg} alt="Badge Popup" className="popup-img" />
-              <h3 className="modal-badge-title">
-                <span>
-                  <Image
-                    src={Coin}
-                    alt="Discovery Coins"
-                    width={25}
-                    height={25}
-                  />
-                  +{localStorage.getItem("review")}
-                </span>
-              </h3>
-              <p className="modal-badge-description">
-                You have earned {localStorage.getItem("review")} discovery coins
-                for reviewing your attempt.
-              </p>
-              <button className="claim-btn" onClick={handleCloseClaimShow}>
-                Claim
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-      {reviewPopShow && (
-        <div className="popup-overlay">
-          <div className="popup-box" ref={reviewPopupRef}>
-            <div
-              className="popup-header"
-              style={{ justifyContent: "space-between" }}
-            >
-              <div className="popup-header-left">
-                <h2>{popType}</h2>
-                <span>{chapterName}</span>
-              </div>
-
-              <button
-                className="close-btn"
-                onClick={() => setReviewPopShow(false)}
-                style={{ position: "relative" }}
-              >
-                {" "}
-                <RxCross2 />{" "}
-              </button>
-            </div>
-            <div className="popup-center">
-              <Image
-                src={PEillustration}
-                alt="Readiness Pink"
-                className="progress-popup-icon"
-                width={230}
-                height={200}
+      {(showPopup.Readiness || showPopup.Milestone || showPopup.Quest) &&
+        createPortal(
+          <div style={{ zIndex: 10000 }} className="popup-overlay">
+            <div className="popup-box" ref={modalRef}>
+              <ReadinessPopupBox
+                handleClosePopup={handleClosePopup}
+                heading={heading}
+                subHeading={subHeading}
+                chapterName={chapterName}
+                popType={popType}
+                requiredgem={requiredgem}
+                rewardawarded={rewardawarded}
+                testUrl={testUrl}
+                startGems={startGems}
+                handleQuestionRedirect={handleQuestionRedirect}
               />
             </div>
-            <div className="popup-content" style={{ marginTop: "0px" }}>
-              <h3>Hey Explorer!</h3>
-              <p>You have already attempted this quiz.</p>
+          </div>,
+          document.body
+        )}
+      {oopspopShow &&
+        createPortal(
+          <div style={{ zIndex: 10000 }} className="popup-overlay">
+            <div className="popup-box oops-popup" ref={oopsPopupRef}>
+              <OopsPopUp
+                handleBuyGem={handleBuyGem}
+                setOopspopShow={setOopspopShow}
+                setCallBuyHome={setCallBuyHome}
+              />
             </div>
-            <div className="accuracy-card">
-              <div className="accuracy-info">
-                <div className="progress-p-icon previous-icon">
-                  <Image
-                    src={ReviewAccuracy}
-                    alt="Accuracy"
-                    width={30}
-                    height={30}
-                  />
-                </div>
-                <div className="std-accuracy-text">
-                  <span className="title" style={{ color: "#666666" }}>
-                    Accuracy
+          </div>,
+          document.body
+        )}
+      {showPopup.magicLamp &&
+        createPortal(
+          <div style={{ zIndex: 10000 }} className="popup-overlay">
+            <div
+              className="popup-box"
+              ref={modalRef}
+              style={{ background: "#FDF4DB" }}
+            >
+              <MagicLampPopupBox handleClosePopup={handleClosePopup} />
+            </div>
+          </div>,
+          document.body
+        )}
+      {showPopup.readinessblue &&
+        createPortal(
+          <div style={{ zIndex: 10000 }} className="popup-overlay">
+            <div className="popup-box" ref={modalRef}>
+              <ReadinessBluePopupBox handleClosePopup={handleClosePopup} />
+            </div>
+          </div>,
+          document.body
+        )}
+      {showPopup.plant &&
+        createPortal(
+          <div style={{ zIndex: 10000 }} className="popup-overlay">
+            <div className="popup-box" ref={modalRef}>
+              <PlantPopupBox handleClosePopup={handleClosePopup} />
+            </div>
+          </div>,
+          document.body
+        )}
+      {showPopup.tree &&
+        createPortal(
+          <div style={{ zIndex: 10000 }} className="popup-overlay">
+            <div className="popup-box" ref={modalRef}>
+              <TreePopupBox handleClosePopup={handleClosePopup} />
+            </div>
+          </div>,
+          document.body
+        )}
+      {reviewPopClaimShow &&
+        createPortal(
+          <div style={{ zIndex: 10000 }} className="modal-overlay">
+            <div className="std-modal-content">
+              <div className="modal-body">
+                <h2>Congratulations!</h2>
+                <Image src={popupImg} alt="Badge Popup" className="popup-img" />
+                <h3 className="modal-badge-title">
+                  <span>
+                    <Image
+                      src={Coin}
+                      alt="Discovery Coins"
+                      width={25}
+                      height={25}
+                    />
+                    +{localStorage.getItem("review")}
                   </span>
-                  <span
-                    className="subtitle"
-                    style={{ color: "#9A9A9A", fontWeight: "700" }}
-                  >
-                    {noOfCorrect}/{totalQuestion} Correct
-                  </span>
-                </div>
+                </h3>
+                <p className="modal-badge-description">
+                  You have earned {localStorage.getItem("review")} discovery
+                  coins for reviewing your attempt.
+                </p>
+                <button className="claim-btn" onClick={handleCloseClaimShow}>
+                  Claim
+                </button>
               </div>
-              <div className="accuracy-percentage">{percentage}%</div>
             </div>
-            <div className="popup-footer">
-              <button
-                onClick={() => {
-                  handleReviewRedirect();
-                }}
-                className="understood-btn gem-btn"
+          </div>,
+          document.body
+        )}
+      {reviewPopShow &&
+        createPortal(
+          <div style={{ zIndex: 10000 }} className="popup-overlay">
+            <div className="popup-box" ref={reviewPopupRef}>
+              <div
+                className="popup-header"
+                style={{ justifyContent: "space-between" }}
               >
-                Review my attempt
-              </button>
-              <button
-                style={{
-                  color: "#FF8A00",
-                  fontWeight: "800",
-                  fontSize: "14",
-                  backgroundColor: "transparent",
-                  border: "none",
-                  cursor: "pointer",
-                  marginTop: "10px",
-                }}
-                onClick={() => {
-                  handleProgressRedirect();
-                }}
-              >
-                View progress
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+                <div className="popup-header-left">
+                  <h2>{popType}</h2>
+                  <span>{chapterName}</span>
+                </div>
 
-      {isSubscriptionEndedPopUp && (
-        <div className="modal-overlay">
-          <div className="b2c-modalPopup">
-            <div className="popup-header">
-              <h2></h2>
-              <button
-                className="close-btn"
-                style={{ top: "0px" }}
-                onClick={() => {
-                  setIsSubscriptionEndedPopUp(false);
-                }}
-              >
-                <RxCross2 />
-              </button>
+                <button
+                  className="close-btn"
+                  onClick={() => setReviewPopShow(false)}
+                  style={{ position: "relative" }}
+                >
+                  {" "}
+                  <RxCross2 />{" "}
+                </button>
+              </div>
+              <div className="popup-center">
+                <Image
+                  src={PEillustration}
+                  alt="Readiness Pink"
+                  className="progress-popup-icon"
+                  width={230}
+                  height={200}
+                />
+              </div>
+              <div className="popup-content" style={{ marginTop: "0px" }}>
+                <h3>Hey Explorer!</h3>
+                <p>You have already attempted this quiz.</p>
+              </div>
+              <div className="accuracy-card">
+                <div className="accuracy-info">
+                  <div className="progress-p-icon previous-icon">
+                    <Image
+                      src={ReviewAccuracy}
+                      alt="Accuracy"
+                      width={30}
+                      height={30}
+                    />
+                  </div>
+                  <div className="std-accuracy-text">
+                    <span className="title" style={{ color: "#666666" }}>
+                      Accuracy
+                    </span>
+                    <span
+                      className="subtitle"
+                      style={{ color: "#9A9A9A", fontWeight: "700" }}
+                    >
+                      {noOfCorrect}/{totalQuestion} Correct
+                    </span>
+                  </div>
+                </div>
+                <div className="accuracy-percentage">{percentage}%</div>
+              </div>
+              <div className="popup-footer">
+                <button
+                  onClick={() => {
+                    handleReviewRedirect();
+                  }}
+                  className="understood-btn gem-btn"
+                >
+                  Review my attempt
+                </button>
+                <button
+                  style={{
+                    color: "#FF8A00",
+                    fontWeight: "800",
+                    fontSize: "14",
+                    backgroundColor: "transparent",
+                    border: "none",
+                    cursor: "pointer",
+                    marginTop: "10px",
+                  }}
+                  onClick={() => {
+                    handleProgressRedirect();
+                  }}
+                >
+                  View progress
+                </button>
+              </div>
             </div>
-            <Image
-              src={SubscriptionEnded}
-              alt="PlantPopup"
-              style={{ marginTop: "30px" }}
-            />
-            <div className="popup-content">
-              <h3
-                style={{
-                  color: "#5E5E5E",
-                  marginBottom: "12px",
-                  fontSize: "21px",
-                  width: "95%",
-                  margin: "0 auto",
-                }}
-              >
-                Your subscription has ended!
-              </h3>
-              <p style={{ margin: "10px 0px" }}>
-                Subscribe to continue using AcadAlly.
-              </p>
-            </div>
-            <div className="popup-footer">
-              <button
-                className="understood-btn"
-                onClick={() => {
-                  // Find highest plan (assume yearly > half_yearly > quarterly)
-                  const plans =
-                    isSubscriptionsData?.data?.available_plans || [];
-                  let highestPlan = "yearly";
-                  if (plans.length) {
-                    const order = { yearly: 3, half_yearly: 2, quarterly: 1 };
-                    highestPlan =
-                      plans
-                        .slice()
-                        .sort(
-                          (a, b) => (order[b.name] || 0) - (order[a.name] || 0)
-                        )[0]?.name || "yearly";
-                  }
-                  setSelectedPlan(highestPlan);
-                  setIsSubscriptionsPopup(true);
-                  setIsSubscriptionEndedPopUp(false);
-                }}
-              >
-                Subscribe Now
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
 
-      {freeTrialBtc && (
-        <div className="modal-overlay">
-          <div className="b2c-modalPopup">
-            <div className="popup-header">
-              <h2></h2>
-              <button
-                className="close-btn"
-                style={{ top: "0px" }}
-                onClick={() => setFreeTrialBtc(false)}
-              >
-                <RxCross2 />
-              </button>
+      {isSubscriptionEndedPopUp &&
+        createPortal(
+          <div style={{ zIndex: 10000 }} className="modal-overlay">
+            <div className="b2c-modalPopup">
+              <div className="popup-header">
+                <h2></h2>
+                <button
+                  className="close-btn"
+                  style={{ top: "0px" }}
+                  onClick={() => {
+                    setIsSubscriptionEndedPopUp(false);
+                  }}
+                >
+                  <RxCross2 />
+                </button>
+              </div>
+              <Image
+                src={SubscriptionEnded}
+                alt="PlantPopup"
+                style={{ marginTop: "30px" }}
+              />
+              <div className="popup-content">
+                <h3
+                  style={{
+                    color: "#5E5E5E",
+                    marginBottom: "12px",
+                    fontSize: "21px",
+                    width: "95%",
+                    margin: "0 auto",
+                  }}
+                >
+                  Your subscription has ended!
+                </h3>
+                <p style={{ margin: "10px 0px" }}>
+                  Subscribe to continue using AcadAlly.
+                </p>
+              </div>
+              <div className="popup-footer">
+                <button
+                  className="understood-btn"
+                  onClick={() => {
+                    // Find highest plan (assume yearly > half_yearly > quarterly)
+                    const plans =
+                      isSubscriptionsData?.data?.available_plans || [];
+                    let highestPlan = "yearly";
+                    if (plans.length) {
+                      const order = { yearly: 3, half_yearly: 2, quarterly: 1 };
+                      highestPlan =
+                        plans
+                          .slice()
+                          .sort(
+                            (a, b) =>
+                              (order[b.name] || 0) - (order[a.name] || 0)
+                          )[0]?.name || "yearly";
+                    }
+                    setSelectedPlan(highestPlan);
+                    setIsSubscriptionsPopup(true);
+                    setIsSubscriptionEndedPopUp(false);
+                  }}
+                >
+                  Subscribe Now
+                </button>
+              </div>
             </div>
-            <Image
-              src={FreetrialON}
-              alt="PlantPopup"
-              style={{ marginTop: "30px" }}
-            />
-            <div className="popup-content">
-              <h3
-                style={{
-                  color: "#5E5E5E",
-                  marginBottom: "12px",
-                  fontSize: "21px",
-                  width: "95%",
-                  margin: "0 auto",
-                }}
-              >
-                You’re on a free trial and can attempt only 1 chapter per
-                subject.
-              </h3>
-              <p style={{ margin: "10px 0px" }}>
-                Subscribe to unlock the full experience
-              </p>
+          </div>,
+          document.body
+        )}
+
+      {freeTrialBtc &&
+        createPortal(
+          <div style={{ zIndex: 10000 }} className="modal-overlay">
+            <div className="b2c-modalPopup">
+              <div className="popup-header">
+                <h2></h2>
+                <button
+                  className="close-btn"
+                  style={{ top: "0px" }}
+                  onClick={() => setFreeTrialBtc(false)}
+                >
+                  <RxCross2 />
+                </button>
+              </div>
+              <Image
+                src={FreetrialON}
+                alt="PlantPopup"
+                style={{ marginTop: "30px" }}
+              />
+              <div className="popup-content">
+                <h3
+                  style={{
+                    color: "#5E5E5E",
+                    marginBottom: "12px",
+                    fontSize: "21px",
+                    width: "95%",
+                    margin: "0 auto",
+                  }}
+                >
+                  You’re on a free trial and can attempt only 1 chapter per
+                  subject.
+                </h3>
+                <p style={{ margin: "10px 0px" }}>
+                  Subscribe to unlock the full experience
+                </p>
+              </div>
+              <div className="popup-footer">
+                <button
+                  className="understood-btn"
+                  onClick={() => {
+                    // Find highest plan (assume yearly > half_yearly > quarterly)
+                    const plans =
+                      isSubscriptionsData?.data?.available_plans || [];
+                    let highestPlan = "yearly";
+                    if (plans.length) {
+                      const order = { yearly: 3, half_yearly: 2, quarterly: 1 };
+                      highestPlan =
+                        plans
+                          .slice()
+                          .sort(
+                            (a, b) =>
+                              (order[b.name] || 0) - (order[a.name] || 0)
+                          )[0]?.name || "yearly";
+                    }
+                    setSelectedPlan(highestPlan);
+                    setIsSubscriptionsPopup(true);
+                    setFreeTrialBtc(false);
+                  }}
+                >
+                  Subscribe Now
+                </button>
+              </div>
             </div>
-            <div className="popup-footer">
-              <button
-                className="understood-btn"
-                onClick={() => {
-                  // Find highest plan (assume yearly > half_yearly > quarterly)
-                  const plans =
-                    isSubscriptionsData?.data?.available_plans || [];
-                  let highestPlan = "yearly";
-                  if (plans.length) {
-                    const order = { yearly: 3, half_yearly: 2, quarterly: 1 };
-                    highestPlan =
-                      plans
-                        .slice()
-                        .sort(
-                          (a, b) => (order[b.name] || 0) - (order[a.name] || 0)
-                        )[0]?.name || "yearly";
-                  }
-                  setSelectedPlan(highestPlan);
-                  setIsSubscriptionsPopup(true);
-                  setFreeTrialBtc(false);
-                }}
-              >
-                Subscribe Now
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
       {showErrorPopup && (
         <ErrorPopup
           message={errorMessage}
@@ -1730,140 +1743,145 @@ const [isSubscriptionEndedPopUp, setIsSubscriptionEndedPopUp] =
           loading={isLoaderApi}
         />
       )}
-      {freeTrialBtc1 && (
-        <div className="modal-overlay">
-          <div className="b2c-modalPopup">
-            <div className="popup-header">
-              <h2></h2>
-              <button
-                className="close-btn"
-                style={{ top: "0px" }}
-                onClick={() => setFreeTrialBtc1(false)}
-              >
-                <RxCross2 />
-              </button>
-            </div>
-            <Image
-              src={FreetrialOFF}
-              alt="PlantPopup"
-              style={{ marginTop: "30px" }}
-            />
-            <div className="popup-content">
-              <h3
-                style={{
-                  color: "#5E5E5E",
-                  marginBottom: "12px",
-                  fontSize: "21px",
-                  width: "95%",
-                  margin: "0 auto",
-                }}
-              >
-                Your free trial has expired!
-              </h3>
-              <p style={{ margin: "10px 0px" }}>
-                Subscribe to continue using AcadAlly.
-              </p>
-            </div>
-            <div className="popup-footer">
-              <button
-                className="understood-btn"
-                onClick={() => {
-                  // Find highest plan (assume yearly > half_yearly > quarterly)
-                  const plans =
-                    isSubscriptionsData?.data?.available_plans || [];
-                  let highestPlan = "yearly";
-                  if (plans.length) {
-                    const order = { yearly: 3, half_yearly: 2, quarterly: 1 };
-                    highestPlan =
-                      plans
-                        .slice()
-                        .sort(
-                          (a, b) => (order[b.name] || 0) - (order[a.name] || 0)
-                        )[0]?.name || "yearly";
-                  }
-                  setSelectedPlan(highestPlan);
-                  setIsSubscriptionsPopup(true);
-                  setFreeTrialBtc1(false);
-                }}
-              >
-                Subscribe Now
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {isBoosterPopupOpen && (
-        <div className="popup-overlay">
-          <div
-            className="startPaaPopup-box"
-            ref={boosterPopupRef}
-          >
-            <Image
-              src={JinnyLampbgImg}
-              alt="Accuracy"
-              width={200}
-              height={200}
-              className="startPaaPopup-icon"
-            />
-            <div style={{ width: "80%", margin: "0 auto" }}>
-              <h5 style={{ marginBottom: "20px" }}>
-                Launching your personalized journey to boost mastery of the
-                topic
-              </h5>
-              <p>{isBoosterheading}</p>
+      {freeTrialBtc1 &&
+        createPortal(
+          <div style={{ zIndex: 10000 }} className="modal-overlay">
+            <div className="b2c-modalPopup">
+              <div className="popup-header">
+                <h2></h2>
+                <button
+                  className="close-btn"
+                  style={{ top: "0px" }}
+                  onClick={() => setFreeTrialBtc1(false)}
+                >
+                  <RxCross2 />
+                </button>
+              </div>
+              <Image
+                src={FreetrialOFF}
+                alt="PlantPopup"
+                style={{ marginTop: "30px" }}
+              />
+              <div className="popup-content">
+                <h3
+                  style={{
+                    color: "#5E5E5E",
+                    marginBottom: "12px",
+                    fontSize: "21px",
+                    width: "95%",
+                    margin: "0 auto",
+                  }}
+                >
+                  Your free trial has expired!
+                </h3>
+                <p style={{ margin: "10px 0px" }}>
+                  Subscribe to continue using AcadAlly.
+                </p>
+              </div>
               <div className="popup-footer">
                 <button
                   className="understood-btn"
-                  onClick={() => handleBoosterRedirect()}
+                  onClick={() => {
+                    // Find highest plan (assume yearly > half_yearly > quarterly)
+                    const plans =
+                      isSubscriptionsData?.data?.available_plans || [];
+                    let highestPlan = "yearly";
+                    if (plans.length) {
+                      const order = { yearly: 3, half_yearly: 2, quarterly: 1 };
+                      highestPlan =
+                        plans
+                          .slice()
+                          .sort(
+                            (a, b) =>
+                              (order[b.name] || 0) - (order[a.name] || 0)
+                          )[0]?.name || "yearly";
+                    }
+                    setSelectedPlan(highestPlan);
+                    setIsSubscriptionsPopup(true);
+                    setFreeTrialBtc1(false);
+                  }}
                 >
-                  Let’s Go
+                  Subscribe Now
                 </button>
               </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
+
+      {isBoosterPopupOpen &&
+        createPortal(
+          <div style={{ zIndex: 10000 }} className="popup-overlay">
+            <div className="startPaaPopup-box" ref={boosterPopupRef}>
+              <Image
+                src={JinnyLampbgImg}
+                alt="Accuracy"
+                width={200}
+                height={200}
+                className="startPaaPopup-icon"
+              />
+              <div style={{ width: "80%", margin: "0 auto" }}>
+                <h5 style={{ marginBottom: "20px" }}>
+                  Launching your personalized journey to boost mastery of the
+                  topic
+                </h5>
+                <p>{isBoosterheading}</p>
+                <div className="popup-footer">
+                  <button
+                    className="understood-btn"
+                    onClick={() => handleBoosterRedirect()}
+                  >
+                    Let’s Go
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
 
       {isSubscriptionsPopup && (
-  <SubscriptionPopup
-    open={isSubscriptionsPopup}
-    onClose={() => setIsSubscriptionsPopup(false)}
-    plansData={isSubscriptionsData.data}
-    onPayNow={(planId,appliedCoupon,amount) => {
-      handlePayNow(planId,appliedCoupon,amount);
-    }}
-  />
-)}
-
-
-        <AcadallyProPopup
-                open={acadAllyProPopup}
-                onClose={() => setAcadAllyProPopup(false)}
-                setShowPlanPopup={setShowPlanPopup}
-                handleVasPayNow={handleVasPayNow}
-                isVasApiLoader={isVasApiLoader}
+        <SubscriptionPopup
+          open={isSubscriptionsPopup}
+          onClose={() => setIsSubscriptionsPopup(false)}
+          plansData={isSubscriptionsData.data}
+          onPayNow={(planId, appliedCoupon, amount) => {
+            handlePayNow(planId, appliedCoupon, amount);
+          }}
         />
+      )}
 
+      <AcadallyProPopup
+        open={acadAllyProPopup}
+        onClose={() => setAcadAllyProPopup(false)}
+        setShowPlanPopup={setShowPlanPopup}
+        handleVasPayNow={handleVasPayNow}
+        isVasApiLoader={isVasApiLoader}
+      />
 
+      <ChatBotOpen
+        aiOpen={aiOpen}
+        onClick={() => setAiOpen(true)}
+        // title="Chat with AI Assistant"
+        ariaLabel="Toggle AI chat"
+        chatIconUrl={chatIconUrl}
+      />
 
-        <ChatBotOpen
-          aiOpen={aiOpen}
-          onClick={() => setAiOpen(true)}
-          // title="Chat with AI Assistant"
-          ariaLabel="Toggle AI chat"
-          chatIconUrl={chatIconUrl}
-        />
+      <ChatBotScreen
+        isOpen={aiOpen}
+        onToggle={() => setAiOpen(!aiOpen)}
+        chatIconUrl={chatIconUrl}
+        onAllyIconUpdate={() => setAllyIconUpdateTrigger((prev) => prev + 1)}
+        setAcadAllyProPopup={setAcadAllyProPopup}
+        userData={userData}
+        setIsSubscriptionsPopup={setIsSubscriptionsPopup}
+        setUpgradePlanPopup={setUpgradePlanPopup}
+      />
 
-      <ChatBotScreen isOpen={aiOpen} onToggle={() => setAiOpen(!aiOpen)} chatIconUrl={chatIconUrl} onAllyIconUpdate={() => setAllyIconUpdateTrigger(prev => prev + 1)} setAcadAllyProPopup ={setAcadAllyProPopup} userData={userData} setIsSubscriptionsPopup={setIsSubscriptionsPopup} 
-      setUpgradePlanPopup={setUpgradePlanPopup}
-        />
-
-
-<ResourceSuccessPopupVas
-          isOpen={resourceSuccessPopUp}
-  onClose={() => setResourceSuccessPopUp(false)}
-        />
+      <ResourceSuccessPopupVas
+        isOpen={resourceSuccessPopUp}
+        onClose={() => setResourceSuccessPopUp(false)}
+      />
 
       {subscribeSuccessfulPopup && planData && (
         <SubscriptionSuccessPopup
@@ -1874,8 +1892,7 @@ const [isSubscriptionEndedPopUp, setIsSubscriptionEndedPopUp] =
         />
       )}
 
-
-{upgradePlanPopup && (
+      {upgradePlanPopup && (
         <UpgradePlanPopup
           open={upgradePlanPopup}
           onClose={() => setUpgradePlanPopup(false)}
@@ -1883,23 +1900,22 @@ const [isSubscriptionEndedPopUp, setIsSubscriptionEndedPopUp] =
           selectedPlan={selectedPlan}
           onSelectPlan={handlePlanSelect}
           // onPayNow={handlePayNow}
-          onPayNow={(new_plan_id,appliedCoupon,amount) =>
-            handlePayNowUpgrade(new_plan_id,appliedCoupon, amount)
+          onPayNow={(new_plan_id, appliedCoupon, amount) =>
+            handlePayNowUpgrade(new_plan_id, appliedCoupon, amount)
           }
           formatDate={formatDate}
           calculateRemainingAmount={calculateRemainingAmount}
         />
       )}
 
-{upgradeSuccessfulPopup && planData && (
+      {upgradeSuccessfulPopup && planData && (
         <SubscriptionSuccessPopup
           open={upgradeSuccessfulPopup}
           onClose={() => setUpgradeSuccessfulPopup(false)}
           plan={planData}
           type="upgrade"
         />
-      )} 
-
+      )}
 
       {/* {isLoader || isApiLoader ? <Loader /> : ""} */}
       {isLoader || isApiLoader || isVasApiLoader ? <Loader /> : ""}
@@ -1959,8 +1975,7 @@ const ReadinessPopupBox = ({
         >
           {requiredgem == false ? (
             <>
-              Start
-              (Use {startGems}{" "}
+              Start (Use {startGems}{" "}
               <Image src={Gems} alt="Discovery Coins" width={20} height={20} />{" "}
               )
             </>
@@ -1980,7 +1995,7 @@ const ReadinessPopupBox = ({
 );
 
 const OopsPopUp = ({ handleBuyGem, setOopspopShow, setCallBuyHome }) => (
-  <>
+  <div>
     <div className="dfa">
       <Image
         src={Oops}
@@ -2006,11 +2021,11 @@ const OopsPopUp = ({ handleBuyGem, setOopspopShow, setCallBuyHome }) => (
         Buy Now
       </button>
     </div>
-  </>
+  </div>
 );
 
 const MagicLampPopupBox = ({ handleClosePopup }) => (
-  <>
+  <div>
     <div className="popup-header">
       <button
         className="close-btn"
@@ -2043,11 +2058,11 @@ const MagicLampPopupBox = ({ handleClosePopup }) => (
         I Understand
       </button>
     </div>
-  </>
+  </div>
 );
 
 const ReadinessBluePopupBox = ({ handleClosePopup }) => (
-  <>
+  <div>
     <div className="popup-header" style={{ justifyContent: "space-between" }}>
       <div className="popup-header-left">
         <h2>Readiness</h2>
@@ -2083,7 +2098,7 @@ const ReadinessBluePopupBox = ({ handleClosePopup }) => (
         onClick={() => handleClosePopup("Readiness")}
         className="understood-btn gem-btn"
       >
-        Start 
+        Start
         {/* (Use 2{" "}
         <Image src={Gems} alt="Discovery Coins" width={20} height={20} /> ){" "} */}
       </button>
@@ -2094,11 +2109,11 @@ const ReadinessBluePopupBox = ({ handleClosePopup }) => (
         </span>
       </div>
     </div>
-  </>
+  </div>
 );
 const PlantPopupBox = ({ handleClosePopup }) => (
-  <>
-    <div className="popup-header">
+  <div>
+    <div style={{ zIndex: 10000 }} className="popup-header">
       <h2>Plant</h2>
       <button className="close-btn" onClick={() => handleClosePopup("plant")}>
         {" "}
@@ -2133,11 +2148,11 @@ const PlantPopupBox = ({ handleClosePopup }) => (
         <div className="dot"></div>
       </div>
     </div>
-  </>
+  </div>
 );
 
 const TreePopupBox = ({ handleClosePopup }) => (
-  <>
+  <div>
     <div className="popup-header">
       <h2>Tree</h2>
       <button className="close-btn" onClick={() => handleClosePopup("tree")}>
@@ -2169,6 +2184,6 @@ const TreePopupBox = ({ handleClosePopup }) => (
         <div className="dot"></div>
       </div>
     </div>
-  </>
+  </div>
 );
 export default HomeAssignedChapter;

@@ -12,6 +12,7 @@ import axiosInstance from "../../auth";
 import Loader from "../../components/studentcomponent/Loader";
 import { toast, ToastContainer } from "react-toastify";
 import defaultProfileImage from "../../../../public/images/studentimg/userprofiledefault.svg";
+import { createPortal } from "react-dom";
 
 const EditProfile = ({ subjectData, setRecallUserApi }) => {
   const API_SESSION_ID = process.env.NEXT_PUBLIC_ONBOARDING_SESSION_ID;
@@ -163,7 +164,7 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
     } catch (error) {
       toast.error(
         error.response?.data?.message ||
-          "Failed to send OTP for password update"
+        "Failed to send OTP for password update"
       );
       console.error(
         "Password OTP error:",
@@ -615,30 +616,30 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
                       style={
                         userData?.is_b2c === false
                           ? {
-                              border: "1px solid #949494",
-                              backgroundColor: "#EDEDED",
-                              cursor: "no-drop",
-                            }
+                            border: "1px solid #949494",
+                            backgroundColor: "#EDEDED",
+                            cursor: "no-drop",
+                          }
                           : {}
                       }
                       disabled={userData?.is_b2c === false}
                       {...(userData?.is_b2c === true
                         ? {
-                            onChange: (e) => {
-                              // Allow only alphanumeric and underscores, max 20 chars
-                              const input = e.target.value.replace(
-                                /[^a-zA-Z0-9_]/g,
-                                ""
-                              );
-                              setUserName(input);
-                              if (input === subjectData?.data?.username) {
-                                setUserNameVerfiy(true);
-                              } else {
-                                setUserNameVerfiy(false);
-                              }
-                            },
-                            // maxLength: 20,
-                          }
+                          onChange: (e) => {
+                            // Allow only alphanumeric and underscores, max 20 chars
+                            const input = e.target.value.replace(
+                              /[^a-zA-Z0-9_]/g,
+                              ""
+                            );
+                            setUserName(input);
+                            if (input === subjectData?.data?.username) {
+                              setUserNameVerfiy(true);
+                            } else {
+                              setUserNameVerfiy(false);
+                            }
+                          },
+                          // maxLength: 20,
+                        }
                         : {})}
                     />
                     {userData?.is_b2c === true &&
@@ -668,40 +669,40 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
                       style={
                         userData?.is_b2c === false
                           ? {
-                              border: "1px solid #949494",
-                              backgroundColor: "#EDEDED",
-                              cursor: "no-drop",
-                            }
+                            border: "1px solid #949494",
+                            backgroundColor: "#EDEDED",
+                            cursor: "no-drop",
+                          }
                           : {}
                       }
                       disabled={userData?.is_b2c === false}
                       {...(userData?.is_b2c === true
                         ? {
-                            onChange: (e) => {
-                              const input = e.target.value.replace(
-                                /[^0-9]/g,
-                                ""
+                          onChange: (e) => {
+                            const input = e.target.value.replace(
+                              /[^0-9]/g,
+                              ""
+                            );
+                            setPhoneNumber(input);
+                            if (input.length !== 10) {
+                              setPhoneError(
+                                "Please enter a valid 10-digit mobile number."
                               );
-                              setPhoneNumber(input);
-                              if (input.length !== 10) {
-                                setPhoneError(
-                                  "Please enter a valid 10-digit mobile number."
-                                );
-                              } else {
-                                setPhoneError("");
-                              }
-                              if (
-                                String(oldPhoneNumber).trim() ===
-                                  String(input).trim() &&
-                                input.length === 10
-                              ) {
-                                setPhoneVerfiy(true);
-                              } else {
-                                setPhoneVerfiy(false);
-                              }
-                            },
-                            maxLength: 10,
-                          }
+                            } else {
+                              setPhoneError("");
+                            }
+                            if (
+                              String(oldPhoneNumber).trim() ===
+                              String(input).trim() &&
+                              input.length === 10
+                            ) {
+                              setPhoneVerfiy(true);
+                            } else {
+                              setPhoneVerfiy(false);
+                            }
+                          },
+                          maxLength: 10,
+                        }
                         : {})}
                     />
                     {userData?.is_b2c === true &&
@@ -792,8 +793,8 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
                       />
 
                       {subjectData?.data?.is_email_verified == true &&
-                      emailVerfiy === true &&
-                      !emailError ? (
+                        emailVerfiy === true &&
+                        !emailError ? (
                         <div className="verified-section">
                           <Image
                             src={GreenTick}
@@ -885,7 +886,7 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
       </div>
       {/* Password Change Popup */}
       {showPasswordPopup && (
-        <div className="popup-overlay">
+        createPortal(<div className="popup-overlay" style={{ zIndex: 10000 }}>
           <div
             className="quiz-popup-box"
             style={{ maxWidth: "400px" }}
@@ -933,15 +934,14 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
                     setConfirmPasswordTouched(true);
                   }}
                   placeholder="Confirm your New Password"
-                  className={`password-input ${
-                    confirmPasswordTouched
-                      ? passwordsMatch
-                        ? "password-match"
-                        : passwordsDontMatch
+                  className={`password-input ${confirmPasswordTouched
+                    ? passwordsMatch
+                      ? "password-match"
+                      : passwordsDontMatch
                         ? "password-error"
                         : ""
-                      : ""
-                  }`}
+                    : ""
+                    }`}
                 />
                 <button
                   type="button"
@@ -978,11 +978,11 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
               Update Password
             </button>
           </div>
-        </div>
+        </div>, document.body)
       )}
 
       {isOpen && (
-        <div className="modal-overlay">
+        createPortal(<div className="modal-overlay" style={{ zIndex: 10000 }}>
           <div className="popup-box" style={{ maxWidth: "850px" }}>
             <div className="popup-header" style={{ gap: "20px" }}>
               <h2>Choose the MoodMoji that matches how you are feeling.</h2>
@@ -1123,11 +1123,11 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
               </button>
             </div>
           </div>
-        </div>
+        </div>, document.body)
       )}
 
       {isOtpOpen && (
-        <div className="modal-overlay">
+        createPortal(<div className="modal-overlay" style={{ zIndex: 10000 }}>
           <div className="edit-modal">
             <div className="popup-header">
               <h2>Enter Verification Code</h2>
@@ -1151,8 +1151,7 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
               <p className="otp-email">
                 {(subjectData?.data?.is_email_verified == true ||
                   apiType === "email") &&
-                  `${
-                    apiType === "email" ? email : subjectData?.data?.email
+                  `${apiType === "email" ? email : subjectData?.data?.email
                   } | `}
                 {apiType === "mobile_number"
                   ? phoneNumber
@@ -1216,7 +1215,7 @@ const EditProfile = ({ subjectData, setRecallUserApi }) => {
               {resendTimer > 0 ? `Resend OTP in ${resendTimer}s` : "Resend OTP"}
             </button>
           </div>
-        </div>
+        </div>, document.body)
       )}
       {/* {isLoader ? <Loader /> : ""} */}
       {isLoader ? <Loader /> : ""}

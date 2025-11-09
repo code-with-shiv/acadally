@@ -8,6 +8,7 @@ import axiosInstance from "../../../auth";
 import CurrentPlancalender from "../../../../../public/images/studentimg/currentPlancalender.svg";
 import CurrentPlanwallet from "../../../../../public/images/studentimg/currentPlanwallet.svg";
 import InfoTooltip from "../../../../../public/images/studentimg/InfoTooltip.svg";
+import { createPortal } from "react-dom";
 
 const UpgradePlanPopup = ({
   open,
@@ -178,10 +179,10 @@ const UpgradePlanPopup = ({
   }, [open, plansData]);
 
   const handleContinue = async () => {
-   
+
     // Pass the original discounted price (before coupon discount)
     const originalAmount = selectedPlanData?.config?.discounted_price || 0;
-  
+
     if (onPayNow) {
       setIsPaymentLoading(true); // Show loading state
       try {
@@ -201,7 +202,7 @@ const UpgradePlanPopup = ({
       Math.round(
         ((plan.config.original_price - plan.config.discounted_price) /
           plan.config.original_price) *
-          100
+        100
       )
     ) || [60])
   );
@@ -243,7 +244,7 @@ const UpgradePlanPopup = ({
 
   if (!open) return null;
   return (
-    <div className="popup-overlay">
+    createPortal(<div className="popup-overlay" style={{ zIndex: 10000 }}>
       <div className="popup-box" style={{ padding: "0px" }}>
         <div
           className="popup-header"
@@ -360,9 +361,8 @@ const UpgradePlanPopup = ({
             return (
               <div
                 key={plan.name}
-                className={`subscription-card ${
-                  isYearly ? "b2c-confirmblue-card" : "b2c-quarterly-card"
-                } ${isActive ? "active" : ""}`}
+                className={`subscription-card ${isYearly ? "b2c-confirmblue-card" : "b2c-quarterly-card"
+                  } ${isActive ? "active" : ""}`}
                 onClick={() => handlePlanSelect(plan.name)}
               >
                 <div className="subscription-card-left">
@@ -384,7 +384,7 @@ const UpgradePlanPopup = ({
                   >
                     {plan?.config?.plan_type
                       ? plan.config.plan_type.charAt(0).toUpperCase() +
-                        plan.config.plan_type.slice(1).toLowerCase()
+                      plan.config.plan_type.slice(1).toLowerCase()
                       : ""}
                   </p>
 
@@ -437,23 +437,21 @@ const UpgradePlanPopup = ({
           <div className="coupon-section" style={{ margin: "0px" }}>
             <label className="coupon-label">Coupon Code</label>
             <div
-              className={`coupon-input-row ${
-                couponStatus === "success"
+              className={`coupon-input-row ${couponStatus === "success"
                   ? "success"
                   : couponStatus === "error"
-                  ? "error"
-                  : ""
-              }`}
-            >
-              <input
-                type="text"
-                className={`coupon-input ${
-                  couponStatus === "success"
-                    ? "success"
-                    : couponStatus === "error"
                     ? "error"
                     : ""
                 }`}
+            >
+              <input
+                type="text"
+                className={`coupon-input ${couponStatus === "success"
+                    ? "success"
+                    : couponStatus === "error"
+                      ? "error"
+                      : ""
+                  }`}
                 placeholder="Enter Code"
                 value={couponCode}
                 onChange={(e) => setCouponCode(e.target.value)}
@@ -619,7 +617,7 @@ const UpgradePlanPopup = ({
           </button>
         </div>
       </div>
-    </div>
+    </div>, document.body)
   );
 };
 

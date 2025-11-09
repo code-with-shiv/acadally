@@ -18,6 +18,7 @@ import Loader from "../../components/studentcomponent/Loader";
 import HexagonCheck from "../../../../public/images/studentimg/HexagonCheck.svg";
 import ErrorPopup from "../../components/studentcomponent/modal/ErrorPopup";
 import { reportIssueApi } from "../../components/studentcomponent/studentapi/reportIssueApi";
+import { createPortal } from "react-dom";
 const ReviewQuestion = () => {
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -396,15 +397,14 @@ const ReviewQuestion = () => {
                 {responseData.map((response, index) => (
                   <button
                     key={index}
-                    className={`${
-                      response.answer == "wrong"
+                    className={`${response.answer == "wrong"
                         ? "red"
                         : response.answer == "correct"
-                        ? "green"
-                        : response.answer == "skip"
-                        ? "gray"
-                        : ""
-                    } ${index === currentQuestionIndex ? "active" : ""}`}
+                          ? "green"
+                          : response.answer == "skip"
+                            ? "gray"
+                            : ""
+                      } ${index === currentQuestionIndex ? "active" : ""}`}
                     onClick={() => setCurrentQuestionIndex(index)}
                   >
                     {index + 1}
@@ -487,8 +487,8 @@ const ReviewQuestion = () => {
                               height: "auto", // Auto height based on natural dimensions
                               maxWidth: "300px", // Maximum width constraint
                               maxHeight: "300px", // Maximum height constraint
-                              
-                            }}                            
+
+                            }}
                             unoptimized
                             alt="Question Image"
                           />
@@ -569,16 +569,16 @@ const ReviewQuestion = () => {
                                   <Image
                                     src={optionchild.content}
                                     width={0}
-                            height={0}
-                            sizes="100vw"
-                            style={{
-                              width: "auto", // Auto width based on natural dimensions
-                              height: "auto", // Auto height based on natural dimensions
-                              maxWidth: "225px", // Maximum width constraint
-                              maxHeight: "225px", // Maximum height constraint
-                              
-                            }}                            
-                            unoptimized
+                                    height={0}
+                                    sizes="100vw"
+                                    style={{
+                                      width: "auto", // Auto width based on natural dimensions
+                                      height: "auto", // Auto height based on natural dimensions
+                                      maxWidth: "225px", // Maximum width constraint
+                                      maxHeight: "225px", // Maximum height constraint
+
+                                    }}
+                                    unoptimized
                                     alt="Option Image"
                                   />
                                 ) : null}
@@ -636,7 +636,7 @@ const ReviewQuestion = () => {
                         ) : qItem.type === "image" && qItem.content ? (
                           <Image
                             src={qItem.content}
-                           width={0}
+                            width={0}
                             height={0}
                             sizes="100vw"
                             style={{
@@ -644,8 +644,8 @@ const ReviewQuestion = () => {
                               height: "auto", // Auto height based on natural dimensions
                               maxWidth: "300px", // Maximum width constraint
                               maxHeight: "300px", // Maximum height constraint
-                              
-                            }}                            
+
+                            }}
                             unoptimized
                             alt="Solution Image"
                           />
@@ -683,7 +683,7 @@ const ReviewQuestion = () => {
         )}
 
         {showReportPopup && (
-          <div className="popup-overlay">
+          createPortal(<div style={{ zIndex: 10000 }} className="popup-overlay">
             <div className="report-popup-box">
               <h3 className="reportheading">
                 Report an issue in this question
@@ -753,7 +753,7 @@ const ReviewQuestion = () => {
                 </button>
               </div>
             </div>
-          </div>
+          </div>, document.body)
         )}
 
         <ToastContainer

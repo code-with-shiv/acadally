@@ -29,6 +29,7 @@ import FlashcardApp from "../../components/studentcomponent/FlashcardApp";
 import AcadallyProPopup from "../../components/studentcomponent/modal/AcadallyProPopup";
 import { useVasSubscriptionPay } from "../../components/studentcomponent/studentapi/useVasSubscriptionPay";
 import ResourceSuccessPopupVas from "../../components/studentcomponent/modal/ResourceSuccessVas";
+import { createPortal } from "react-dom";
 
 
 const ProfilePage = ({ subjectData, studentId }) => {
@@ -52,48 +53,48 @@ const ProfilePage = ({ subjectData, studentId }) => {
   const [errorMessage, setErrorMessage] = useState("");
   const [isLoaderApi, setIsLoaderApi] = useState(false);
 
-  
- const resourcesuccessPopupRef = useRef(null);
- const [resourceSuccessPopUp, setResourceSuccessPopUp] = useState(false);
+
+  const resourcesuccessPopupRef = useRef(null);
+  const [resourceSuccessPopUp, setResourceSuccessPopUp] = useState(false);
   const [acadAllyProPopup, setAcadAllyProPopup] = useState(false);
-const [showPlanPopup, setShowPlanPopup] = useState(false);
-  
-                            useEffect(() => {
-                              function handleClickOutside(event) {
-                                if (
-                                  resourcesuccessPopupRef.current &&
-                                  !resourcesuccessPopupRef.current.contains(event.target)
-                                ) {
-                                  setResourceSuccessPopUp(false);
-                                }
-                              }
-                              if (resourceSuccessPopUp) {
-                                document.addEventListener("mousedown", handleClickOutside);
-                              }
-                              return () => {
-                                document.removeEventListener("mousedown", handleClickOutside);
-                              };
-                            }, [resourceSuccessPopUp]);
-    
-      const { handlePayNow: handleVasPayNow, isApiLoader: isVasApiLoader } =
-          useVasSubscriptionPay({
-            onSuccess: () => { 
-              setAcadAllyProPopup(false);
-              // setShowUpgradePopup(false);
-              // Handle success (e.g., show a success popup, refresh user data, etc.)
-              setReCallUserData((prev) => (prev === 1 ? 0 : 1));
-              setShowFlashcard(false);
-              setResourceSuccessPopUp(true);
-              setShowPlanPopup(false);
-              setTimeout(() => {
-                
-                setResourceSuccessPopUp(false);
-              }, 1000);
-            },
-            onError: (msg, endpoint, param) => {
-              // showApiError(endpoint, msg, param);
-            },
-          });
+  const [showPlanPopup, setShowPlanPopup] = useState(false);
+
+  useEffect(() => {
+    function handleClickOutside(event) {
+      if (
+        resourcesuccessPopupRef.current &&
+        !resourcesuccessPopupRef.current.contains(event.target)
+      ) {
+        setResourceSuccessPopUp(false);
+      }
+    }
+    if (resourceSuccessPopUp) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [resourceSuccessPopUp]);
+
+  const { handlePayNow: handleVasPayNow, isApiLoader: isVasApiLoader } =
+    useVasSubscriptionPay({
+      onSuccess: () => {
+        setAcadAllyProPopup(false);
+        // setShowUpgradePopup(false);
+        // Handle success (e.g., show a success popup, refresh user data, etc.)
+        setReCallUserData((prev) => (prev === 1 ? 0 : 1));
+        setShowFlashcard(false);
+        setResourceSuccessPopUp(true);
+        setShowPlanPopup(false);
+        setTimeout(() => {
+
+          setResourceSuccessPopUp(false);
+        }, 1000);
+      },
+      onError: (msg, endpoint, param) => {
+        // showApiError(endpoint, msg, param);
+      },
+    });
 
   const showApiError = (apiUrl, error, requestData = null) => {
     let msg = `API Error: ${apiUrl}`;
@@ -367,7 +368,7 @@ const [showPlanPopup, setShowPlanPopup] = useState(false);
 
     return Math.round(remainingAmount);
   }
-    const handleRaiseTicket = () => {
+  const handleRaiseTicket = () => {
     // setIsLoader(true);
     router.push(`/student/raiseticket`);
   };
@@ -409,8 +410,8 @@ const [showPlanPopup, setShowPlanPopup] = useState(false);
                   <p className="profile-class-circle">
                     {userData?.is_b2c == true
                       ? subjectData.data.badge_data.class_name
-                          ?.split("-")[0]
-                          .trim()
+                        ?.split("-")[0]
+                        .trim()
                       : subjectData.data.badge_data.class_name}
                   </p>
                   <span
@@ -451,33 +452,33 @@ const [showPlanPopup, setShowPlanPopup] = useState(false);
                       <>
                         <div
                           className="subscription-plan-card"
-                         onClick={() => {
-  // Check if user has all three access types
-  const hasAllAccess = userData?.plan_access?.chat_bot_access === true &&
-                      userData?.plan_access?.video_access === true &&
-                      userData?.plan_access?.unlimited_revision_access === true;
-  
-  // Show upgrade popup only if user doesn't have full access (removed plan_name check)
-  if (!hasAllAccess) {
-    setUpgradePlanPopup(true);
-  }
-}}
-                            style={{
-    cursor: (() => {
-      const hasAllAccess = userData?.plan_access?.chat_bot_access === true &&
-                          userData?.plan_access?.video_access === true &&
-                          userData?.plan_access?.unlimited_revision_access === true;
-      return !hasAllAccess ? "pointer" : "default";
-    })()
-  }}
+                          onClick={() => {
+                            // Check if user has all three access types
+                            const hasAllAccess = userData?.plan_access?.chat_bot_access === true &&
+                              userData?.plan_access?.video_access === true &&
+                              userData?.plan_access?.unlimited_revision_access === true;
+
+                            // Show upgrade popup only if user doesn't have full access (removed plan_name check)
+                            if (!hasAllAccess) {
+                              setUpgradePlanPopup(true);
+                            }
+                          }}
+                          style={{
+                            cursor: (() => {
+                              const hasAllAccess = userData?.plan_access?.chat_bot_access === true &&
+                                userData?.plan_access?.video_access === true &&
+                                userData?.plan_access?.unlimited_revision_access === true;
+                              return !hasAllAccess ? "pointer" : "default";
+                            })()
+                          }}
                         >
                           <div>
                             <div className="plan-info">
                               <h3>Current Plan</h3>
                               <p className="renewal-label">
                                 {userData?.cancel_at_cycle_end == false &&
-                                userData?.subscription_id &&
-                                userData?.status == "active"
+                                  userData?.subscription_id &&
+                                  userData?.status == "active"
                                   ? "Next renewal Date"
                                   : "Expires on"}
                               </p>
@@ -515,7 +516,7 @@ const [showPlanPopup, setShowPlanPopup] = useState(false);
                                     {/* ₹{userData?.discounted_price} {plan.label}
                                      */}
 
-                                     ₹{userData?.per_month} / month
+                                    ₹{userData?.per_month} / month
                                   </p>
                                 );
                               })()}
@@ -583,9 +584,9 @@ const [showPlanPopup, setShowPlanPopup] = useState(false);
                 </>
               )}
 
-{userData?.is_b2c == false && (
-<>
-<div
+              {userData?.is_b2c == false && (
+                <>
+                  <div
                     className="profile-download-btn"
                     style={{ marginBottom: "20px" }}
                     onClick={() => setAcadAllyProPopup(true)}
@@ -604,9 +605,9 @@ const [showPlanPopup, setShowPlanPopup] = useState(false);
                       <FiChevronRight />
                     </div>
                   </div>
-</>
+                </>
 
-)}
+              )}
               {rFeedbackData.length > 0 && (
                 <div
                   className="profile-download-btn"
@@ -661,9 +662,8 @@ const [showPlanPopup, setShowPlanPopup] = useState(false);
                   (badge, index) => (
                     <div
                       key={index}
-                      className={`profile-badge-item ${
-                        badge.collected > 0 ? "" : ""
-                      }`}
+                      className={`profile-badge-item ${badge.collected > 0 ? "" : ""
+                        }`}
                       style={{
                         border: `1px solid ${borderColors[index]}`,
                         background: `linear-gradient(135deg, ${borderColors[index]}15, ${borderColors[index]}10)`,
@@ -690,9 +690,9 @@ const [showPlanPopup, setShowPlanPopup] = useState(false);
                         <div
                           className="profile-badge-collection"
                           style={{ cursor: "pointer" }}
-                          // onClick={() => {
-                          //   handleBadgeClick(badge.badge_type);
-                          // }}
+                        // onClick={() => {
+                        //   handleBadgeClick(badge.badge_type);
+                        // }}
                         >
                           {badge.collected} Collected{" "}
                           <Image
@@ -714,7 +714,7 @@ const [showPlanPopup, setShowPlanPopup] = useState(false);
       )}
 
       {showSignOutPopup && (
-        <div className="popup-overlay">
+        createPortal(<div style={{ zIndex: 10000 }} className="popup-overlay">
           <div className="quiz-popup-box" style={{ width: "350px" }}>
             <h3 style={{ marginBottom: "20px" }}>Sign Out?</h3>
             <p>Are you sure you want to Sign out?</p>
@@ -736,7 +736,7 @@ const [showPlanPopup, setShowPlanPopup] = useState(false);
               </button>
             </div>
           </div>
-        </div>
+        </div>, document.body)
       )}
 
       {upgradeSuccessfulPopup && planData && (
@@ -758,7 +758,7 @@ const [showPlanPopup, setShowPlanPopup] = useState(false);
       )}
 
       {showDownloadPopup && (
-        <div className="popup-overlay">
+        createPortal(<div style={{ zIndex: 10000 }} className="popup-overlay">
           {/* Left Arrow */}
           <button onClick={handlePrevDownload} className="flashCardLeftBtn">
             <FiChevronLeft />
@@ -766,9 +766,8 @@ const [showPlanPopup, setShowPlanPopup] = useState(false);
 
           {/* Popup Box */}
           <div
-            className={`flashcard-popup-box  flashcard-animate ${
-              cardAnimation || "active"
-            }`}
+            className={`flashcard-popup-box  flashcard-animate ${cardAnimation || "active"
+              }`}
           >
             <div
               className="popup-header"
@@ -869,7 +868,7 @@ const [showPlanPopup, setShowPlanPopup] = useState(false);
           <button onClick={handleNextDownload} className="flashCardRightBtn">
             <FiChevronRight />
           </button>
-        </div>
+        </div>, document.body)
       )}
 
       {upgradePlanPopup && (
@@ -880,8 +879,8 @@ const [showPlanPopup, setShowPlanPopup] = useState(false);
           selectedPlan={selectedPlan}
           onSelectPlan={handlePlanSelect}
           // onPayNow={handlePayNow}
-          onPayNow={(new_plan_id,appliedCoupon,amount) =>
-            handlePayNowUpgrade(new_plan_id,appliedCoupon, amount)
+          onPayNow={(new_plan_id, appliedCoupon, amount) =>
+            handlePayNowUpgrade(new_plan_id, appliedCoupon, amount)
           }
           formatDate={formatDate}
           calculateRemainingAmount={calculateRemainingAmount}
@@ -901,23 +900,23 @@ const [showPlanPopup, setShowPlanPopup] = useState(false);
 
 
 
-<ResourceSuccessPopupVas
-          isOpen={resourceSuccessPopUp}
-  onClose={() => setResourceSuccessPopUp(false)}
-        />
+      <ResourceSuccessPopupVas
+        isOpen={resourceSuccessPopUp}
+        onClose={() => setResourceSuccessPopUp(false)}
+      />
 
 
-        <AcadallyProPopup
-                open={acadAllyProPopup}
-                onClose={() => setAcadAllyProPopup(false)}
-                setShowPlanPopup={setShowPlanPopup}
-                handleVasPayNow={handleVasPayNow}
-                isVasApiLoader={isVasApiLoader}
-        />
+      <AcadallyProPopup
+        open={acadAllyProPopup}
+        onClose={() => setAcadAllyProPopup(false)}
+        setShowPlanPopup={setShowPlanPopup}
+        handleVasPayNow={handleVasPayNow}
+        isVasApiLoader={isVasApiLoader}
+      />
 
 
       {isLoader || isApiLoaderUp || isVasApiLoader ? <Loader /> : ""}
-      
+
     </div>
   );
 };

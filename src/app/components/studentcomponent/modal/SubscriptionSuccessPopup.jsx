@@ -3,6 +3,7 @@ import Image from "next/image";
 import { RxCross2 } from "react-icons/rx";
 import B2cpopupOptionCheck from "../../../../../public/images/studentimg/b2cpopupOptionCheck.svg";
 import dayjs from "dayjs";
+import { createPortal } from "react-dom";
 const SubscriptionSuccessPopup = ({
   open,
   onClose,
@@ -12,7 +13,7 @@ const SubscriptionSuccessPopup = ({
   if (!open || !plan) return null;
 
   return (
-    <div className="popup-overlay">
+    createPortal(<div className="popup-overlay" style={{ zIndex: 10000 }}>
       <div className="b2c-upgrade-subscription">
         <div className="popup-header">
           <h2></h2>
@@ -84,9 +85,9 @@ const SubscriptionSuccessPopup = ({
                 {" - "}
                 {plan.created_at && plan.config?.duration_months
                   ? dayjs
-                      .unix(plan.created_at)
-                      .add(plan.config.duration_months, "month")
-                      .format("DD MMM YYYY")
+                    .unix(plan.created_at)
+                    .add(plan.config.duration_months, "month")
+                    .format("DD MMM YYYY")
                   : "-"}
                 )
               </p>
@@ -97,15 +98,15 @@ const SubscriptionSuccessPopup = ({
                 Next Billing on :{" "}
                 {plan.next_billing_date
                   ? dayjs(plan.next_billing_date)
-                      .add(1, "day")
-                      .format("DD MMM YYYY")
+                    .add(1, "day")
+                    .format("DD MMM YYYY")
                   : plan.created_at && plan.config?.duration_months
-                  ? dayjs
+                    ? dayjs
                       .unix(plan.created_at)
                       .add(plan.config.duration_months, "month")
                       .add(1, "day")
                       .format("DD MMM YYYY")
-                  : "-"}
+                    : "-"}
               </p>
             </div>
           </div>
@@ -124,7 +125,7 @@ const SubscriptionSuccessPopup = ({
           </button>
         </div>
       </div>
-    </div>
+    </div>, document.body)
   );
 };
 

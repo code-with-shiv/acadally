@@ -11,6 +11,7 @@ import Loader from "../../components/studentcomponent/Loader";
 import popupImg from "../../../../public/images/studentimg/CoinSparc.svg";
 import Coin from "../../../../public/images/studentimg/Coin.svg";
 import axiosInstance from "../../auth";
+import { createPortal } from "react-dom";
 
 import ChatBotOpen from "../../components/studentcomponent/modal/ChatBotOpen";
 import ChatBotScreen from "../../components/studentcomponent/modal/ChatBotScreen";
@@ -31,9 +32,9 @@ const Feedback = () => {
   const [isLoader, setIsLoader] = useState(false);
   const [userData, setUserData] = useState([]);
   const [reviewPopClaimShow, setReviewPopClaimShow] = useState(false);
-  
-             const [aiOpen, setAiOpen] = useState(false);
-             
+
+  const [aiOpen, setAiOpen] = useState(false);
+
   const chapterIdparam = searchParams.get("chapter_id");
   const courseIdparam = searchParams.get("course_id");
   const sectionIdparam = searchParams.get("section_id");
@@ -65,26 +66,26 @@ const Feedback = () => {
 
 
   const [allyIconUpdateTrigger, setAllyIconUpdateTrigger] = useState(0);
-      const [chatIconUrl, setChatIconUrl] = useState(null);
-    const fetchAllyIcon = async () => {
-      try {
-        const iconData = await getStudentAllyIcon();
-        
-        if (iconData?.status?.toLowerCase() === 'success' && iconData?.data) {
-          setChatIconUrl(iconData.data); // Set the URL from the data field
-        }
-    
-        
-      } catch (error) {
-        console.error("Failed to fetch ally icon:", error);
+  const [chatIconUrl, setChatIconUrl] = useState(null);
+  const fetchAllyIcon = async () => {
+    try {
+      const iconData = await getStudentAllyIcon();
+
+      if (iconData?.status?.toLowerCase() === 'success' && iconData?.data) {
+        setChatIconUrl(iconData.data); // Set the URL from the data field
       }
-    };
-    
-    
-    useEffect(() => {
-        fetchAllyIcon();
-    }, [allyIconUpdateTrigger]); // Runs when userData changes
-    
+
+
+    } catch (error) {
+      console.error("Failed to fetch ally icon:", error);
+    }
+  };
+
+
+  useEffect(() => {
+    fetchAllyIcon();
+  }, [allyIconUpdateTrigger]); // Runs when userData changes
+
 
 
   useEffect(() => {
@@ -136,10 +137,10 @@ const Feedback = () => {
       popupType == "Quest"
         ? "PE"
         : popupType == "Milestone"
-        ? "CLT"
-        : popupType == "Readiness"
-        ? "CRQ"
-        : "";
+          ? "CLT"
+          : popupType == "Readiness"
+            ? "CRQ"
+            : "";
 
     router.push(
       `/student/reviewmyattempt?school_id=${schoolId}&section_id=${sectionId}&course_id=${courseId}&test_type=${quiz_type}&chapter_id=${chapterId}&topic_id=${topicId}&status=${status}`
@@ -244,8 +245,8 @@ const Feedback = () => {
                         item.lu_status == "beginner"
                           ? BeginnerIcon
                           : item.lu_status == "developing"
-                          ? DevelopingIcon
-                          : ProficientIcon
+                            ? DevelopingIcon
+                            : ProficientIcon
                       }
                       alt="Icon"
                     />
@@ -270,8 +271,8 @@ const Feedback = () => {
           ""
         )}
 
-        
-{/* 
+
+        {/* 
 <ChatBotOpen
         aiOpen={aiOpen}
         onClick={() => setAiOpen(true)}
@@ -285,7 +286,7 @@ const Feedback = () => {
         {isLoader ? <Loader /> : ""}
 
         {reviewPopClaimShow && (
-          <div className="modal-overlay">
+          createPortal(<div className="modal-overlay" style={{ zIndex: 10000 }}>
             <div className="modal-content">
               <div className="modal-body">
                 <h2>Congratulations!</h2>
@@ -310,7 +311,7 @@ const Feedback = () => {
                 </button>
               </div>
             </div>
-          </div>
+          </div>, document.body)
         )}
       </div>
     </div>

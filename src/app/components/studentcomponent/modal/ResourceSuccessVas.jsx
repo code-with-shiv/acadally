@@ -1,15 +1,16 @@
 import React, { useEffect, useRef } from "react";
 import Image from "next/image";
 import SuccesPopup from "../../../../../public/images/studentimg/purchaseComplete.svg";
+import { createPortal } from "react-dom";
 
-const ResourceSuccessPopupVas = ({ 
-  isOpen, 
-  onClose, 
+const ResourceSuccessPopupVas = ({
+  isOpen,
+  onClose,
   title = "Thank you for your Purchase!",
   message = "The Payment receipt has been sent to your Email Id and Mobile Number.",
   width = "450px",
   autoClose = false,
-  autoCloseDelay = 3000 
+  autoCloseDelay = 3000
 }) => {
   const popupRef = useRef(null);
 
@@ -22,13 +23,13 @@ const ResourceSuccessPopupVas = ({
 
     if (isOpen) {
       document.addEventListener("mousedown", handleClickOutside);
-      
+
       // Auto close if enabled
       if (autoClose) {
         const timer = setTimeout(() => {
           onClose();
         }, autoCloseDelay);
-        
+
         return () => {
           clearTimeout(timer);
           document.removeEventListener("mousedown", handleClickOutside);
@@ -44,7 +45,7 @@ const ResourceSuccessPopupVas = ({
   if (!isOpen) return null;
 
   return (
-    <div className="success-popup-overlay">
+    createPortal(<div style={{ zIndex: 10000 }} className="success-popup-overlay">
       <div
         className="success-popup"
         ref={popupRef}
@@ -61,7 +62,7 @@ const ResourceSuccessPopupVas = ({
           <p>{message}</p>
         </div>
       </div>
-    </div>
+    </div>, document.body)
   );
 };
 

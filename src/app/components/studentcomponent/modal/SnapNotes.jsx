@@ -10,6 +10,7 @@ import StdVideo from "../../../../../public/images/studentimg/stdVideo.svg";
 import { useRouter } from "next/navigation";
 import Gems from "../../../../../public/images/studentimg/Gems.svg";
 import axiosInstance from "../../../auth";
+import { createPortal } from "react-dom";
 // MathJax configuration
 const mathJaxConfig = {
   tex: {
@@ -423,17 +424,16 @@ const SnapNotes = ({
     return hasPrevious || hasNext || hasStartTest;
   };
   return (
-    <div id="mathjax-options-wrapper">
+    createPortal(<div id="mathjax-options-wrapper" style={{ zIndex: 10000 }}>
       <MathJaxContext config={mathJaxConfig}>
         <div className="enhanced-flashcard-overlay">
           <div className="enhanced-flashcard-container">
             {currentCard < totalCards - 1 && (
               <div
-                className={`enhanced-flashcard-background next-card ${
-                  isAnimating && animationDirection === "next"
-                    ? "animating"
-                    : ""
-                }`}
+                className={`enhanced-flashcard-background next-card ${isAnimating && animationDirection === "next"
+                  ? "animating"
+                  : ""
+                  }`}
               >
                 <div className="enhanced-flashcard-header">
                   <h2 className="enhanced-flashcard-title">
@@ -447,11 +447,10 @@ const SnapNotes = ({
                   </button>
                 </div>
                 <div
-                  className={`${
-                    hasNavigationButtons()
-                      ? "enhanced-flashcard-content"
-                      : "enhanced-flashcard-content-nobutton"
-                  }`}
+                  className={`${hasNavigationButtons()
+                    ? "enhanced-flashcard-content"
+                    : "enhanced-flashcard-content-nobutton"
+                    }`}
                   ref={flashcardContentRef}
                 >
                   <div className="enhanced-flashcard-progress-section">
@@ -486,11 +485,10 @@ const SnapNotes = ({
             )}
             {currentCard > 0 && (
               <div
-                className={`enhanced-flashcard-background prev-card ${
-                  isAnimating && animationDirection === "prev"
-                    ? "animating"
-                    : ""
-                }`}
+                className={`enhanced-flashcard-background prev-card ${isAnimating && animationDirection === "prev"
+                  ? "animating"
+                  : ""
+                  }`}
               >
                 <div className="enhanced-flashcard-header">
                   <h2 className="enhanced-flashcard-title">
@@ -504,11 +502,10 @@ const SnapNotes = ({
                   </button>
                 </div>
                 <div
-                  className={`${
-                    hasNavigationButtons()
-                      ? "enhanced-flashcard-content"
-                      : "enhanced-flashcard-content-nobutton"
-                  }`}
+                  className={`${hasNavigationButtons()
+                    ? "enhanced-flashcard-content"
+                    : "enhanced-flashcard-content-nobutton"
+                    }`}
                 >
                   <div className="enhanced-flashcard-progress-section">
                     <div className="enhanced-flashcard-progress-info">
@@ -541,9 +538,8 @@ const SnapNotes = ({
             )}
             {/* Main Current Card */}
             <div
-              className={`enhanced-flashcard-main ${
-                isAnimating ? "animating" : ""
-              }`}
+              className={`enhanced-flashcard-main ${isAnimating ? "animating" : ""
+                }`}
             >
               <div className="enhanced-flashcard-header">
                 <h2 className="enhanced-flashcard-title">
@@ -559,11 +555,10 @@ const SnapNotes = ({
               </div>
 
               <div
-                className={`${
-                  hasNavigationButtons()
-                    ? "enhanced-flashcard-content"
-                    : "enhanced-flashcard-content-nobutton"
-                }`}
+                className={`${hasNavigationButtons()
+                  ? "enhanced-flashcard-content"
+                  : "enhanced-flashcard-content-nobutton"
+                  }`}
               >
                 <div className="enhanced-flashcard-progress-section">
                   <div className="enhanced-flashcard-progress-info">
@@ -597,7 +592,7 @@ const SnapNotes = ({
                     flashcards[currentCard]?.content?.definition
                   ) &&
                     flashcards[currentCard]?.content?.definition?.length >
-                      0 && (
+                    0 && (
                       <div className="enhanced-flashcard-point">
                         <div className="enhanced-flashcard-point-text">
                           {flashcards[currentCard]?.content?.definition?.map(
@@ -730,13 +725,13 @@ const SnapNotes = ({
                             // }
                           }
                           // B2B user logic (when is_b2c is false) - Your current case
-                        if (userData?.is_valid_plan && userData?.plan_access?.video_access) {
-                          // User has valid plan and video access - play video
-                          handleVideoClick(flashcards[currentCard]?.videoUrl);
-                        } else {
-                          // User doesn't have valid plan or video access - show upgrade popup
-                          setShowUpgradePopup(true);
-                        }
+                          if (userData?.is_valid_plan && userData?.plan_access?.video_access) {
+                            // User has valid plan and video access - play video
+                            handleVideoClick(flashcards[currentCard]?.videoUrl);
+                          } else {
+                            // User doesn't have valid plan or video access - show upgrade popup
+                            setShowUpgradePopup(true);
+                          }
                         }}
                       >
                         <Image
@@ -751,7 +746,7 @@ const SnapNotes = ({
                   </div>
                   <p className="enhanced-flashcard-example-text">
                     {flashcards[currentCard]?.content?.examples &&
-                    flashcards[currentCard]?.content?.examples?.length > 0 ? (
+                      flashcards[currentCard]?.content?.examples?.length > 0 ? (
                       flashcards[currentCard]?.content?.examples?.map(
                         (item, idx) => (
                           <React.Fragment key={idx}>
@@ -822,7 +817,7 @@ const SnapNotes = ({
 
                 {/* Conditional Button based on having_PE or having_PAA */}
                 {resourceData?.data[0]?.having_PE ||
-                resourceData?.data[0]?.having_PAA ? (
+                  resourceData?.data[0]?.having_PAA ? (
                   <>
                     {(() => {
                       if (resourceData?.data[0]?.having_PE) {
@@ -902,7 +897,7 @@ const SnapNotes = ({
         </div>
 
         {selectedMedia && (
-          <div className="modal-overlay">
+          createPortal(<div style={{ zIndex: 10000 }} className="modal-overlay">
             <div className="video-modal-content">
               <div className="dfjs ">
                 <h3 className=" ">Video</h3>
@@ -936,10 +931,10 @@ const SnapNotes = ({
                 )}
               </div>
             </div>
-          </div>
+          </div>, document.body)
         )}
       </MathJaxContext>
-    </div>
+    </div>, document.body)
   );
 };
 

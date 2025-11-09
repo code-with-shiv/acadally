@@ -1,11 +1,18 @@
+'use client';
+
 import React from 'react';
 import '../../../../public/style/student.css';
+import { createPortal } from 'react-dom';
 
 const Loader = () => {
+  if (typeof window === 'undefined') {
+    return null;
+  }
+  
   return (
-    <div className="std-loader-container">
+    createPortal(<div style={{zIndex:10000}} className="std-loader-container">
       <div className="std-loader"></div>
-    </div>
+    </div> , document.body)
   );
 };
 

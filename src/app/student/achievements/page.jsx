@@ -28,7 +28,7 @@ export default function StudentWeb() {
   const [balanceError, setBalanceError] = useState(null);
   const [reCallCoins, setReCallCoins] = useState(1);
   const [isLoader, setIsLoader] = useState(false);
-  const [isPopupOpenBuy, setIsPopupOpenBuy] = useState(false);
+  const [isPopupOpenBuy, setIsPopupOpenBuy] = useState(true);
   const [buyMoreGems, setBuyMoreGems] = useState(0);
   const [buyStatus, setBuyStatus] = useState(true);
   const [remainingCoinsStatus, setRemainingCoinsStatus] = useState(0);
@@ -48,33 +48,33 @@ export default function StudentWeb() {
   const typeofbadge = searchParams.get("type_of_badge");
   const [userData, setUserData] = useState([]);
 
-  
-               const [aiOpen, setAiOpen] = useState(false);
-               
-  
-               const [allyIconUpdateTrigger, setAllyIconUpdateTrigger] = useState(0);
-                   const [chatIconUrl, setChatIconUrl] = useState(null);
-                 const fetchAllyIcon = async () => {
-                   try {
-                     const iconData = await getStudentAllyIcon();
-                     
-                     if (iconData?.status?.toLowerCase() === 'success' && iconData?.data) {
-                       setChatIconUrl(iconData.data); // Set the URL from the data field
-                     }
-                 
-                     
-                   } catch (error) {
-                     console.error("Failed to fetch ally icon:", error);
-                   }
-                 };
-                 
-                 
-                 useEffect(() => {
-                     fetchAllyIcon();
-                 }, [allyIconUpdateTrigger]); // Runs when userData changes
-                 
 
-               
+  const [aiOpen, setAiOpen] = useState(false);
+
+
+  const [allyIconUpdateTrigger, setAllyIconUpdateTrigger] = useState(0);
+  const [chatIconUrl, setChatIconUrl] = useState(null);
+  const fetchAllyIcon = async () => {
+    try {
+      const iconData = await getStudentAllyIcon();
+
+      if (iconData?.status?.toLowerCase() === 'success' && iconData?.data) {
+        setChatIconUrl(iconData.data); // Set the URL from the data field
+      }
+
+
+    } catch (error) {
+      console.error("Failed to fetch ally icon:", error);
+    }
+  };
+
+
+  useEffect(() => {
+    fetchAllyIcon();
+  }, [allyIconUpdateTrigger]); // Runs when userData changes
+
+
+
   useEffect(() => {
     typeofbadge ? setTypeBadge(typeofbadge) : 0;
   }, [typeofbadge]);
@@ -250,7 +250,7 @@ export default function StudentWeb() {
   };
 
   return (
-    <div className="student_container">
+    <div className="flex min-h-screen bg-[#FFF9F2]">
       <Sidebar
         keyvalue={balanceData?.data?.cur_coins}
         isCollapsed={isSidebarCollapsed}
@@ -282,9 +282,8 @@ export default function StudentWeb() {
         setStudentid={setStudentid}
       />
       <div
-        className={`main-right-container ${
-          isSidebarCollapsed ? "collapsed" : ""
-        }`}
+        className={`main-right-container ${isSidebarCollapsed ? "collapsed" : ""
+          }`}
       >
         <AchievementsPage subjectData={subjectData} typeBadge={typeBadge} />
       </div>
@@ -402,19 +401,19 @@ export default function StudentWeb() {
         </div>
       )} */}
       <BuyGems
-  isOpen={isPopupOpenBuy}
-  handleOverlayClick={handleOverlayClick}
-  gemCount={gemCount}
-  handleGemChange={handleGemChange}
-  buyStatus={buyStatus}
-  buyMoreGems={buyMoreGems}
-  remainingCoinsStatus={remainingCoinsStatus}
-  setGemCount={setGemCount}
-  handleBuyGemsFromCoins={handleBuyGemsFromCoins}
-/>
+        isOpen={isPopupOpenBuy}
+        handleOverlayClick={handleOverlayClick}
+        gemCount={gemCount}
+        handleGemChange={handleGemChange}
+        buyStatus={buyStatus}
+        buyMoreGems={buyMoreGems}
+        remainingCoinsStatus={remainingCoinsStatus}
+        setGemCount={setGemCount}
+        handleBuyGemsFromCoins={handleBuyGemsFromCoins}
+      />
 
 
-{/* <ChatBotOpen
+      {/* <ChatBotOpen
         aiOpen={aiOpen}
         onClick={() => setAiOpen(true)}
         // title="Chat with AI Assistant"

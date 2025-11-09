@@ -2,34 +2,16 @@
 import Link from "next/link";
 import Image from "next/image";
 import React, { useEffect, useState } from "react";
-import "../../../../../public/style/login.css";
-import sliderimage from "../../../../../public/images/student-sliderimg1.svg";
-import sliderimage2 from "../../../../../public/images/student-sliderimg2.svg";
-import sliderimage3 from "../../../../../public/images/student-sliderimg3.svg";
+// import "../../../../../public/style/login.css";
 import ios from "../../../../../public/images/ios-black.svg";
 import android from "../../../../../public/images/android-black.svg";
 import logo from "../../../../../public/images/orange-logo.svg";
-import "bootstrap/dist/css/bootstrap.min.css";
+// import "bootstrap/dist/css/bootstrap.min.css";
 import { useSearchParams } from "next/navigation";
 import axios from "axios";
 import { useRouter } from "next/navigation";
 import Loader from "../../../components/Loader";
-
-// Import the necessary CSS files
-import "owl.carousel/dist/assets/owl.carousel.css";
-import "owl.carousel/dist/assets/owl.theme.default.css";
-
-// Dynamic import of jQuery
-const loadJQueryAndOwlCarousel = async () => {
-  const $ = (await import("jquery")).default;
-  await import("owl.carousel");
-
-  // Make sure jQuery is available globally
-  if (typeof window !== "undefined") {
-    window.$ = window.jQuery = $;
-  }
-  return $;
-};
+import LoginCarouselLayout from "../../../components/LoginCarouselLayout";
 
 function MobileOtp() {
   const leapApiUrl = process.env.NEXT_PUBLIC_LEAP_API_URL;
@@ -165,70 +147,6 @@ function MobileOtp() {
     handleApiCall();
   };
 
-  useEffect(() => {
-    const initializeCarousel = async () => {
-      const $ = await loadJQueryAndOwlCarousel();
-
-      const slider1 = $("#slide-content");
-      const slider2 = $("#slide-bg");
-
-      let slider1FirstSlideIndex;
-      let prevIndex = 0;
-
-      slider1.owlCarousel({
-        loop: true,
-        autoplay: true,
-        dots: true,
-        smartSpeed: 800,
-        items: 1,
-        onInitialized: function (event) {
-          slider1FirstSlideIndex = event.item.index;
-        },
-        onTranslate: function (event) {
-          sliderSync(event);
-        },
-      });
-
-      function sliderSync(event) {
-        const index = event.item.index;
-        const loop = event.relatedTarget.options.loop;
-        const slider2CloneCount = slider2.find(".owl-item.cloned").length / 2;
-
-        if (loop) {
-          if (index < slider1FirstSlideIndex) {
-            slider2.trigger("prev.owl.carousel");
-          } else {
-            if (
-              event.item.count === 2 &&
-              event.item.index === 2 &&
-              prevIndex === 3
-            ) {
-              slider2.trigger("next.owl.carousel");
-            } else {
-              slider2.trigger("to.owl.carousel", index - slider2CloneCount);
-            }
-          }
-          prevIndex = event.item.index;
-        } else {
-          slider2.trigger("to.owl.carousel", index);
-        }
-      }
-
-      slider2.owlCarousel({
-        loop: true,
-        nav: false,
-        dots: false,
-        touchDrag: false,
-        mouseDrag: false,
-        pullDrag: false,
-        items: 1,
-      });
-    };
-
-    if (typeof window !== "undefined") {
-      initializeCarousel();
-    }
-  }, []);
 
   const loginhandler = (e) => {
     e.preventDefault();
@@ -350,219 +268,163 @@ function MobileOtp() {
   }, [submit]);
 
   return (
-    <div className="container-fluid p-0">
-      <div className="wrapper  custom-height student-login">
-        <div className="owl-carousel owl-theme" id="slide-bg">
-          <div className="item slide" id="slide1"></div>
-          <div className="item slide" id="slide2"></div>
-          <div className="item slide" id="slide3"></div>
-        </div>
-        <div className="row">
-          <div className="col-7">
-            <div className="owl-carousel owl-theme" id="slide-content">
-              <div className="item">
-                <div className="left-side">
-                  <div className="title">
-                    <h1 className="green-text">Grow Smarter, Day by Day!</h1>
-                    <p>
-                      See your progress unfold and feel proud of each milestone.
-                      Celebrate your journey to success!
-                    </p>
-                  </div>
-                  <div className="img">
-                    <Image
-                      src={sliderimage}
-                      alt="Teacher and students illustration"
-                      className="img-slider1"
-                      style={{ width: "100%", height: "auto" }}
-                      priority
-                    />
-                  </div>
-                </div>
+    <>
+      <LoginCarouselLayout>
+        {/* Right side - 50% on small screens and up */}
+        <div className="w-full sm:w-1/2 lg:w-2/5 mt-8 flex flex-col items-center">
+          <div className="bg-white p-4 sm:p-6 rounded-lg flex flex-col justify-center items-center gap-6 text-center max-w-md w-full">
+            <div className="flex flex-col justify-center items-center">
+              <div>
+                <Image src={logo} alt="logo" />
               </div>
-              <div className="item">
-                <div className="left-side">
-                  <div className="title">
-                    <h1 className="orange-text">
-                      Find Your Academic Superpower!
-                    </h1>
-                    <p>
-                      Uncover the best path for you and excel with personalized
-                      guidance. Discover the hero within your studies!
-                    </p>
-                  </div>
-                  <div className="img">
-                    <Image
-                      src={sliderimage2}
-                      alt="Teacher and students illustration"
-                      className="img-slider2"
-                      style={{ width: "100%", height: "auto" }}
-                      priority
-                    />
-                  </div>
-                </div>
-              </div>
-              <div className="item">
-                <div className="left-side">
-                  <div className="title">
-                    <h1 className="red-text">
-                      Learn with Joy, Free from Judgement!
-                    </h1>
-                    <p>
-                      Experience a fun and supportive environment where every
-                      mistake is a chance to grow and every effort is
-                      appreciated.
-                    </p>
-                  </div>
-                  <div className="img">
-                    <Image
-                      src={sliderimage3}
-                      alt="Teacher and students illustration"
-                      className="img-slider3"
-                      style={{ width: "100%", height: "auto" }}
-                      priority
-                    />
-                  </div>
-                </div>
-              </div>
+              <p className="text-[#ff8a00] font-bold text-sm font-poppins">The Ultimate Learning Companion</p>
             </div>
-          </div>
-          <div className="col-5">
-            <div className="right-side">
-              <div className="login-box mobileotp-box">
-                <div className="logo">
-                  <Image
-                    src={logo}
-                    alt=""
-                    style={{ width: "100%", height: "auto" }}
-                  />
-                  <p>The Ultimate Learning Companion</p>
-                </div>
-                <form onSubmit={loginhandler}>
-                  <div className="form-title">
-                    <h2>Enter Verification Code</h2>
-                    <p>
-                      Please enter the 6-digit code sent to your registered
-                      mobile number and email id
-                    </p>
-                  </div>
-                  <div className="detail">
-                    {userLabel ? (
-                      <p>{userLabel}</p>
-                    ) : (
-                      <>
-                        {userEmail && <p>{userEmail}</p>}
-                        {userNumber && <p>{userNumber}</p>}
-                      </>
-                    )}
-                  </div>
 
-                  <div
-                    className={`row gx-2 pb-2 w-75 ${
-                      otpError ? "error-input" : ""
-                    }`}
-                  >
-                    <div className={`label2 ${otpError ? "error-input" : ""}`}>
-                      <label htmlFor="">Verification code</label>
-                    </div>
+            {/* OTP Verification Form */}
+            <form onSubmit={loginhandler} className="w-full space-y-4">
+              <div className="flex flex-col pb-6 justify-center items-center">
+                <h2 className="text-[#535353] text-xl font-bold font-poppins">Enter Verification Code</h2>
+                <p className="text-[#666666] text-sm font-poppins">
+                  Please enter the 6-digit code sent to your registered mobile number and email id
+                </p>
+              </div>
+
+              {/* User Details */}
+              <div className="w-full mb-4">
+                {userLabel ? (
+                  <p className="text-[#666666] text-sm font-poppins">{userLabel}</p>
+                ) : (
+                  <>
+                    {userEmail && <p className="text-[#666666] text-sm font-poppins">{userEmail}</p>}
+                    {userNumber && <p className="text-[#666666] text-sm font-poppins">{userNumber}</p>}
+                  </>
+                )}
+              </div>
+
+              {/* OTP Input Fields */}
+              <div className="w-full relative">
+                <div className="flex flex-col gap-2">
+                  <label className="text-[#666666] text-sm font-poppins text-left">Verification code</label>
+                  <div className="flex gap-2 justify-center">
                     {userOtp.map((digit, i) => (
-                      <div
+                      <input
                         key={i}
-                        className={`col-2 ${otpError ? "error-input" : ""}`}
-                      >
-                        <input
-                          id={`otp-input-${i}`}
-                          className={`otp-letter-input formselect ${
-                            otpError ? "error-border" : ""
-                          }`}
-                          type="text"
-                          inputMode="numeric"
-                          pattern="[0-9]*"
-                          value={digit}
-                          onChange={(e) => handleChange(e, i)}
-                          onKeyDown={(e) => handleChange(e, i)}
-                          maxLength="1"
-                          autoComplete="off"
-                        />
-                      </div>
+                        id={`otp-input-${i}`}
+                        className={`w-12 h-12 text-center text-lg font-bold border-2 rounded-lg focus:outline-none transition-colors duration-200 ${
+                          otpError 
+                            ? 'border-red-500 bg-red-50' 
+                            : 'border-[#ff8a00] bg-[#fff9f2] focus:border-[#ff8a00]'
+                        }`}
+                        style={{
+                          background: otpError ? '#fef2f2' : '#fff9f2',
+                          borderColor: otpError ? '#ef4444' : '#ff8a00',
+                          transition: 'border 150ms cubic-bezier(0.4, 0, 0.2, 1)',
+                          WebkitBoxShadow: otpError ? '0 0 0 1000px #fef2f2 inset' : '0 0 0 1000px #fff9f2 inset',
+                          color: otpError ? '#ef4444' : '#383838',
+                          WebkitTextFillColor: otpError ? '#ef4444' : '#383838'
+                        }}
+                        type="text"
+                        inputMode="numeric"
+                        pattern="[0-9]*"
+                        value={digit}
+                        onChange={(e) => handleChange(e, i)}
+                        onKeyDown={(e) => handleChange(e, i)}
+                        maxLength="1"
+                        autoComplete="off"
+                      />
                     ))}
-                    {otpError && <span>Invalid OTP</span>}
                   </div>
+                </div>
+                {otpError && (
+                  <span className="mt-1 block text-right text-[10px] text-[#ff3b30]">
+                    Invalid OTP
+                  </span>
+                )}
+              </div>
 
-                  <div className="row w-100 mt-xxl-5 mt-xl-4 mt-3 custom-button-reverse">
-                    <div className="col-sm-6">
-                      <button
-                        type="button"
-                        className="cancel"
-                        onClick={handleGoBack}
-                      >
-                        Cancel
-                      </button>
-                    </div>
-                    <div className="col-sm-6">
-                      <button type="submit">Submit</button>
-                    </div>
-                  </div>
-                  <div
-                    className="otp"
-                    style={{ display: action === "login" ? "block" : "none" }}
-                  >
-                    <p
-                      onClick={() => {
-                        if (!resendDisabled) {
-                          handleResendOtp();
-                        }
-                      }}
-                      style={{
-                        color: resendDisabled ? "gray" : "blue",
-                        cursor: resendDisabled ? "not-allowed" : "pointer",
-                        pointerEvents: resendDisabled ? "none" : "auto",
-                      }}
-                    >
-                      Resend - {minutes < 10 ? `0${minutes}` : minutes}:
-                      {seconds < 10 ? `0${seconds}` : seconds}
-                    </p>
-                  </div>
+              {/* Action Buttons */}
+              <div className="w-full flex gap-3">
+                <button
+                  type="button"
+                  onClick={handleGoBack}
+                  className="flex-1 h-12 cursor-pointer bg-[#fff9f2] text-[#ff8a00] font-bold rounded-lg border-2 border-[#ff8a00] shadow-[0px_4px_0px_0px_#cc7700] hover:bg-[#ff8a00] hover:text-white transition-colors duration-200"
+                  style={{ borderRadius: '0.5rem' }}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="flex-1 h-12 cursor-pointer bg-[#ff8a00] text-white font-bold rounded-lg shadow-[0px_4px_0px_0px_#cc7700] hover:bg-[#ff7300] transition-colors duration-200"
+                  style={{ borderRadius: '0.5rem' }}
+                >
+                  Submit
+                </button>
+              </div>
 
-                  <div
-                    className="help"
+              {/* Resend OTP (only for login action) */}
+              {action === "login" && (
+                <div className="w-full pt-2">
+                  <p
+                    onClick={() => {
+                      if (!resendDisabled) {
+                        handleResendOtp();
+                      }
+                    }}
+                    className={`text-sm font-poppins cursor-pointer transition-colors duration-200 ${
+                      resendDisabled 
+                        ? 'text-gray-400 cursor-not-allowed' 
+                        : 'text-blue-600 hover:text-blue-800'
+                    }`}
                     style={{
-                      display:
-                        action == "forgot" || action == "forgotpassword"
-                          ? "block"
-                          : "none",
-                      paddingTop:'10px'
+                      pointerEvents: resendDisabled ? "none" : "auto",
                     }}
                   >
-                    <p>Need Help Logging In? Contact  &nbsp; </p>
-                    <Link href="mailto:support@acadally.com"> support@acadally.com</Link>
-                  </div>
+                    Resend - {minutes < 10 ? `0${minutes}` : minutes}:
+                    {seconds < 10 ? `0${seconds}` : seconds}
+                  </p>
+                </div>
+              )}
 
-                </form>
+              {/* Help Section (only for forgot actions) */}
+              {(action === "forgot" || action === "forgotpassword") && (
+                <div className="w-full pt-2">
+                  <p className="text-[#666666] text-sm font-poppins">
+                    Need Help Logging In? Contact{" "}
+                    <Link href="mailto:support@acadally.com" className="text-[#ff8a00] hover:underline">
+                      support@acadally.com
+                    </Link>
+                  </p>
+                </div>
+              )}
+            </form>
+          </div>
+
+          {/* Download App Section */}
+          <div className="w-full mt-8 flex flex-col md:flex-row items-center md:items-start gap-4 max-w-md">
+            <p className="text-[#ff8a00] font-bold text-sm text-center md:text-left md:flex-1">
+              For Best Experience Download AcadAlly Student App
+            </p>
+            <div className="flex items-center space-x-4">
+              <div className="flex flex-col items-center">
+                <Image
+                  src={ios}
+                  alt="iOS App Store"
+                  className="w-16 h-16 sm:w-20 sm:h-20"
+                />
               </div>
-              <div className="download-app">
-                <p>For Best Experience Download AcadAlly Student App</p>
-                <Link href="https://apps.apple.com/in/app/acadally-learning-companion/id6447542429" style={{ textDecoration: "none" , marginRight: "10px" }} className="ios-link">
-                  <Image
-                    src={ios}
-                    alt="QR Code"
-                    style={{ width: "100%", height: "auto" }}
-                  />
-                </Link>
-                <Link href="https://play.google.com/store/apps/details?id=com.rap.acadally" style={{ textDecoration: "none" }} className="android-link">
-                  <Image
-                    src={android}
-                    alt="QR Code"
-                    style={{ width: "100%", height: "auto" }}
-                  />
-                </Link>
+              <div className="flex flex-col items-center">
+                <Image
+                  src={android}
+                  alt="Google Play Store"
+                  className="w-16 h-16 sm:w-20 sm:h-20"
+                />
               </div>
             </div>
           </div>
         </div>
-      </div>
+      </LoginCarouselLayout>
       {isLoader ? <Loader /> : ""}
-    </div>
+    </>
   );
 }
 

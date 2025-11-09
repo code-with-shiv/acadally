@@ -2,57 +2,17 @@
 import Link from "next/link";
 import Image from "next/image";
 import React, { useEffect, useState } from "react";
-import "../../../../public/style/student.css";
-import "../../../../public/style/login.css";
-import sliderimage from "../../../../public/images/student-sliderimg1.svg";
-import sliderimage2 from "../../../../public/images/student-sliderimg2.svg";
-import sliderimage3 from "../../../../public/images/student-sliderimg3.svg";
 import ios from "../../../../public/images/ios-black.svg";
 import android from "../../../../public/images/android-black.svg";
 import logo from "../../../../public/images/orange-logo.svg";
-import "bootstrap/dist/css/bootstrap.min.css";
 import axios from "axios";
-import { validateStudentAccessToken, storeAuthTokens } from "../../utils/tokenUtils";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import Loader from "../../components/Loader";
-import LoginStudent from "../../../../public/images/loginStudent.svg";
-import LoginStudentActive from "../../../../public/images/LoginStudentActive.svg";
-import LoginTeacherActive from "../../../../public/images/LoginTeacherActive.svg";
-import LoginLeadersActive from "../../../../public/images/LoginLeadersActive.svg";
-import LoginTeacher from "../../../../public/images/LoginTeacher.svg";
-import LoginLeaders from "../../../../public/images/LoginLeaders.svg";
-// Import the necessary CSS files
-
-import "owl.carousel/dist/assets/owl.carousel.css";
-import "owl.carousel/dist/assets/owl.theme.default.css";
 import moengage from "@moengage/web-sdk";
-// Dynamic import of jQuery
-const loadJQueryAndOwlCarousel = async () => {
-  try {
-    // First load jQuery
-    const $ = (await import("jquery")).default;
-    
-    // Make jQuery available globally before loading owl.carousel
-    if (typeof window !== "undefined") {
-      window.$ = window.jQuery = $;
-    }
-    
-    // Now load owl.carousel
-    await import("owl.carousel/dist/owl.carousel.min.js");
-    
-    // Initialize your carousel here
-    // $(".owl-carousel").owlCarousel({ ... });
-    
-    return $;
-  } catch (error) {
-    console.error("Error loading carousel libraries:", error);
-    // Provide fallback behavior if needed
-    return null;
-  }
-};
+import LoginCarouselLayout from "../../components/LoginCarouselLayout";
 
 function Student() {
-  const leapApiUrl = process.env.NEXT_PUBLIC_LEAP_API_URL || "https://api.acadally.com/";
+  const leapApiUrl = process.env.NEXT_PUBLIC_LEAP_API_URL;
   const [username, setUsername] = useState("");
   const [isDisabled, setIsDisabled] = useState(true);
   const [submit, setSubmit] = useState(false);
@@ -62,19 +22,6 @@ function Student() {
   const [errorMsg, setErrorMsg] = useState("");
   const [userrole, setUserRole] = useState("student");
   const router = useRouter();
-  const searchParams = useSearchParams();
-
-  const [activeTab, setActiveTab] = useState("student");
-  const handleTabChange = (tab) => {
-    
-    if (tab === "student") {
-      setActiveTab(tab);
-    }else if (tab === "teacher") {
-      setIsLoader(true);
-      setActiveTab(tab);
-      router.push("/login/teacher");
-    }
-  };
 
   const handleUsernameChange = (e) => {
     setUsername(e.target.value);
@@ -89,100 +36,6 @@ function Student() {
     setSubmit(true);
   };
 
-
-
-  // Handle access token from URL
-  useEffect(() => {
-    const accessToken = searchParams.get("accessToken");
-    if (accessToken) {
-      setIsLoader(true);
-      
-      const validateAndLogin = async () => {
-        const validation = await validateStudentAccessToken(accessToken, leapApiUrl);
-        
-        if (validation.isValid) {
-          // Token is valid, store it and redirect to dashboard
-          storeAuthTokens(accessToken, "student", validation.userData?.refresh);
-          router.push("/student");
-        } else {
-          setError(true);
-          setErrorMsg(validation.error);
-          setIsLoader(false);
-        }
-      };
-
-      validateAndLogin();
-    }
-  }, [searchParams, router, leapApiUrl]);
-
-  
-
-  useEffect(() => {
-    const initializeCarousel = async () => {
-      const $ = await loadJQueryAndOwlCarousel();
-
-      const slider1 = $("#slide-content");
-      const slider2 = $("#slide-bg");
-
-      let slider1FirstSlideIndex;
-      let prevIndex = 0;
-
-      slider1.owlCarousel({
-        loop: true,
-        autoplay: true,
-        dots: true,
-        smartSpeed: 800,
-        items: 1,
-        onInitialized: function (event) {
-          slider1FirstSlideIndex = event.item.index;
-        },
-        onTranslate: function (event) {
-          sliderSync(event);
-        },
-      });
-
-      function sliderSync(event) {
-        const index = event.item.index;
-        const loop = event.relatedTarget.options.loop;
-        const slider2CloneCount = slider2.find(".owl-item.cloned").length / 2;
-
-        if (loop) {
-          if (index < slider1FirstSlideIndex) {
-            slider2.trigger("prev.owl.carousel");
-          } else {
-            if (
-              event.item.count === 2 &&
-              event.item.index === 2 &&
-              prevIndex === 3
-            ) {
-              slider2.trigger("next.owl.carousel");
-            } else {
-              slider2.trigger("to.owl.carousel", index - slider2CloneCount);
-            }
-          }
-          prevIndex = event.item.index;
-        } else {
-          slider2.trigger("to.owl.carousel", index);
-        }
-      }
-
-      slider2.owlCarousel({
-        loop: true,
-        nav: false,
-        dots: false,
-        touchDrag: false,
-        mouseDrag: false,
-        pullDrag: false,
-        items: 1,
-      });
-    };
-
-    if (typeof window !== "undefined") {
-      initializeCarousel();
-    }
-  }, []);
-
-  
   useEffect(() => {
     if (submit) {
       setIsLoader(true);
@@ -253,228 +106,112 @@ function Student() {
       apiCall();
     }
   }, [submit, username, router]);
-const handleRedirect = () => {
 
-   moengage.track_event('sign_up_clicked');
-
-  setIsLoader(true);
-  router.push("/login/createuser");
-
-}
+  const handleRedirect = () => {
+    moengage.track_event('sign_up_clicked');
+    setIsLoader(true);
+    router.push("/login/createuser");
+  }
 
   return (
     <>
-      <div className="container-fluid p-0">
-        <div className="wrapper  custom-height student-login">
-          <div className="owl-carousel owl-theme" id="slide-bg">
-            <div className="item slide" id="slide1"></div>
-            <div className="item slide" id="slide2"></div>
-            <div className="item slide" id="slide3"></div>
-          </div>
-          <div className="row">
-            <div className="col-7">
-              <div className="owl-carousel owl-theme" id="slide-content">
-                <div className="item">
-                  <div className="left-side">
-                    <div className="title">
-                      <h1 className="green-text">Grow Smarter, Day by Day!</h1>
-                      <p>
-                        See your progress unfold and feel proud of each
-                        milestone. Celebrate your journey to success!
-                      </p>
-                    </div>
-                    <div className="img">
-                      <Image
-                        src={sliderimage}
-                        alt="Teacher and students illustration"
-                        className="img-slider1"
-                        style={{ width: "100%", height: "auto" }}
-                        priority
-                      />
-                    </div>
-                  </div>
-                </div>
-                <div className="item">
-                  <div className="left-side">
-                    <div className="title">
-                      <h1 className="orange-text">
-                        Find Your Academic Superpower!
-                      </h1>
-                      <p>
-                        Uncover the best path for you and excel with
-                        personalized guidance. Discover the hero within your
-                        studies!
-                      </p>
-                    </div>
-                    <div className="img">
-                      <Image
-                        src={sliderimage2}
-                        alt="Teacher and students illustration"
-                        className="img-slider2"
-                        style={{ width: "100%", height: "auto" }}
-                        priority
-                      />
-                    </div>
-                  </div>
-                </div>
-                <div className="item">
-                  <div className="left-side">
-                    <div className="title">
-                      <h1 className="red-text">
-                        Learn with Joy, Free from Judgement!
-                      </h1>
-                      <p>
-                        Experience a fun and supportive environment where every
-                        mistake is a chance to grow and every effort is
-                        appreciated.
-                      </p>
-                    </div>
-                    <div className="img">
-                      <Image
-                        src={sliderimage3}
-                        alt="Teacher and students illustration"
-                        className="img-slider3"
-                        style={{ width: "100%", height: "auto" }}
-                        priority
-                      />
-                    </div>
-                  </div>
-                </div>
+      <LoginCarouselLayout>
+        {/* Right side - 50% on small screens and up */}
+        <div className="w-full sm:w-1/2 lg:w-2/5 mt-8 flex flex-col items-center">
+          <div className="bg-white p-4 sm:p-6 rounded-lg flex flex-col justify-center items-center gap-6 text-center max-w-md w-full">
+            <div className="flex flex-col justify-center items-center">
+              <div>
+                <Image src={logo} alt="logo" />
               </div>
+              <p className="text-[#ff8a00] font-bold text-sm font-poppins">The Ultimate Learning Companion</p>
             </div>
-            <div className="col-5">
-              <div className="right-side">
 
+            {/* Login Form */}
+            <form onSubmit={loginhandler} className="w-full space-y-4">
+              <div className="flex flex-col pb-6 justify-center items-center">
+                <p className="text-[#535353] text-xl font-bold font-poppins">Log in to your account</p>
+                <p className="text-[#666666] text-sm font-poppins">Enter your registered username or mobile number to sign in.</p>
+              </div>
 
-
-
-
-            {/* <div className="user-type-tabs">
-                  <div
-                    className={`tab-item ${activeTab === "student" ? "active" : ""}`}
-                    onClick={() => handleTabChange("student")}
+              {/* Username Input */}
+              <div className="w-full relative">
+                <div className="relative">
+                  <input
+                    className={`w-full h-12 px-4 font-poppins text-base font-normal border-2 rounded-lg focus:outline-none peer ${error ? 'text-[#ff3b30]' : 'text-[#383838]'}`}
+                    style={{
+                      background: '#fff9f2',
+                      borderColor: error ? '#ff3b30' : '#ff8a00',
+                      transition: 'border 150ms cubic-bezier(0.4, 0, 0.2, 1)',
+                      WebkitBoxShadow: '0 0 0 1000px #fff9f2 inset',
+                      color: error ? '#ff3b30' : '#383838',
+                      WebkitTextFillColor: error ? '#ff3b30' : '#383838'
+                    }}
+                    type="text"
+                    id="username"
+                    name="username"
+                    onChange={handleUsernameChange}
+                    required
+                  />
+                  <label
+                    htmlFor="username"
+                    className="absolute left-4 top-3 text-[#666666] text-sm font-poppins transition-all duration-200 peer-focus:-top-2.5 peer-focus:bg-[#fff9f2] peer-focus:px-2 peer-focus:text-[#ff8a00] peer-valid:-top-2.5 peer-valid:bg-[#fff9f2] peer-valid:px-2 peer-valid:text-[#ff8a00] pointer-events-none"
                   >
-                    <div className="tab-icon">
-                      <Image
-                        src={activeTab === "student" ? LoginStudentActive : LoginStudent}
-                        alt="Login Student"
-                        width={30} height={30}
-                      />
-                    </div>
-                    <span>Student</span>
-                  </div>
-                  <div
-                    className={`tab-item ${activeTab === "teacher" ? "active" : ""}`}
-                    onClick={() => handleTabChange("teacher")}
-                  >
-                    <div className="tab-icon">
-                      <Image
-                        src={activeTab === "teacher" ? LoginTeacherActive : LoginTeacher}
-                        alt="Login Teacher"
-                        width={30} height={30}
-                      />
-                    </div>
-                    <span>Teacher</span>
-                  </div>
-                  <div
-                    className={`tab-item ${activeTab === "leaders" ? "active" : ""}`}
-                    onClick={() => handleTabChange("leaders")}
-                  >
-                    <div className="tab-icon">
-                      <Image
-                        src={activeTab === "leaders" ? LoginLeadersActive : LoginLeaders}
-                        alt="Login Leaders"
-                        width={30} height={30}
-                      />
-                    </div>
-                    <span>Leaders</span>
-                  </div>
-                </div> */}
-
-
-
-
-
-
-
-
-                <div className="login-box">
-                  <div className="logo">
-                    <Image
-                      src={logo}
-                      alt=""
-                      style={{ width: "100%", height: "auto" }}
-                    />
-                    <p>The Ultimate Learning Companion</p>
-                  </div>
-                  <form onSubmit={loginhandler}>
-                    <div className="form-title">
-                      <h2>Log in to your account</h2>
-                      <p>
-                        Enter your registered username or mobile number to sign
-                        in.
-                      </p>
-                    </div>
-                    <div
-                      className={`label2 label-anime ${
-                        error ? "error-input" : ""
-                      }`}
-                    >
-                      <input
-                        className="formselect"
-                        type="text"
-                        id="username"
-                        name="username"
-                        onChange={handleUsernameChange}
-                        required
-                      />
-                      <label>Enter Mobile Number or Username</label>
-                      {error && (
-                        <span>
-                          {isString
-                            ? "Invalid mobile number or not registered"
-                            : "Invalid username or not registered"}
-                        </span>
-                      )}
-                    </div>
-                    {/* <Link href="/login/student/forgotusername">
-                      Forgot Username?
-                    </Link> */}
-                    <div className="space-130"></div>
-                    <button type="submit" disabled={isDisabled}>
-                      Sign In
-                    </button>
-                    <div className="help" style={{paddingTop:'10px'}}>
-                      {/* /login/createuser */}
-                      <p>Don’t have an account ? <span onClick={()=>{handleRedirect()}} style={{ cursor: "pointer",
-      color: "#FF8A00",
-      textDecoration: "underline" }}> Sign up</span></p>
-                      {/* <Link href="login/createuser"> Sign up</Link> */}
-                    </div>
-                  </form>
+                    Enter Mobile Number or Username
+                  </label>
                 </div>
-                <div className="download-app">
-                  <p>For Best Experience Download AcadAlly Student App</p>
-                  <Link href="https://apps.apple.com/in/app/acadally-learning-companion/id6447542429" style={{ textDecoration: "none" , marginRight: "10px" }} className="ios-link">
-                    <Image
-                      src={ios}
-                      alt="QR Code"
-                      style={{ width: "100%", height: "auto" }}
-                    />
-                  </Link>
-                  <Link href="https://play.google.com/store/apps/details?id=com.rap.acadally" style={{ textDecoration: "none" }} className="android-link">
-                    <Image
-                      src={android}
-                      alt="QR Code"
-                      style={{ width: "100%", height: "auto" }}
-                    />
-                  </Link>
-                </div>
+                {error && (
+                  <span className="mt-1 block text-right text-[10px] text-[#ff3b30]">
+                    {isString ? 'Invalid mobile number or not registered' : 'Invalid username or not registered'}
+                  </span>
+                )}
+              </div>
+
+              {/* Submit Button */}
+              <button
+                type="submit"
+                disabled={isDisabled}
+                className="w-full h-12 cursor-pointer bg-[#ff8a00] text-white font-bold rounded-lg shadow-[0px_4px_0px_0px_#cc7700] hover:bg-[#ff7300] disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200"
+              >
+                Sign In
+              </button>
+
+              {/* Sign Up Link */}
+              <div className="flex items-center flex-col pt-2">
+                <p className="text-[#666666] text-sm font-poppins">
+                  Don&apos;t have an account ? <span onClick={() => { handleRedirect(); }} className="text-[#FF8A00] underline cursor-pointer"> Sign up</span>
+                </p>
+              </div>
+            </form>
+          </div>
+
+          {/* Download App Section */}
+          <div className="w-full mt-8 flex flex-col md:flex-row items-center md:items-start gap-4 max-w-md">
+            <p className="text-[#ff8a00] font-bold text-sm text-center md:text-left md:flex-1">
+              For Best Experience Download AcadAlly Student App
+            </p>
+            <div className="flex items-center space-x-4">
+              <div className="flex flex-col items-center">
+                <Link href="https://apps.apple.com/in/app/acadally-learning-companion/id6447542429">
+                  <Image
+                    src={ios}
+                    alt="iOS App Store"
+                    className="w-16 h-16 sm:w-20 sm:h-20"
+                  />
+                </Link>
+              </div>
+              <div className="flex flex-col items-center">
+                <Link href="https://play.google.com/store/apps/details?id=com.rap.acadally">
+                  <Image
+                    src={android}
+                    alt="Google Play Store"
+                    className="w-16 h-16 sm:w-20 sm:h-20"
+                  />
+                </Link>
               </div>
             </div>
           </div>
         </div>
-      </div>
+      </LoginCarouselLayout>
       {isLoader ? <Loader /> : ""}
     </>
   );

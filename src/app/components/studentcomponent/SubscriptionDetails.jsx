@@ -35,6 +35,7 @@ import { useSubscriptionPayment } from "../../components/studentcomponent/studen
 import ErrorPopup from "../../components/studentcomponent/modal/ErrorPopup";
 import { reportIssueApi } from "../../components/studentcomponent/studentapi/reportIssueApi";
 import moengage from "@moengage/web-sdk";
+import { createPortal } from "react-dom";
 
 const faqList = [
   {
@@ -257,7 +258,7 @@ const SubscriptionDetails = ({ studentId }) => {
       // showApiError(`/studentapis/send_my_otp`, error);
       setOtpError(
         error.response?.data?.message ||
-          "Failed to resend OTP. Please try again."
+        "Failed to resend OTP. Please try again."
       );
       setOtpErrorClass(true);
     }
@@ -329,7 +330,7 @@ const SubscriptionDetails = ({ studentId }) => {
       // });
       setOtpError(
         error.response?.data?.message ||
-          "Something went wrong. Please try again."
+        "Something went wrong. Please try again."
       );
       setOtpErrorClass(true);
     }
@@ -389,7 +390,7 @@ const SubscriptionDetails = ({ studentId }) => {
     } catch (error) {
       setOtpError(
         error.response?.data?.message ||
-          "Something went wrong. Please try again."
+        "Something went wrong. Please try again."
       );
       setOtpErrorClass(true);
     }
@@ -667,7 +668,7 @@ const SubscriptionDetails = ({ studentId }) => {
   return (
     <div className="raiseAticket">
       <div className="subscription-header">
-        <div className="profile-back-arrow" style={{margin:"0"}}>
+        <div className="profile-back-arrow" style={{ margin: "0" }}>
           <span onClick={handleGoBack} style={{ cursor: "pointer" }}>
             <Image src={backArrowImg} alt="Back" />
           </span>
@@ -695,8 +696,8 @@ const SubscriptionDetails = ({ studentId }) => {
 
       {/* ========================================= */}
       {userData?.is_valid_plan === true &&
-      userData?.status === "active" &&
-      userData?.subscription_id ? (
+        userData?.status === "active" &&
+        userData?.subscription_id ? (
         <div className="SubscriptionCurrentGreen">
           <div className="payment-card-header">
             <div className="plan-info" style={{ width: "100%" }}>
@@ -712,10 +713,10 @@ const SubscriptionDetails = ({ studentId }) => {
                       : userData.plan_name === "quarterly"
                       ? "quarterly"
                       : userData.plan_name} */}
-                       {userData?.plan_type 
-                        ? userData.plan_type.charAt(0).toUpperCase() + userData.plan_type.slice(1).toLowerCase()
-                        : ""
-                      }
+                    {userData?.plan_type
+                      ? userData.plan_type.charAt(0).toUpperCase() + userData.plan_type.slice(1).toLowerCase()
+                      : ""
+                    }
                   </span>
                 )}
               </h3>
@@ -726,12 +727,12 @@ const SubscriptionDetails = ({ studentId }) => {
                   <span style={{ fontWeight: "700" }}>
                     {userData.current_end
                       ? new Date(
-                          (userData.current_end + 24 * 60 * 60) * 1000
-                        ).toLocaleDateString("en-GB", {
-                          day: "2-digit",
-                          month: "short",
-                          year: "numeric",
-                        })
+                        (userData.current_end + 24 * 60 * 60) * 1000
+                      ).toLocaleDateString("en-GB", {
+                        day: "2-digit",
+                        month: "short",
+                        year: "numeric",
+                      })
                       : "-"}
                   </span>
                 </p>
@@ -750,12 +751,12 @@ const SubscriptionDetails = ({ studentId }) => {
             // const total = userData.per_month * plan.multiplier;
             return (
               <>
-              <p style={{fontSize:"21px", fontWeight:"700", margin:"10px 0 5px 0"}}>
-                {userData?.user_plan_name}
-              </p>
-              <p>
-                ₹{userData?.per_month} / month
-              </p>
+                <p style={{ fontSize: "21px", fontWeight: "700", margin: "10px 0 5px 0" }}>
+                  {userData?.user_plan_name}
+                </p>
+                <p>
+                  ₹{userData?.per_month} / month
+                </p>
               </>
             );
           })()}
@@ -771,25 +772,25 @@ const SubscriptionDetails = ({ studentId }) => {
               <span className="payment-label">
                 {userData.current_start && userData.current_end
                   ? `${new Date(
-                      userData.current_start * 1000
-                    ).toLocaleDateString("en-GB", {
-                      day: "2-digit",
-                      month: "short",
-                      year: "numeric",
-                    })} - ${new Date(
-                      userData.current_end * 1000
-                    ).toLocaleDateString("en-GB", {
-                      day: "2-digit",
-                      month: "short",
-                      year: "numeric",
-                    })}`
+                    userData.current_start * 1000
+                  ).toLocaleDateString("en-GB", {
+                    day: "2-digit",
+                    month: "short",
+                    year: "numeric",
+                  })} - ${new Date(
+                    userData.current_end * 1000
+                  ).toLocaleDateString("en-GB", {
+                    day: "2-digit",
+                    month: "short",
+                    year: "numeric",
+                  })}`
                   : "-"}
               </span>
             </div>
             <div>
               {!(userData?.plan_access?.chat_bot_access == true &&
-              userData?.plan_access?.video_access == true &&
-              userData?.plan_access?.unlimited_revision_access == true) ? (
+                userData?.plan_access?.video_access == true &&
+                userData?.plan_access?.unlimited_revision_access == true) ? (
                 <button
                   className="update-payment-btn"
                   style={{ width: "200px" }}
@@ -925,7 +926,7 @@ const SubscriptionDetails = ({ studentId }) => {
       {/* =================================================== */}
 
       {cancelSubscriptionfeedbackPopup && (
-        <div className="popup-overlay">
+        createPortal(<div style={{ zIndex: 10000 }} className="popup-overlay">
           <div className="popup-box">
             <div className="popup-header">
               <h2 style={{ fontSize: "20px" }}>
@@ -941,9 +942,8 @@ const SubscriptionDetails = ({ studentId }) => {
               {feedbackOptions.map((option) => (
                 <div
                   key={option.id}
-                  className={`dlt-feedback-option ${
-                    selectedFeedbacks.includes(option.id) ? "selected" : ""
-                  }`}
+                  className={`dlt-feedback-option ${selectedFeedbacks.includes(option.id) ? "selected" : ""
+                    }`}
                   onClick={() => handleFeedbackToggle(option.id)}
                 >
                   <div className="dlt-feedback-option-icon">
@@ -1019,11 +1019,11 @@ const SubscriptionDetails = ({ studentId }) => {
               </button>
             </div>
           </div>
-        </div>
+        </div>, document.body)
       )}
 
       {deleteSubscriptionfeedbackPopup && (
-        <div className="popup-overlay">
+        createPortal(<div style={{ zIndex: 10000 }} className="popup-overlay">
           <div className="popup-box">
             <div className="popup-header">
               <h2 style={{ fontSize: "20px" }}>
@@ -1040,9 +1040,8 @@ const SubscriptionDetails = ({ studentId }) => {
               {feedbackOptionsdelete.map((option) => (
                 <div
                   key={option.id}
-                  className={`dlt-feedback-option ${
-                    selectedFeedbacks.includes(option.id) ? "selected" : ""
-                  }`}
+                  className={`dlt-feedback-option ${selectedFeedbacks.includes(option.id) ? "selected" : ""
+                    }`}
                   onClick={() => handleFeedbackToggle(option.id)}
                 >
                   <div className="dlt-feedback-option-icon">
@@ -1118,7 +1117,7 @@ const SubscriptionDetails = ({ studentId }) => {
               </button>
             </div>
           </div>
-        </div>
+        </div>, document.body)
       )}
 
       {/* =================================================== */}
@@ -1126,7 +1125,7 @@ const SubscriptionDetails = ({ studentId }) => {
       {/* =================================================== */}
 
       {otpSubscriptionPopup && (
-        <div className="popup-overlay">
+        createPortal(<div style={{ zIndex: 10000 }} className="popup-overlay">
           <div className="popup-box">
             <div
               className="popup-header"
@@ -1190,11 +1189,11 @@ const SubscriptionDetails = ({ studentId }) => {
               {resendTimer > 0 ? `Resend OTP in ${resendTimer}s` : "Resend OTP"}
             </button>
           </div>
-        </div>
+        </div>, document.body)
       )}
 
       {deleteOtpSubscriptionPopup && (
-        <div className="popup-overlay">
+        createPortal(<div style={{ zIndex: 10000 }} className="popup-overlay">
           <div className="popup-box">
             <div
               className="popup-header"
@@ -1263,7 +1262,7 @@ const SubscriptionDetails = ({ studentId }) => {
               {resendTimer > 0 ? `Resend OTP in ${resendTimer}s` : "Resend OTP"}
             </button>
           </div>
-        </div>
+        </div>, document.body)
       )}
 
       {isSubscriptionsPopup && (
@@ -1278,11 +1277,11 @@ const SubscriptionDetails = ({ studentId }) => {
           //   handlePayNow(selectedPlan, userData, appliedCoupon)
           // }
           open={isSubscriptionsPopup}
-    onClose={() => setIsSubscriptionsPopup(false)}
-    plansData={isSubscriptionsData}
-    onPayNow={(planId,appliedCoupon,amount) => {
-      handlePayNow(planId,appliedCoupon,amount);
-    }}
+          onClose={() => setIsSubscriptionsPopup(false)}
+          plansData={isSubscriptionsData}
+          onPayNow={(planId, appliedCoupon, amount) => {
+            handlePayNow(planId, appliedCoupon, amount);
+          }}
         />
       )}
 
@@ -1306,7 +1305,7 @@ const SubscriptionDetails = ({ studentId }) => {
 
 
 
-{/* 
+      {/* 
 <UpgradePlanPopup
           open={upgradePlanPopup}
           onClose={() => setUpgradePlanPopup(false)}
@@ -1330,8 +1329,8 @@ const SubscriptionDetails = ({ studentId }) => {
           onSelectPlan={handlePlanSelect}
           // onPayNow={handlePayNowUpgrade}
           // onPayNow={() => handlePayNowUpgrade(selectedPlan)}
-          onPayNow={(new_plan_id,appliedCoupon,amount) =>
-            handlePayNowUpgrade(new_plan_id,appliedCoupon, amount)
+          onPayNow={(new_plan_id, appliedCoupon, amount) =>
+            handlePayNowUpgrade(new_plan_id, appliedCoupon, amount)
           }
           formatDate={formatDate}
           calculateRemainingAmount={calculateRemainingAmount}
@@ -1343,7 +1342,7 @@ const SubscriptionDetails = ({ studentId }) => {
       {/* ============================================= */}
 
       {subscriptionActivePopup && (
-        <div className="popup-overlay">
+        createPortal(<div style={{ zIndex: 10000 }} className="popup-overlay">
           <div
             className="b2c-subscription-action popupHeightResp"
           >
@@ -1425,11 +1424,11 @@ const SubscriptionDetails = ({ studentId }) => {
               </button>
             </div>
           </div>
-        </div>
+        </div>, document.body)
       )}
 
       {deletesubscriptionActivePopup && (
-        <div className="popup-overlay">
+        createPortal(<div style={{ zIndex: 10000 }} className="popup-overlay">
           <div
             className="b2c-subscription-action popupHeightResp"
           >
@@ -1438,9 +1437,9 @@ const SubscriptionDetails = ({ studentId }) => {
               style={{ justifyContent: "space-between" }}
             >
               {userData?.is_valid_plan === true &&
-              (userData?.plan_name === "yearly" ||
-                userData?.plan_name === "half_yearly" ||
-                userData?.plan_name === "quarterly") ? (
+                (userData?.plan_name === "yearly" ||
+                  userData?.plan_name === "half_yearly" ||
+                  userData?.plan_name === "quarterly") ? (
                 <h2>Subscription active</h2>
               ) : (
                 <h2>Confirm Deletion?</h2>
@@ -1465,9 +1464,9 @@ const SubscriptionDetails = ({ studentId }) => {
               </span>
               <div className="subscription-active-text">
                 {userData?.is_valid_plan === true &&
-                (userData?.plan_name === "yearly" ||
-                  userData?.plan_name === "half_yearly" ||
-                  userData?.plan_name === "quarterly") ? (
+                  (userData?.plan_name === "yearly" ||
+                    userData?.plan_name === "half_yearly" ||
+                    userData?.plan_name === "quarterly") ? (
                   <>
                     <p>You have an active subscription which is</p>
                     <p>
@@ -1475,12 +1474,12 @@ const SubscriptionDetails = ({ studentId }) => {
                       <span className="expiry-date">
                         {userData.current_end
                           ? new Date(
-                              userData.current_end * 1000
-                            ).toLocaleDateString("en-GB", {
-                              day: "2-digit",
-                              month: "short",
-                              year: "numeric",
-                            })
+                            userData.current_end * 1000
+                          ).toLocaleDateString("en-GB", {
+                            day: "2-digit",
+                            month: "short",
+                            year: "numeric",
+                          })
                           : "-"}
                       </span>
                     </p>
@@ -1530,7 +1529,7 @@ const SubscriptionDetails = ({ studentId }) => {
               </button>
             </div>
           </div>
-        </div>
+        </div>, document.body)
       )}
 
       {/* =========================================== */}
@@ -1538,7 +1537,7 @@ const SubscriptionDetails = ({ studentId }) => {
       {/* =========================================== */}
 
       {deleteAccountmsg && (
-        <div className="popup-overlay">
+        createPortal(<div style={{ zIndex: 10000 }} className="popup-overlay">
           <div className="report-popup-box" style={{ maxWidth: "450px" }}>
             <div
               className="popup-header"
@@ -1562,9 +1561,9 @@ const SubscriptionDetails = ({ studentId }) => {
             >
               <ul style={{ paddingLeft: "20px", lineHeight: "2" }}>
                 {userData?.is_valid_plan === true &&
-                (userData?.plan_name === "yearly" ||
-                  userData?.plan_name === "half_yearly" ||
-                  userData?.plan_name === "quarterly") ? (
+                  (userData?.plan_name === "yearly" ||
+                    userData?.plan_name === "half_yearly" ||
+                    userData?.plan_name === "quarterly") ? (
                   <>
                     <li>We recommend signing out to save your progress</li>
                     <li>Log in during these 30 days to cancel deletion.</li>
@@ -1631,7 +1630,7 @@ const SubscriptionDetails = ({ studentId }) => {
               </button>
             </div>
           </div>
-        </div>
+        </div>, document.body)
       )}
 
       {/* ================================================== */}
@@ -1639,7 +1638,7 @@ const SubscriptionDetails = ({ studentId }) => {
       {/* ================================================== */}
 
       {accountDeletionRequestPopup && (
-        <div className="popup-overlay">
+        createPortal(<div style={{ zIndex: 10000 }} className="popup-overlay">
           <div className="popup-box">
             <div
               className="popup-header"
@@ -1664,7 +1663,7 @@ const SubscriptionDetails = ({ studentId }) => {
               </h3>
             </div>
           </div>
-        </div>
+        </div>, document.body)
       )}
 
       {showErrorPopup && (
@@ -1681,7 +1680,7 @@ const SubscriptionDetails = ({ studentId }) => {
       {/* ================================================ */}
 
       {showCancelSuccessPopup && (
-        <div className="popup-overlay">
+        createPortal(<div style={{ zIndex: 10000 }} className="popup-overlay">
           <div className="popup-box">
             <div className="popup-header">
               <h2>Subscription cancelled</h2>
@@ -1701,13 +1700,13 @@ const SubscriptionDetails = ({ studentId }) => {
               <h3 style={{ color: "#FD6845", margin: "20px 0" }}>
                 {userData?.current_end
                   ? new Date(userData.current_end * 1000).toLocaleDateString(
-                      "en-GB",
-                      {
-                        day: "2-digit",
-                        month: "long",
-                        year: "numeric",
-                      }
-                    )
+                    "en-GB",
+                    {
+                      day: "2-digit",
+                      month: "long",
+                      year: "numeric",
+                    }
+                  )
                   : "-"}
               </h3>
             </div>
@@ -1722,11 +1721,11 @@ const SubscriptionDetails = ({ studentId }) => {
               </button>
             </div>
           </div>
-        </div>
+        </div>, document.body)
       )}
 
-      {isLoader || isApiLoader || isApiLoaderUp || isApiLoaderUp? <Loader /> : ""}
-      
+      {isLoader || isApiLoader || isApiLoaderUp || isApiLoaderUp ? <Loader /> : ""}
+
     </div>
   );
 };

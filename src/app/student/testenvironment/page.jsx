@@ -35,6 +35,7 @@ import Typewriter from "typewriter-effect";
 import ErrorPopup from "../../components/studentcomponent/modal/ErrorPopup";
 import { reportIssueApi } from "../../components/studentcomponent/studentapi/reportIssueApi";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
+import { createPortal } from "react-dom";
 const Quiz = () => {
   const searchParams = useSearchParams();
   const API_BASE_URL = process.env.NEXT_PUBLIC_LEAP_API_URL;
@@ -259,10 +260,10 @@ const Quiz = () => {
       popupType == "Quest"
         ? "PE"
         : popupType == "Milestone"
-        ? "CLT"
-        : popupType == "Readiness"
-        ? "CRQ"
-        : "";
+          ? "CLT"
+          : popupType == "Readiness"
+            ? "CRQ"
+            : "";
 
     const formData = new FormData();
     formData.append("userid", studentData?.student_id || "");
@@ -385,10 +386,10 @@ const Quiz = () => {
           popupType === "Quest"
             ? "PE"
             : popupType === "Milestone"
-            ? "CLT"
-            : popupType === "Readiness"
-            ? "CRQ"
-            : "",
+              ? "CLT"
+              : popupType === "Readiness"
+                ? "CRQ"
+                : "",
         chapter_id: parseInt(chapterId, 10),
         section_id: parseInt(sectionId, 10),
         course_id: parseInt(courseId, 10),
@@ -461,8 +462,8 @@ const Quiz = () => {
               answer: answer, // Modify logic as needed
               ...(API_BASE_URL &&
                 API_BASE_URL.includes("demo") && {
-                  correct_answer: correct_answer,
-                }),
+                correct_answer: correct_answer,
+              }),
             };
           });
         };
@@ -598,10 +599,10 @@ const Quiz = () => {
       popupType == "Quest"
         ? "PE"
         : popupType == "Milestone"
-        ? "CLT"
-        : popupType == "Readiness"
-        ? "CRQ"
-        : "";
+          ? "CLT"
+          : popupType == "Readiness"
+            ? "CRQ"
+            : "";
     let chapter_id = parseInt(chapterId, 10);
     let section_id = parseInt(sectionId, 10);
     let course_id = parseInt(courseId, 10);
@@ -822,10 +823,10 @@ const Quiz = () => {
       popupType == "Quest"
         ? "PE"
         : popupType == "Milestone"
-        ? "CLT"
-        : popupType == "Readiness"
-        ? "CRQ"
-        : "";
+          ? "CLT"
+          : popupType == "Readiness"
+            ? "CRQ"
+            : "";
 
     router.push(
       `/student/reviewmyattempt?school_id=${schoolId}&section_id=${sectionId}&course_id=${courseId}&test_type=${quiz_type}&chapter_id=${chapterId}&home=${homeId}&resourceValue=${resourceValue}&pagestatus=${pageStatus}&topic_id=${topicId}&chapterName=${chapterNameParam}&topic=${Topicparam}&subject=${Subjectparam}`
@@ -845,10 +846,10 @@ const Quiz = () => {
       popupType == "Quest"
         ? "PE"
         : popupType == "Milestone"
-        ? "CLT"
-        : popupType == "Readiness"
-        ? "CRQ"
-        : "";
+          ? "CLT"
+          : popupType == "Readiness"
+            ? "CRQ"
+            : "";
 
     let redirectValue;
     if (quiz_type == "CRQ") {
@@ -1001,39 +1002,35 @@ const Quiz = () => {
                   // <>
                   <button
                     key={index}
-                    className={`${
-                      index == currentQuestionIndex ? "active" : ""
-                    } ${
-                      responses.some(
+                    className={`${index == currentQuestionIndex ? "active" : ""
+                      } ${responses.some(
                         (item) =>
                           item.questionId == questions[index].questionId &&
                           item.timeTaken > 0
                       )
-                        ? ` ${
-                            responses.some(
-                              (item) =>
-                                item.questionId ==
-                                  questions[index].questionId &&
-                                item.selectedOption > -1
-                            )
-                              ? "orange"
-                              : "light-orange"
-                          }`
+                        ? ` ${responses.some(
+                          (item) =>
+                            item.questionId ==
+                            questions[index].questionId &&
+                            item.selectedOption > -1
+                        )
+                          ? "orange"
+                          : "light-orange"
+                        }`
                         : "nav-btn"
-                    }`}
+                      }`}
                     onClick={() => {
                       setCurrentQuestionIndex(index);
                       handleCheckBox(-1, "skip");
                     }}
-                    disabled={`${
-                      responses.some(
-                        (item) =>
-                          item.questionId == questions[index].questionId &&
-                          item.timeTaken < 1
-                      )
-                        ? true
-                        : ""
-                    }`}
+                    disabled={`${responses.some(
+                      (item) =>
+                        item.questionId == questions[index].questionId &&
+                        item.timeTaken < 1
+                    )
+                      ? true
+                      : ""
+                      }`}
                   >
                     {index + 1}
                   </button>
@@ -1066,11 +1063,11 @@ const Quiz = () => {
                         }}
                       >
                         {questions[currentQuestionIndex]?.correct_answer !==
-                        undefined
+                          undefined
                           ? String.fromCharCode(
-                              65 +
-                                questions[currentQuestionIndex]?.correct_answer
-                            )
+                            65 +
+                            questions[currentQuestionIndex]?.correct_answer
+                          )
                           : "N/A"}
                       </div>
                     )}
@@ -1131,15 +1128,14 @@ const Quiz = () => {
                   (option, index) => (
                     <div
                       key={index}
-                      className={`option-card ${
-                        responses.find(
-                          (response) =>
-                            response.questionId ===
-                            questions[currentQuestionIndex].questionId
-                        )?.selectedOption === index
-                          ? "selected"
-                          : ""
-                      }`}
+                      className={`option-card ${responses.find(
+                        (response) =>
+                          response.questionId ===
+                          questions[currentQuestionIndex].questionId
+                      )?.selectedOption === index
+                        ? "selected"
+                        : ""
+                        }`}
                       onClick={() => {
                         setSelectedOptionIndex((prevIndex) => {
                           let value = -1;
@@ -1233,15 +1229,14 @@ const Quiz = () => {
                 Previous Question
               </button>
               <button
-                className={`${
-                  responses.find(
-                    (response) =>
-                      response.questionId ==
-                      questions[currentQuestionIndex]?.questionId
-                  )?.selectedOption > -1
-                    ? "selected-btn"
-                    : "next-btn"
-                }`}
+                className={`${responses.find(
+                  (response) =>
+                    response.questionId ==
+                    questions[currentQuestionIndex]?.questionId
+                )?.selectedOption > -1
+                  ? "selected-btn"
+                  : "next-btn"
+                  }`}
                 onClick={() => {
                   handleCheckBox(-1, "skip");
                   handleNextQuestion();
@@ -1254,7 +1249,7 @@ const Quiz = () => {
             </div>
           </div>
           {showSubmitPopup && (
-            <div className="popup-overlay">
+            createPortal(<div style={{ zIndex: 10000 }} className="popup-overlay">
               <div className="quiz-popup-box">
                 <h3>Submit Quiz?</h3>
                 <p>Are you sure you want to submit this quiz?</p>
@@ -1282,10 +1277,10 @@ const Quiz = () => {
                   </button>
                 </div>
               </div>
-            </div>
+            </div>, document.body)
           )}
           {showSavePopup && (
-            <div className="popup-overlay">
+            createPortal(<div style={{ zIndex: 10000 }} className="popup-overlay">
               <div className="quiz-popup-box">
                 <h3>Quit Quiz?</h3>
                 <p>Are you sure you want to quit this quiz?</p>
@@ -1304,7 +1299,7 @@ const Quiz = () => {
                   </button>
                 </div>
               </div>
-            </div>
+            </div>, document.body)
           )}
 
           {showErrorPopup && (
@@ -1317,7 +1312,7 @@ const Quiz = () => {
           )}
 
           {showResultPopup && (
-            <div className="popup-overlay">
+            createPortal(<div style={{ zIndex: 10000 }} className="popup-overlay">
               <div
                 className="test-completed-box"
               >
@@ -1391,11 +1386,11 @@ const Quiz = () => {
                   Continue
                 </button>
               </div>
-            </div>
+            </div>, document.body)
           )}
 
           {isPopupOpenFeedback && (
-            <div className="feedback-modal-overlay">
+            createPortal(<div style={{ zIndex: 10000 }} className="feedback-modal-overlay">
               <div
                 className="progress-modal-content"
                 onClick={(e) => e.stopPropagation()}
@@ -1407,12 +1402,12 @@ const Quiz = () => {
                       feedbackData?.icon_tag == "developing"
                         ? feedback2
                         : feedbackData?.icon_tag == "proficient"
-                        ? feedback3
-                        : feedbackData?.icon_tag == "beginner"
-                        ? feedback1
-                        : feedbackData?.icon_tag == "master"
-                        ? feedback4
-                        : feedback1 // Default fallback
+                          ? feedback3
+                          : feedbackData?.icon_tag == "beginner"
+                            ? feedback1
+                            : feedbackData?.icon_tag == "master"
+                              ? feedback4
+                              : feedback1 // Default fallback
                     }
                     alt="Boost Icon"
                     className="progress-popup-trees-icon"
@@ -1488,11 +1483,11 @@ const Quiz = () => {
                   </button>
                 </div>
               </div>
-            </div>
+            </div>, document.body)
           )}
 
           {isPopupOpenFeedbackClt && (
-            <div className="modal-overlay">
+            createPortal(<div style={{ zIndex: 10000 }} className="modal-overlay">
               <div
                 className="progress-modal-content-progressbar"
                 onClick={(e) => e.stopPropagation()}
@@ -1612,12 +1607,12 @@ const Quiz = () => {
                                   item.lu_status === "developing"
                                     ? DevelopingIcon
                                     : item.lu_status === "proficient"
-                                    ? ProficientIcon
-                                    : item.lu_status === "beginner"
-                                    ? BeginnerIcon
-                                    : item.lu_status === "master"
-                                    ? MasterIcon
-                                    : BeginnerIcon // Default fallback
+                                      ? ProficientIcon
+                                      : item.lu_status === "beginner"
+                                        ? BeginnerIcon
+                                        : item.lu_status === "master"
+                                          ? MasterIcon
+                                          : BeginnerIcon // Default fallback
                                 }
                                 alt="Progress Icon"
                               />
@@ -1660,11 +1655,11 @@ const Quiz = () => {
                   </button>
                 </div>
               </div>
-            </div>
+            </div>, document.body)
           )}
 
           {quizErrorPopup.show && (
-            <div className="popup-overlay">
+            createPortal(<div style={{ zIndex: 10000 }} className="popup-overlay">
               <div className="quiz-popup-box">
                 <h3>Error</h3>
                 <p>{quizErrorPopup.message}</p>
@@ -1680,10 +1675,10 @@ const Quiz = () => {
                   </button>
                 </div>
               </div>
-            </div>
+            </div>, document.body)
           )}
           {showReportPopup && (
-            <div className="popup-overlay">
+            createPortal(<div style={{ zIndex: 10000 }} className="popup-overlay">
               <div className="report-popup-box">
                 <h3 className="reportheading">
                   Report an issue in this question
@@ -1761,11 +1756,11 @@ const Quiz = () => {
                   </button>
                 </div>
               </div>
-            </div>
+            </div>, document.body)
           )}
 
           {isBoosterPopupOpen && (
-            <div className="popup-overlay">
+            createPortal(<div style={{ zIndex: 10000 }} className="popup-overlay">
               <div className="quiz-popup-box" style={{ width: "450px" }}>
                 <h3 style={{ marginBottom: "20px" }}>
                   Hey Explorer, we are loading your progress for this topic:
@@ -1782,7 +1777,7 @@ const Quiz = () => {
                   </div>
                 </div>
               </div>
-            </div>
+            </div>, document.body)
           )}
           <ToastContainer
             position="bottom-center"
@@ -1796,10 +1791,10 @@ const Quiz = () => {
             pauseOnHover
             theme="colored"
           />
-         
+
         </div>
       </MathJaxContext>
-       {isLoader ? <Loader /> : ""}
+      {isLoader ? <Loader /> : ""}
     </div>
   );
 };

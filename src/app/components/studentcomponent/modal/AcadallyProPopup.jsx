@@ -17,6 +17,7 @@ import ProUpgrade from "../../../../../public/images/studentimg/proUpgrade.svg";
 import CurrentPlancalender from "../../../../../public/images/studentimg/currentPlancalender.svg";
 import InfoTooltip from "../../../../../public/images/studentimg/InfoTooltip.svg";
 import axiosInstance from "../../../auth";
+import { createPortal } from "react-dom";
 
 const AcadallyProPopup = ({
   open,
@@ -340,7 +341,7 @@ const AcadallyProPopup = ({
   if (!open) return null;
 
   return (
-    <div className="popup-overlay">
+    createPortal(<div style={{zIndex:10000}} className="popup-overlay">
       <div className="popup-box" style={{ padding: "0px" }}>
         <div
           className="popup-header"
@@ -693,7 +694,7 @@ const AcadallyProPopup = ({
         )}
       </div>
       {showEliteSmartProPopup && (
-        <div className="popup-overlay">
+        createPortal(<div style={{zIndex:10000}} className="popup-overlay">
           <div className="popup-box" style={{ padding: "0px" }}>
             <div
               className="popup-header"
@@ -1103,9 +1104,9 @@ const AcadallyProPopup = ({
               </p>
             </div>
           </div>
-        </div>
+        </div>, document.body)
       )}
-    </div>
+    </div>, document.body)
   );
 };
 

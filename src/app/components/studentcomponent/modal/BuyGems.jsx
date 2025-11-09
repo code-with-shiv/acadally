@@ -2,6 +2,7 @@ import React from "react";
 import Image from "next/image";
 import Gem from "../../../../../public/images/studentimg/Gems.svg";
 import CoinFrame from "../../../../../public/images/studentimg/CoinFrame.svg";
+import { createPortal } from "react-dom";
 
 const BuyGems = ({
   isOpen,
@@ -17,7 +18,7 @@ const BuyGems = ({
   if (!isOpen) return null;
 
   return (
-    <div className="popup-overlay" onClick={handleOverlayClick}>
+    createPortal(<div className="popup-overlay" style={{ zIndex: 10000 }} onClick={handleOverlayClick}>
       <div className="popup-box" onClick={e => e.stopPropagation()}>
         <div className="popup-header buygem">
           <h2>Cost of a Gem</h2>
@@ -122,7 +123,7 @@ const BuyGems = ({
           </button>
         </div>
       </div>
-    </div>
+    </div>, document.body)
   );
 };
 

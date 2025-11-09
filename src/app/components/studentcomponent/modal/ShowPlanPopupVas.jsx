@@ -4,6 +4,7 @@ import { RxCross2 } from "react-icons/rx";
 import Originalpriceline from "../../../../../public/images/studentimg/originalpriceline.svg";
 import BlueCloud from "../../../../../public/images/studentimg/blueCloud.svg";
 import { getAmountByGrade } from "../../../components/studentcomponent/studentapi/studentapis";
+import { createPortal } from "react-dom";
 
 const ShowPlanPopupVas = ({
   open,
@@ -61,7 +62,7 @@ const ShowPlanPopupVas = ({
   if (!open) return null;
 
   return (
-    <div className="popup-overlay">
+    createPortal(<div className="popup-overlay" style={{ zIndex: 10000 }}>
       <div className="b2c-subscription-action">
         <div className="popup-header" style={{ justifyContent: "flex-start" }}>
           <h2>Confirm Your Subscription</h2>
@@ -174,7 +175,7 @@ const ShowPlanPopupVas = ({
           </button>
         </div>
       </div>
-    </div>
+    </div>, document.body)
   );
 };
 

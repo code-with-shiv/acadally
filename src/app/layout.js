@@ -2,7 +2,7 @@ import { Inter } from "next/font/google";
 import Script from "next/script";
 import MoengageProvider from "../app/components/MoengageProvider.jsx"; // Create this file
 
-// import "./globals.css";
+import "./globals.css";
 import Maintenance from "../app/components/studentcomponent/Maintenance.jsx";
 const inter = Inter({ subsets: ["latin"] });
 const isUnderMaintenance = process.env.NEXT_PUBLIC_MAINTENANCE_MODE == 'true';

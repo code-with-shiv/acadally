@@ -37,6 +37,7 @@ import UpgradePlanPopup from "../../components/studentcomponent/modal/UpgradeSub
 import { useUpgradeSubscription } from "../../components/studentcomponent/studentapi/useUpgradeSubscription";
 import { useSubscriptionPayment } from "../../components/studentcomponent/studentapi/useSubscriptionPayment";
 import moengage from "@moengage/web-sdk";
+import { createPortal } from "react-dom";
 
 const Progress = ({
   progressData,
@@ -271,7 +272,7 @@ const Progress = ({
     }, 500); // Change speed as needed
     return () => clearInterval(interval);
   }, [showSetupPopup]);
-  
+
   const handlePlanSelect = (plan) => {
     setSelectedPlan(plan);
   };
@@ -695,8 +696,8 @@ const Progress = ({
                     background: "none",
                     cursor:
                       chapter.status === "ongoing" ||
-                      chapter.status === "completed" ||
-                      userData?.is_b2c == true
+                        chapter.status === "completed" ||
+                        userData?.is_b2c == true
                         ? "pointer"
                         : "",
                   }}
@@ -869,7 +870,7 @@ const Progress = ({
         )}
 
         {btcpopupstartchapter == true && popUpStatus == false && (
-          <div className="popup-overlay">
+          createPortal(<div style={{ zIndex: 10000 }} className="popup-overlay">
             <div
               className="quiz-popup-box"
               style={{ maxWidth: "400px" }}
@@ -900,11 +901,11 @@ const Progress = ({
                 </button>
               </div>
             </div>
-          </div>
+          </div>, document.body)
         )}
 
         {freeTrialBtc2 && (
-          <div className="modal-overlay">
+          createPortal(<div style={{ zIndex: 10000 }} className="modal-overlay">
             <div className="b2c-modalPopup">
               <div className="popup-header">
                 <h2></h2>
@@ -964,7 +965,7 @@ const Progress = ({
                 </button>
               </div>
             </div>
-          </div>
+          </div>, document.body)
         )}
 
         {showErrorPopup && (
@@ -977,7 +978,7 @@ const Progress = ({
         )}
 
         {btcpopupstartchapter == true && popUpStatus == true && (
-          <div className="popup-overlay">
+          createPortal(<div style={{ zIndex: 10000 }} className="popup-overlay">
             <div
               className="quiz-popup-box"
               style={{ maxWidth: "400px" }}
@@ -1015,11 +1016,11 @@ const Progress = ({
                 </button>
               </div>
             </div>
-          </div>
+          </div>, document.body)
         )}
 
         {isSubscriptionEndedPopUp && (
-          <div className="modal-overlay">
+          createPortal(<div style={{ zIndex: 10000 }} className="modal-overlay">
             <div className="b2c-modalPopup">
               <div className="popup-header">
                 <h2></h2>
@@ -1081,11 +1082,11 @@ const Progress = ({
                 </button>
               </div>
             </div>
-          </div>
+          </div>, document.body)
         )}
 
         {showSetupPopup && (
-          <div className="popup-overlay">
+          createPortal(<div style={{ zIndex: 10000 }} className="popup-overlay">
             <div className="setup-popup-box">
               <div className="setup-content">
                 <div className="setup-progress-container">
@@ -1160,7 +1161,7 @@ const Progress = ({
                   )}
               </div>
             </div>
-          </div>
+          </div>, document.body)
         )}
 
         {isSubscriptionsPopup && (
@@ -1186,7 +1187,7 @@ const Progress = ({
 
         <ChatBotOpen
           aiOpen={aiOpen}
-          onClick={() => {setAiOpen(true)}}
+          onClick={() => { setAiOpen(true) }}
           // title="Chat with AI Assistant"
           ariaLabel="Toggle AI chat"
           chatIconUrl={chatIconUrl}
@@ -1194,7 +1195,7 @@ const Progress = ({
 
         <ChatBotScreen
           isOpen={aiOpen}
-          onToggle={() => {setAiOpen(!aiOpen)}}
+          onToggle={() => { setAiOpen(!aiOpen) }}
           chatIconUrl={chatIconUrl}
           onAllyIconUpdate={() => setAllyIconUpdateTrigger((prev) => prev + 1)}
           setAcadAllyProPopup={setAcadAllyProPopup}

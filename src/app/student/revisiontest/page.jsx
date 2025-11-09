@@ -29,6 +29,7 @@ import { reportIssueApi } from "../../components/studentcomponent/studentapi/rep
 import revisionsuccess from "../../../../public/images/studentimg/revisionsuccess.svg";
 import revisionwrong from "../../../../public/images/studentimg/revisionwrong.svg";
 import FlashcardsubmitTest from "../../components/studentcomponent/FlashcardsubmitTest";
+import { createPortal } from "react-dom";
 const Quiz = () => {
   const searchParams = useSearchParams();
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
@@ -722,16 +723,15 @@ const Quiz = () => {
                   return (
                     <button
                       key={index}
-                      className={`nav-btn ${isCurrent ? "active" : ""} ${
-                        isSubmitted || isAccessible ? "orange" : ""
-                      }`}
+                      className={`nav-btn ${isCurrent ? "active" : ""} ${isSubmitted || isAccessible ? "orange" : ""
+                        }`}
                       disabled={!isAccessible} // Only disable if not accessible
                       style={
                         !isAccessible
                           ? {
-                              cursor: "not-allowed",
-                              opacity: 0.5, // Make it visually clear it's disabled
-                            }
+                            cursor: "not-allowed",
+                            opacity: 0.5, // Make it visually clear it's disabled
+                          }
                           : {}
                       }
                       onClick={async () => {
@@ -850,9 +850,8 @@ const Quiz = () => {
 
                     const optionClass = hasReviewHighlight
                       ? `option-card ${labelWrongClass} ${labelClass}`
-                      : `option-card ${
-                          selectedOptionIndex === index ? "selected" : ""
-                        }`;
+                      : `option-card ${selectedOptionIndex === index ? "selected" : ""
+                      }`;
 
                     return (
                       <div
@@ -867,11 +866,11 @@ const Quiz = () => {
                           hasReviewHighlight
                             ? undefined
                             : () => {
-                                const value =
-                                  selectedOptionIndex === index ? -1 : index;
-                                // handleCheckBox(value);
-                                setSelectedOptionIndex(value);
-                              }
+                              const value =
+                                selectedOptionIndex === index ? -1 : index;
+                              // handleCheckBox(value);
+                              setSelectedOptionIndex(value);
+                            }
                         }
                       >
                         <span className="option-label-box">
@@ -1098,7 +1097,7 @@ const Quiz = () => {
                     // }
                     style={{
                       ...(selectedOptionIndex === null ||
-                      selectedOptionIndex === -1
+                        selectedOptionIndex === -1
                         ? { opacity: 0.5, cursor: "not-allowed" }
                         : {}),
                       // Add color styling for answered questions
@@ -1136,8 +1135,8 @@ const Quiz = () => {
                         ? "Finish"
                         : "Next Question"
                       : currentQuestionIndex == questions.length - 1
-                      ? "Submit"
-                      : "Submit"}
+                        ? "Submit"
+                        : "Submit"}
                   </button>
                 ) : (
                   <button
@@ -1173,7 +1172,7 @@ const Quiz = () => {
             </div>
           </div>
           {showSavePopup && (
-            <div className="popup-overlay">
+            createPortal(<div style={{ zIndex: 10000 }} className="popup-overlay">
               <div className="quiz-popup-box">
                 <h3>Quit Quiz?</h3>
                 <p>Are you sure you want to quit this quiz?</p>
@@ -1197,7 +1196,7 @@ const Quiz = () => {
                   </button>
                 </div>
               </div>
-            </div>
+            </div>, document.body)
           )}
 
           {showErrorPopup && (
@@ -1225,7 +1224,7 @@ const Quiz = () => {
             revTabValue={revTabValue}
           />
           {showResultPopup && (
-            <div className="popup-overlay">
+            createPortal(<div style={{ zIndex: 10000 }} className="popup-overlay">
               <div
                 className="test-completed-box"
               >
@@ -1299,11 +1298,11 @@ const Quiz = () => {
                   Continue
                 </button>
               </div>
-            </div>
+            </div>, document.body)
           )}
 
           {quizErrorPopup.show && (
-            <div className="popup-overlay">
+            createPortal(<div style={{ zIndex: 10000 }} className="popup-overlay">
               <div className="quiz-popup-box">
                 <h3>Error</h3>
                 <p>{quizErrorPopup.message}</p>
@@ -1319,10 +1318,10 @@ const Quiz = () => {
                   </button>
                 </div>
               </div>
-            </div>
+            </div>, document.body)
           )}
           {showReportPopup && (
-            <div className="popup-overlay">
+            createPortal(<div style={{ zIndex: 10000 }} className="popup-overlay">
               <div className="report-popup-box">
                 <h3 className="reportheading">
                   Report an issue in this question
@@ -1400,11 +1399,11 @@ const Quiz = () => {
                   </button>
                 </div>
               </div>
-            </div>
+            </div>, document.body)
           )}
 
           {isBoosterPopupOpen && (
-            <div className="popup-overlay">
+            createPortal(<div style={{ zIndex: 10000 }} className="popup-overlay">
               <div className="quiz-popup-box" style={{ width: "450px" }}>
                 <h3 style={{ marginBottom: "20px" }}>
                   Hey Explorer, we are loading your progress for this topic:
@@ -1421,7 +1420,7 @@ const Quiz = () => {
                   </div>
                 </div>
               </div>
-            </div>
+            </div>, document.body)
           )}
           <ToastContainer
             position="bottom-center"
@@ -1438,7 +1437,7 @@ const Quiz = () => {
 
           {/* Video Modal */}
           {selectedMedia && (
-            <div className="modal-overlay">
+            createPortal(<div style={{ zIndex: 10000 }} className="modal-overlay">
               <div className="video-modal-content">
                 <div className="dfjs ">
                   <h3 className=" ">Video</h3>
@@ -1472,7 +1471,7 @@ const Quiz = () => {
                   )}
                 </div>
               </div>
-            </div>
+            </div>, document.body)
           )}
 
           {isLoader ? <Loader /> : ""}

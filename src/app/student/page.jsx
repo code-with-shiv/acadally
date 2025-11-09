@@ -33,6 +33,7 @@ import BuyGems from "../components/studentcomponent/modal/BuyGems";
 import ChatBotOpen from "../components/studentcomponent/modal/ChatBotOpen";
 import ChatBotScreen from "../components/studentcomponent/modal/ChatBotScreen";
 import { getStudentAllyIcon } from '../components/studentcomponent/studentapi/studentapis';
+import { createPortal } from "react-dom";
 
 export default function StudentWeb() {
   const searchParams = useSearchParams();
@@ -106,8 +107,8 @@ export default function StudentWeb() {
   const [errorMessage, setErrorMessage] = useState("");
   const [isLoaderApi, setIsLoaderApi] = useState(false);
   const [aiOpen, setAiOpen] = useState(false);
-  
-  
+
+
   useEffect(() => {
     chapterIdparam ? setNewChapterId(chapterIdparam) : 0;
     courseIdparam ? setNewCourseId(courseIdparam) : 0;
@@ -116,24 +117,24 @@ export default function StudentWeb() {
 
   const [chatIconUrl, setChatIconUrl] = useState(null);
   const [allyIconUpdateTrigger, setAllyIconUpdateTrigger] = useState(0);
-const fetchAllyIcon = async () => {
-  try {
-    const iconData = await getStudentAllyIcon();
-     
-    if (iconData?.status?.toLowerCase() === 'success' && iconData?.data) {
-      setChatIconUrl(iconData.data); // Set the URL from the data field
+  const fetchAllyIcon = async () => {
+    try {
+      const iconData = await getStudentAllyIcon();
+
+      if (iconData?.status?.toLowerCase() === 'success' && iconData?.data) {
+        setChatIconUrl(iconData.data); // Set the URL from the data field
+      }
+
+
+    } catch (error) {
+      console.error("Failed to fetch ally icon:", error);
     }
-
-    
-  } catch (error) {
-    console.error("Failed to fetch ally icon:", error);
-  }
-};
+  };
 
 
-useEffect(() => {
+  useEffect(() => {
     fetchAllyIcon();
-}, [allyIconUpdateTrigger]); // Runs when userData changes
+  }, [allyIconUpdateTrigger]); // Runs when userData changes
 
 
   const handleReportIssue = async (errorMessage) => {
@@ -491,8 +492,6 @@ useEffect(() => {
       setIncreaseGems(gemCount);
       setIncrease(false);
       setReCallCoins((prevCoin) => (prevCoin === 1 ? 0 : 1));
-      setShouldFetchBalance((prevCoin) => (prevCoin == 1 ? 0 : 1));
-      // setShouldFetchBalance((prevCoin) => (prevCoin === 1 ? 0 : 1));
       return response.data;
     } catch (error) {
       setIsPopupOpenBuy(false);
@@ -756,14 +755,13 @@ useEffect(() => {
       />
 
       <div
-        className={`main-right-container ${
-          isSidebarCollapsed ? "collapsed" : ""
-        }`}
+        className={`main-right-container ${isSidebarCollapsed ? "collapsed" : ""
+          }`}
       >
         <>
           {data &&
-          data?.status?.toLowerCase() == "success" &&
-          data.data.default == true ? (
+            data?.status?.toLowerCase() == "success" &&
+            data.data.default == true ? (
             <MainContent courseId={courseId} studentId={studentId} />
           ) : (
             <HomeAssignedChapter
@@ -962,7 +960,7 @@ useEffect(() => {
       )} */}
 
       {infoCoin && (
-        <div className="popup-overlay" onClick={handleOverlayClick}>
+        createPortal(<div style={{ zIndex: 10000 }} className="popup-overlay" onClick={handleOverlayClick}>
           <div className="popup-box bg-gradian backgroundImage2">
             <div className="popup-header">
               <h2 style={{ color: "#CE9000" }}> Discovery Coins</h2>
@@ -1006,10 +1004,10 @@ useEffect(() => {
               </button>
             </div>
           </div>
-        </div>
+        </div>, document.body)
       )}
       {infoGems && (
-        <div className="popup-overlay" onClick={handleOverlayClick}>
+        createPortal(<div style={{ zIndex: 10000 }} className="popup-overlay" onClick={handleOverlayClick}>
           <div className="popup-box bg-gradian backgroundImage3">
             <div className="popup-header">
               <h2 style={{ color: "#00A763" }}>Gems</h2>
@@ -1055,11 +1053,11 @@ useEffect(() => {
               </button>
             </div>
           </div>
-        </div>
+        </div>, document.body)
       )}
 
       {welcomeBackPopup && (
-        <div className="popup-overlay" onClick={handleOverlayClick}>
+        createPortal(<div style={{ zIndex: 10000 }} className="popup-overlay" onClick={handleOverlayClick}>
           <div className="popup-box bg-gradian backgroundImage2">
             <div className="popup-header">
               <h2 style={{ color: "#CE9000" }}> Welcome back, {userName}</h2>
@@ -1093,11 +1091,11 @@ useEffect(() => {
               </button>
             </div>
           </div>
-        </div>
+        </div>, document.body)
       )}
 
       {welcomePopup && (
-        <div className="popup-overlay" onClick={handleOverlayClick}>
+        createPortal(<div style={{ zIndex: 10000 }} className="popup-overlay" onClick={handleOverlayClick}>
           <div className="popup-box bg-gradian backgroundImage1">
             <div className="popup-header">
               <h2>Welcome to AcadAlly!</h2>
@@ -1126,11 +1124,11 @@ useEffect(() => {
               </button>
             </div>
           </div>
-        </div>
+        </div>, document.body)
       )}
 
       {discoveryCoinsPopup && (
-        <div className="popup-overlay">
+        createPortal(<div style={{ zIndex: 10000 }} className="popup-overlay">
           <div className="popup-box bg-gradian backgroundImage2">
             <div className="popup-header">
               <h2 style={{ color: "#CE9000" }}> Discovery Coins</h2>
@@ -1177,11 +1175,11 @@ useEffect(() => {
               </button>
             </div>
           </div>
-        </div>
+        </div>, document.body)
       )}
 
       {btcNochapter && (
-        <div className="popup-overlay">
+        createPortal(<div style={{ zIndex: 10000 }} className="popup-overlay">
           <div className="quiz-popup-box">
             <h2 className="usage-survey-title">Why are you using AcadAlly?</h2>
             <div
@@ -1212,9 +1210,8 @@ useEffect(() => {
                         : [...prev, index]
                     );
                   }}
-                  className={`usage-option-btn usage-option-${index + 1} ${
-                    selectedOptions.includes(index) ? "active" : ""
-                  }`}
+                  className={`usage-option-btn usage-option-${index + 1} ${selectedOptions.includes(index) ? "active" : ""
+                    }`}
                 >
                   <div
                     style={{
@@ -1228,12 +1225,12 @@ useEffect(() => {
                         index === 0
                           ? B2cpopupOption1
                           : index === 1
-                          ? B2cpopupOption2
-                          : index === 2
-                          ? B2cpopupOption3
-                          : index === 3
-                          ? B2cpopupOption4
-                          : B2cpopupOption5
+                            ? B2cpopupOption2
+                            : index === 2
+                              ? B2cpopupOption3
+                              : index === 3
+                                ? B2cpopupOption4
+                                : B2cpopupOption5
                       }
                       alt="Plant Icon"
                       width={25}
@@ -1265,11 +1262,11 @@ useEffect(() => {
               </button>
             </div>
           </div>
-        </div>
+        </div>, document.body)
       )}
 
       {freeTrialBtc3 && (
-        <div className="modal-overlay">
+        createPortal(<div style={{ zIndex: 10000 }} className="modal-overlay">
           <div className="b2c-modalPopup">
             <div className="popup-header">
               <h2></h2>
@@ -1304,10 +1301,10 @@ useEffect(() => {
               <button className="understood-btn">Subscribe Now</button>
             </div>
           </div>
-        </div>
+        </div>, document.body)
       )}
       {freeTrialBtc2 && (
-        <div className="modal-overlay">
+        createPortal(<div style={{ zIndex: 10000 }} className="modal-overlay">
           <div className="b2c-modalPopup">
             <div className="popup-header">
               <h2></h2>
@@ -1344,10 +1341,10 @@ useEffect(() => {
               <button className="understood-btn">Subscribe Now</button>
             </div>
           </div>
-        </div>
+        </div>, document.body)
       )}
       {deletewelcomeback && (
-        <div className="modal-overlay">
+        createPortal(<div style={{ zIndex: 10000 }} className="modal-overlay">
           <div
             className="std-modal-content"
             style={{ maxWidth: "450px", maxHeight: "95vh" }}
@@ -1379,10 +1376,10 @@ useEffect(() => {
               </button>
             </div>
           </div>
-        </div>
+        </div>, document.body)
       )}
       {discoveryGemsPopup && (
-        <div className="popup-overlay">
+        createPortal(<div style={{ zIndex: 10000 }} className="popup-overlay">
           <div className="popup-box bg-gradian backgroundImage3">
             <div className="popup-header">
               <h2 style={{ color: "#00A763" }}> Gems</h2>
@@ -1433,11 +1430,11 @@ useEffect(() => {
               </button>
             </div>
           </div>
-        </div>
+        </div>, document.body)
       )}
 
       {visibleBadges.map((badge, index) => (
-        <div className="modal-overlay" key={index} onClick={handleOverlayClick}>
+        createPortal(<div style={{ zIndex: 10000 }} className="modal-overlay" key={index} onClick={handleOverlayClick}>
           <div className="std-modal-content">
             <div className="modal-body">
               <h2>Congratulations!</h2>
@@ -1446,14 +1443,14 @@ useEffect(() => {
                   badge.medal_name == "book"
                     ? quizard_full
                     : badge.medal_name == "go"
-                    ? gogetter_full
-                    : badge.medal_name == "rockstar"
-                    ? rockstar_full
-                    : badge.medal_name == "marvel"
-                    ? mastermarvel_full
-                    : badge.medal_name == "ninja"
-                    ? ninja_full
-                    : ""
+                      ? gogetter_full
+                      : badge.medal_name == "rockstar"
+                        ? rockstar_full
+                        : badge.medal_name == "marvel"
+                          ? mastermarvel_full
+                          : badge.medal_name == "ninja"
+                            ? ninja_full
+                            : ""
                 }
                 alt="Badge Popup"
                 className="popup-img"
@@ -1462,27 +1459,27 @@ useEffect(() => {
                 {badge.medal_name == "book"
                   ? "Quizard"
                   : badge.medal_name == "go"
-                  ? "Go Getter"
-                  : badge.medal_name == "rockstar"
-                  ? "Rockstar"
-                  : badge.medal_name == "marvel"
-                  ? "Master Marvel"
-                  : badge.medal_name == "ninja"
-                  ? "Review Ninja"
-                  : ""}
+                    ? "Go Getter"
+                    : badge.medal_name == "rockstar"
+                      ? "Rockstar"
+                      : badge.medal_name == "marvel"
+                        ? "Master Marvel"
+                        : badge.medal_name == "ninja"
+                          ? "Review Ninja"
+                          : ""}
               </h3>
               <p className="modal-badge-description">
                 {badge.medal_name == "book"
                   ? "Great! You have completed a total of 50 quizzes."
                   : badge.medal_name == "go"
-                  ? "Wonderful! You have earned 1500 coins this month."
-                  : badge.medal_name == "rockstar"
-                  ? `Yay! You have completed all the quizzes of ${badge.chapter_name}.`
-                  : badge.medal_name == "marvel"
-                  ? `Superb! You are proficient in ${badge.chapter_name}`
-                  : badge.medal_name == "ninja"
-                  ? `Awesome! You have reviewed all your quizzes of ${badge.chapter_name}.`
-                  : ""}
+                    ? "Wonderful! You have earned 1500 coins this month."
+                    : badge.medal_name == "rockstar"
+                      ? `Yay! You have completed all the quizzes of ${badge.chapter_name}.`
+                      : badge.medal_name == "marvel"
+                        ? `Superb! You are proficient in ${badge.chapter_name}`
+                        : badge.medal_name == "ninja"
+                          ? `Awesome! You have reviewed all your quizzes of ${badge.chapter_name}.`
+                          : ""}
               </p>
               <button
                 className="claim-btn"
@@ -1503,7 +1500,7 @@ useEffect(() => {
               </button>
             </div>
           </div>
-        </div>
+        </div>, document.body)
       ))}
 
       {/* <ChatBotOpen
@@ -1516,7 +1513,7 @@ useEffect(() => {
 
       <ChatBotScreen isOpen={aiOpen} onToggle={() => setAiOpen(!aiOpen)} chatIconUrl={chatIconUrl} onAllyIconUpdate={() => setAllyIconUpdateTrigger(prev => prev + 1)}/> */}
 
-      {isLoader || isLoaderApi || cardLoading  ? <Loader /> : ""}
+      {isLoader || isLoaderApi || cardLoading ? <Loader /> : ""}
     </div>
   );
 }

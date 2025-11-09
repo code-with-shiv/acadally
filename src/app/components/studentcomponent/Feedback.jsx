@@ -18,6 +18,7 @@ import { useRouter } from "next/navigation";
 import Loader from "../../components/studentcomponent/Loader";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { createPortal } from "react-dom";
 const customStyles = {
   control: (base) => ({
     ...base,
@@ -51,8 +52,8 @@ const customStyles = {
     backgroundColor: isSelected
       ? "#FFF9F2"
       : isFocused
-      ? "rgba(246, 246, 246, 1)"
-      : "white",
+        ? "rgba(246, 246, 246, 1)"
+        : "white",
     color: isSelected ? "#FF8A00" : "#000",
     cursor: "pointer",
     ":hover": { backgroundColor: "#FFF9F2", color: "#FF8A00" },
@@ -235,9 +236,9 @@ const Feedback = ({ studentId }) => {
 
     return chapter
       ? chapter.topic_names.map((topic) => ({
-          value: topic,
-          label: topic,
-        }))
+        value: topic,
+        label: topic,
+      }))
       : [];
   };
 
@@ -253,9 +254,9 @@ const Feedback = ({ studentId }) => {
     const subject = data.find((sub) => sub.subject_name == selectedSubject);
     return subject
       ? subject.chapter_data.map((chapter) => ({
-          value: chapter.chapter_name,
-          label: chapter.chapter_name,
-        }))
+        value: chapter.chapter_name,
+        label: chapter.chapter_name,
+      }))
       : [];
   };
 
@@ -632,33 +633,28 @@ const Feedback = ({ studentId }) => {
 
                     <div className="progress-wrapper">
                       <div
-                        className={`step  ${
-                          activeStep >= 1 ? "active step-1" : " inactive"
-                        }`}
+                        className={`step  ${activeStep >= 1 ? "active step-1" : " inactive"
+                          }`}
                       >
                         1
                       </div>
                       <div
-                        className={`connector connector-1 ${
-                          activeStep >= 2 ? "active" : "inactive dashed"
-                        }`}
+                        className={`connector connector-1 ${activeStep >= 2 ? "active" : "inactive dashed"
+                          }`}
                       ></div>
                       <div
-                        className={`step  ${
-                          activeStep >= 2 ? "active step-2" : "inactive "
-                        }`}
+                        className={`step  ${activeStep >= 2 ? "active step-2" : "inactive "
+                          }`}
                       >
                         2
                       </div>
                       <div
-                        className={`connector connector-2 ${
-                          activeStep >= 3 ? "active" : "inactive dashed"
-                        } `}
+                        className={`connector connector-2 ${activeStep >= 3 ? "active" : "inactive dashed"
+                          } `}
                       ></div>
                       <div
-                        className={`step  ${
-                          activeStep >= 3 ? "active step-3" : "inactive"
-                        }`}
+                        className={`step  ${activeStep >= 3 ? "active step-3" : "inactive"
+                          }`}
                       >
                         {ticket.ticketStatus === "Resolved" ? (
                           <Image
@@ -742,7 +738,7 @@ const Feedback = ({ studentId }) => {
           ))}
         </div>
         {isModalOpen && (
-          <div className="modal-overlay">
+          createPortal(<div style={{ zIndex: 10000 }} className="modal-overlay">
             <div className="Feedback-modal-content">
               <h3 className="Feedback-modal-head">Feedback</h3>
               <div
@@ -782,62 +778,8 @@ const Feedback = ({ studentId }) => {
               </div>
               {(selectedIssueType?.value == "Content" ||
                 selectedIssueType?.value == "Others") && (
-                <>
-                  {selectedSubject?.value && (
-                    <div
-                      className="dropdown-container"
-                      style={{
-                        width: "100%",
-                        textAlign: "left",
-                        marginTop: "10px",
-                      }}
-                    >
-                      <label>Chapter</label>
-                      <Select
-                        instanceId="chapter-select"
-                        value={selectedChapter}
-                        onChange={(selectedOption) => {
-                          setSelectedChapter(selectedOption);
-                          handleSelectedChapter(selectedOption?.label);
-                        }}
-                        options={chapterOptions}
-                        placeholder="Select Chapter"
-                        styles={customStyles}
-                        isSearchable={false}
-                        components={{
-                          DropdownIndicator: () => <FiChevronDown />,
-                        }}
-                      />
-                    </div>
-                  )}
-
-                  {selectedChapter?.value && (
-                    <div
-                      className="dropdown-container"
-                      style={{
-                        width: "100%",
-                        textAlign: "left",
-                        marginTop: "10px",
-                      }}
-                    >
-                      <label>Topic</label>
-                      <Select
-                        instanceId="topic-select"
-                        value={selectedTopic}
-                        onChange={setSelectedTopic}
-                        options={topicOptions}
-                        placeholder="Select Topic"
-                        styles={customStyles}
-                        isSearchable={false}
-                        components={{
-                          DropdownIndicator: () => <FiChevronDown />,
-                        }}
-                      />
-                    </div>
-                  )}
-
-                  {selectedIssueType?.value === "Content" &&
-                    selectedTopic?.value && (
+                  <>
+                    {selectedSubject?.value && (
                       <div
                         className="dropdown-container"
                         style={{
@@ -846,13 +788,16 @@ const Feedback = ({ studentId }) => {
                           marginTop: "10px",
                         }}
                       >
-                        <label>Select Quiz Type</label>
+                        <label>Chapter</label>
                         <Select
-                          instanceId="quiz-select"
-                          value={selectedQuiz}
-                          onChange={setSelectedQuiz}
-                          options={quizTypeOptions}
-                          placeholder="Select Quiz"
+                          instanceId="chapter-select"
+                          value={selectedChapter}
+                          onChange={(selectedOption) => {
+                            setSelectedChapter(selectedOption);
+                            handleSelectedChapter(selectedOption?.label);
+                          }}
+                          options={chapterOptions}
+                          placeholder="Select Chapter"
                           styles={customStyles}
                           isSearchable={false}
                           components={{
@@ -861,8 +806,59 @@ const Feedback = ({ studentId }) => {
                         />
                       </div>
                     )}
-                </>
-              )}
+
+                    {selectedChapter?.value && (
+                      <div
+                        className="dropdown-container"
+                        style={{
+                          width: "100%",
+                          textAlign: "left",
+                          marginTop: "10px",
+                        }}
+                      >
+                        <label>Topic</label>
+                        <Select
+                          instanceId="topic-select"
+                          value={selectedTopic}
+                          onChange={setSelectedTopic}
+                          options={topicOptions}
+                          placeholder="Select Topic"
+                          styles={customStyles}
+                          isSearchable={false}
+                          components={{
+                            DropdownIndicator: () => <FiChevronDown />,
+                          }}
+                        />
+                      </div>
+                    )}
+
+                    {selectedIssueType?.value === "Content" &&
+                      selectedTopic?.value && (
+                        <div
+                          className="dropdown-container"
+                          style={{
+                            width: "100%",
+                            textAlign: "left",
+                            marginTop: "10px",
+                          }}
+                        >
+                          <label>Select Quiz Type</label>
+                          <Select
+                            instanceId="quiz-select"
+                            value={selectedQuiz}
+                            onChange={setSelectedQuiz}
+                            options={quizTypeOptions}
+                            placeholder="Select Quiz"
+                            styles={customStyles}
+                            isSearchable={false}
+                            components={{
+                              DropdownIndicator: () => <FiChevronDown />,
+                            }}
+                          />
+                        </div>
+                      )}
+                  </>
+                )}
 
               <div
                 className="dropdown-container"
@@ -932,7 +928,7 @@ const Feedback = ({ studentId }) => {
                 </button>
               </div>
             </div>
-          </div>
+          </div>, document.body)
         )}
         <ToastContainer
           position="bottom-center"

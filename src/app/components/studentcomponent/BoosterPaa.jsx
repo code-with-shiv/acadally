@@ -61,17 +61,12 @@ const BoosterPaa = ({
 
   const PaaReview = () => {
     setIsloader(true);
-    const url = `/student/boosterreview?booster_key=${
-      paaData?.data?.booster_key
-    }&chapterid=${paaData?.data?.chapter_id}&sectionid=${
-      paaData?.data?.section_id
-    }&courseid=${paaData?.data?.course_id}&topicid=${
-      paaData?.data?.topic_id
-    }&version=${
-      paaData?.data?.version
-    }&home=${homeId}&start=${startpaaValue}&resourceValue=${resourceValue}&pagestatus=${pageStatus}${
-      luId ? `&lu_id=${luId}` : ""
-    }`;
+    const url = `/student/boosterreview?booster_key=${paaData?.data?.booster_key
+      }&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id
+      }&courseid=${paaData?.data?.course_id}&topicid=${paaData?.data?.topic_id
+      }&version=${paaData?.data?.version
+      }&home=${homeId}&start=${startpaaValue}&resourceValue=${resourceValue}&pagestatus=${pageStatus}${luId ? `&lu_id=${luId}` : ""
+      }`;
     router.push(url);
   };
   const startPaaTest = async () => {
@@ -101,102 +96,58 @@ const BoosterPaa = ({
     }
   };
   return (
-    <div className={path == 3 ? "v2-booster-container" : "booster-container"}>
+    <div
+      className={
+        path == 3
+          ? "w-full h-full min-h-screen rounded-[10px] p-[60px] bg-[url('/images/studentimg/masterScreenBg.png')] bg-cover bg-no-repeat bg-center shadow-[0_4px_10px_rgba(0,0,0,0.1)]"
+          : "w-full h-full min-h-screen rounded-[10px] bg-[rgba(62,168,255,0.1)] p-[60px] bg-[url('/images/studentimg/BoosterpageBGimg.svg')] bg-cover bg-no-repeat bg-center shadow-[0_4px_10px_rgba(0,0,0,0.1)]"
+      }
+    >
       {path == 1 && (
         <>
-          <div className="booster-card-cont-main">
-            <div className="proficiency-status">
-              Yay!{" "}
-              <span style={{ display: "block" }}>
+          <div className="bg-gradient-to-b from-[#dff0fe] to-[#a2d4fd] border border-[#3EA8FF] text-center p-10 md:p-10 p-4 rounded-[10px] mb-10 max-w-[420px] lg:max-w-[600px] xl:max-w-[700px] mx-auto">
+            <div className="text-[21px] font-extrabold text-[#3EA8FF] w-full md:w-[65%] mx-auto my-5">
+              Yay!{' '}
+              <span className="block text-[#535353]">
                 {`You have become proficient in the topic "${paaData?.data?.topic_name}". Time to achieve mastery!`}
               </span>
             </div>
-            {/* <div className="booster-progress-container">
-              <div className="booster-progress-stage">
-                <Image src={BostPlant} alt="Development" />
-                <p>Developing</p>
-              </div>
-              <div className="booster-progress-arrow">
-                <Image src={BostArrow} alt="Arrow" />
-              </div>
-              <div className="booster-progress-stage">
-                <Image src={BostTree} alt="Proficient" />
-                <p>Proficient</p>
-              </div>
-            </div> */}
 
-            <div
-              className="booster-progress-container"
-              style={{ position: "relative", marginBottom: "32px" }}
-            >
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  position: "relative",
-                }}
-              >
-                <div className="booster-progress-stage">
-                  <Image src={BostPlant} alt="Development" />
-                  <p>Developing</p>
+            <div className="flex flex-col md:flex-row items-center justify-center my-8 gap-5 relative mb-8" style={{ position: 'relative', marginBottom: '32px' }}>
+              <div className="flex flex-row items-center justify-center relative w-full md:w-auto">
+                <div className="flex flex-col items-center w-[90px] md:w-[150px]">
+                  <Image src={BostPlant} alt="Development" className="w-[48px] h-[48px] md:w-[80px] md:h-[80px] mb-2.5" />
+                  <p className="text-[16px] md:text-[18px] font-bold text-[#535353]">Developing</p>
                 </div>
-                <div className="booster-progress-arrow">
-                  <Image src={BostArrow} alt="Arrow" />
+                <div className="relative -top-[10px] md:-top-[15px] mx-2 md:mx-0">
+                  <Image src={BostArrow} alt="Arrow" className="w-auto md:w-auto md:h-auto" />
                 </div>
-                <div className="booster-progress-stage">
-                  <Image src={BostTree} alt="Proficient" />
-                  <p>Proficient</p>
+                <div className="flex flex-col items-center w-[90px] md:w-[150px]">
+                  <Image src={BostTree} alt="Proficient" className="w-[48px] h-[48px] md:w-[80px] md:h-[80px] mb-2.5" />
+                  <p className="text-[16px] md:text-[18px] font-bold text-[#535353]">Proficient</p>
                 </div>
               </div>
-              <div
-                style={{
-                  position: "absolute",
-                  left: 0,
-                  right: 0,
-                  top: 120,
-                  textAlign: "center",
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  gap: "6px",
-                }}
-              >
-                <span
-                  style={{
-                    fontWeight: "bold",
-                    fontSize: "18px",
-                    color: "#3EA8FF",
-                  }}
-                >
-                  You’ve Earned
-                </span>
-                <span
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    fontWeight: "bold",
-                    fontSize: "16px",
-                    color: "#535353",
-                  }}
-                >
-                  <Image src={coin} alt="Coin" style={{ marginRight: "6px" }} />{" "}
-                  {coins} Coins
+
+              <div className="flex flex-col items-center gap-[6px] w-full md:w-auto md:absolute md:left-0 md:right-0 md:top-[120px] text-center" style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' }}>
+                <span className="font-bold pt-2 text-[16px] md:text-[18px] text-[#3EA8FF]">You’ve Earned</span>
+                <span className="flex items-center justify-center font-bold text-[14px] md:text-[16px] text-[#535353]">
+                  <Image src={coin} alt="Coin" style={{ marginRight: '6px' }} className="w-5 h-5 md:w-auto md:h-auto" /> {coins} Coins
                 </span>
               </div>
-            </div>
-            <div> 
-              
-
-
             </div>
           </div>
-          <div className="btn-container">
-            <button className="btn-lft" onClick={PaaReview}>
+
+          <div className="flex flex-col md:flex-row justify-between mt-8 mb-5 gap-3 md:gap-0 max-w-[420px] lg:max-w-[600px] xl:max-w-[700px] mx-auto">
+            <button
+              className="w-full md:w-[205px] px-5 py-2.5 rounded-[5px] font-bold text-[16px] border border-[#0A8FFC] border-b-[3px] transition-opacity bg-white text-[#3EA8FF]"
+              onClick={PaaReview}
+            >
               Review my attempt
             </button>
-            <button className="btn-rgt" onClick={startPaaTest}>
+            <button
+              className="w-full md:w-[205px] px-5 py-2.5 rounded-[5px] font-bold text-[16px] border border-[#0A8FFC] border-b-[3px] transition-opacity bg-[#3EA8FF] text-white"
+              onClick={startPaaTest}
+            >
               Next
             </button>
           </div>
@@ -204,81 +155,33 @@ const BoosterPaa = ({
       )}
       {path == 2 && (
         <>
-          <div className="booster-card-cont-main">
-            <div className="proficiency-status">
+          <div className="bg-gradient-to-b from-[#dff0fe] to-[#a2d4fd] border border-[#3EA8FF] text-center p-10 md:p-10 p-4 rounded-[10px] mb-10 max-w-[420px] lg:max-w-[600px] xl:max-w-[700px] mx-auto">
+            <div className="text-[21px] font-extrabold text-[#3EA8FF] w-full md:w-[65%] mx-auto my-5">
               Yay!
-              <span style={{ display: "block" }}>
-                {`You are proficient in the topic “${paaData?.data?.topic_name}”.
-                  Time to achieve mastery!`}
+              <span className="block text-[#535353]">
+                {`You are proficient in the topic “${paaData?.data?.topic_name}”.\n                  Time to achieve mastery!`}
               </span>
             </div>
-            {/* <div
-              className="booster-progress-container"
-              style={{ margin: "0px" }}
-            >
-              <div>
-                <Image
-                  src={BoosterTree}
-                  alt="Development"
-                  width={250}
-                  height={250}
-                />
+            <div className="flex flex-col md:flex-row items-center justify-center my-8 gap-5 relative" style={{ position: 'relative', margin: '0px' }}>
+              <div
+                className="flex flex-col items-center gap-[6px] w-full md:w-auto md:absolute md:left-0 md:right-0 md:top-[200px] text-center"
+                style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' }}
+              >
+                <span className="font-bold pt-2 text-[16px] md:text-[18px] text-[#3EA8FF]">You’ve Earned</span>
+                <span className="flex items-center justify-center font-bold text-[14px] md:text-[16px] text-[#535353]">
+                  <Image src={coin} alt="Coin" style={{ marginRight: '6px' }} className="w-5 h-5 md:w-auto md:h-auto" /> {coins} Coins
+                </span>
               </div>
-            </div> */}
-
-            <div className="booster-progress-container" style={{ position: "relative", margin: "0px" }}>
-  {/* Top "You've Earned" and coin */}
-  <div
-    style={{
-      position: "absolute",
-      left: 0,
-      right: 0,
-      top: 200,
-      textAlign: "center",
-      display: "flex",
-      flexDirection: "column",
-      alignItems: "center",
-      gap: "6px",
-      zIndex: 2,
-    }}
-  >
-    <span
-      style={{
-        fontWeight: "bold",
-        fontSize: "18px",
-        color: "#3EA8FF",
-      }}
-    >
-      You’ve Earned
-    </span>
-    <span
-      style={{
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        fontWeight: "bold",
-        fontSize: "16px",
-        color: "#535353",
-      }}
-    >
-      <Image src={coin} alt="Coin" style={{ marginRight: "6px" }} /> {coins} Coins
-    </span>
-  </div>
-  <div>
-    <Image
-      src={BoosterTree}
-      alt="Development"
-      width={250}
-      height={250}
-    />
-  </div>
-</div>
+              <div>
+                <Image src={BoosterTree} alt="Development" width={120} height={120} className="md:w-[250px] md:h-[250px] w-[120px] h-[120px]" />
+              </div>
+            </div>
           </div>
-          <div className="btn-container">
-            <button className="btn-lft" onClick={PaaReview}>
+          <div className="flex flex-col md:flex-row justify-between mt-8 mb-5 gap-3 md:gap-0 max-w-[420px] lg:max-w-[600px] xl:max-w-[700px] mx-auto">
+            <button className="w-full md:w-[205px] px-5 py-2.5 rounded-[5px] font-bold text-[16px] border border-[#0A8FFC] border-b-[3px] transition-opacity bg-white text-[#3EA8FF]" onClick={PaaReview}>
               Review my attempt
             </button>
-            <button className="btn-rgt" onClick={startPaaTest}>
+            <button className="w-full md:w-[205px] px-5 py-2.5 rounded-[5px] font-bold text-[16px] border border-[#0A8FFC] border-b-[3px] transition-opacity bg-[#3EA8FF] text-white" onClick={startPaaTest}>
               Next
             </button>
           </div>
@@ -286,87 +189,38 @@ const BoosterPaa = ({
       )}
       {path == 3 && (
         <>
-          <div className="v2-booster-card-cont-main">
-            <div className="proficiency-status" style={{ color: "#24AD60" }}>
+          <div className="bg-white text-center p-4 md:p-4 rounded-[10px] mb-10 max-w-[420px] lg:max-w-[600px] xl:max-w-[700px] mx-auto">
+            <div className="text-[21px] font-extrabold" style={{ color: '#24AD60' }}>
               Awesome!
-              <span style={{ display: "block" }}>
-                {`You have mastered the topic "${paaData?.data?.topic_name}" like a
-              pro!`}
+              <span className="block text-[#535353]">
+                {`You have mastered the topic "${paaData?.data?.topic_name}" like a\n              pro!`}
               </span>
             </div>
-            {/* <div
-              className="booster-progress-container"
-              style={{ margin: "0px" }}
-            >
-              <div>
-                <Image
-                  src={BoosterTreeApple}
-                  alt="Development"
-                  width={250}
-                  height={250}
-                />
+            <div className="flex flex-col md:flex-row items-center justify-center my-8 gap-5 relative" style={{ position: 'relative', margin: '0px' }}>
+              <div
+                className="flex flex-col items-center gap-[6px] w-full md:w-auto md:absolute md:left-0 md:right-0 md:top-[200px] text-center"
+                style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' }}
+              >
+                <span className="font-bold pt-2 text-[16px] md:text-[18px]" style={{ color: '#24AD60' }}>You’ve Earned</span>
+                <span className="flex items-center justify-center font-bold text-[14px] md:text-[16px] text-[#535353]">
+                  <Image src={coin} alt="Coin" style={{ marginRight: '6px' }} className="w-5 h-5 md:w-auto md:h-auto" /> {coins} Coins
+                </span>
               </div>
-            </div> */}
-            <div className="booster-progress-container" style={{ position: "relative", margin: "0px" }}>
-  {/* Top "You've Earned" and coin */}
-  <div
-    style={{
-      position: "absolute",
-      left: 0,
-      right: 0,
-      top: 200,
-      textAlign: "center",
-      display: "flex",
-      flexDirection: "column",
-      alignItems: "center",
-      gap: "6px",
-      zIndex: 2,
-    }}
-  >
-    <span
-      style={{
-        fontWeight: "bold",
-        fontSize: "18px",
-        color: "#24AD60",
-      }}
-    >
-      You’ve Earned
-    </span>
-    <span
-      style={{
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        fontWeight: "bold",
-        fontSize: "16px",
-        color: "#535353",
-      }}
-    >
-      <Image src={coin} alt="Coin" style={{ marginRight: "6px" }} /> {coins} Coins
-    </span>
-  </div>
-  <div>
-    <Image
-      src={BoosterTreeApple}
-      alt="Development"
-      width={250}
-      height={250}
-    />
-  </div>
-</div>
-
-            <div className="btn-container">
-              <button className="v2-btn-lft" onClick={startPaaTest}>
-                Go to Journey
-              </button>
-              <button className="v2-btn-rgt" onClick={PaaReview}>
-                Review my attempt
-              </button>
+              <div>
+                <Image src={BoosterTreeApple} alt="Development" width={120} height={120} className="md:w-[250px] md:h-[250px] w-[120px] h-[120px]" />
+              </div>
             </div>
+          </div>
+          <div className="flex flex-col md:flex-row justify-between mt-8 mb-5 gap-3 md:gap-0 max-w-[420px] lg:max-w-[600px] xl:max-w-[700px] mx-auto">
+            <button className="w-full md:w-[205px] px-5 py-2.5 rounded-[5px] font-bold text-[16px] border border-[#07803C] border-b-[3px] transition-opacity bg-white text-[#24AD60]" onClick={startPaaTest}>
+              Go to Journey
+            </button>
+            <button className="w-full md:w-[205px] px-5 py-2.5 rounded-[5px] font-bold text-[16px] border border-[#07803C] border-b-[3px] transition-opacity bg-[#24AD60] text-white" onClick={PaaReview}>
+              Review my attempt
+            </button>
           </div>
         </>
       )}
-      {/* {isLoader ? <LoaderPaa /> : ""} */}
       {isLoader ? <LoaderPaa /> : ""}
     </div>
   );

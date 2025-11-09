@@ -42,6 +42,7 @@ import AcadallyProPopup from "../../components/studentcomponent/modal/AcadallyPr
 import ShowPlanPopupVas from "../../components/studentcomponent/modal/ShowPlanPopupVas";
 import Boostergiveup from "../../../../public/images/studentimg/boostergiveup.svg";
 import Coin from "../../../../public/images/studentimg/Coin.svg";
+import { createPortal } from "react-dom";
 
 
 
@@ -145,7 +146,7 @@ const BoosterRemedial = ({
       };
 
       const needsPracticeLuId = findFirstNeedsPractice(paaData.data.feedback);
-  
+
 
       if (needsPracticeLuId) {
         setFlashCardLuid(needsPracticeLuId);
@@ -419,9 +420,8 @@ const BoosterRemedial = ({
           (user?.is_valid_plan === true && user?.is_b2c === true)
         ) {
           setIsloader(true);
-          const url = `/student/boosterquiz?home=${homeId}&start=1&resourceValue=${resourceValue}&pagestatus=${pageStatus}${
-            luId ? `&lu_id=${luId}` : ""
-          }`;
+          const url = `/student/boosterquiz?home=${homeId}&start=1&resourceValue=${resourceValue}&pagestatus=${pageStatus}${luId ? `&lu_id=${luId}` : ""
+            }`;
           router.push(url);
         } else {
           if (user?.subscription_id == null) {
@@ -572,17 +572,12 @@ const BoosterRemedial = ({
         `/student/progresschapter?chapterid=${paaData?.data?.chapter_id}&courseid=${paaData?.data?.course_id}`
       );
     } else if (homeId == 3) {
-      const url = `/student/resourcelist?courseid=${
-        paaData?.data?.course_id
-      }&chapterid=${paaData?.data?.chapter_id}&sectionid=${
-        paaData?.data?.section_id
-      }&topicid=${paaData?.data?.topic_id}&topicname=${
-        paaData?.data?.topic_name
-      }&home=${homeId}&resourceValue=${resourceValue}&pagestatus=${pageStatus}&chaptername=${
-        paaData?.data?.chapter_name
-      }&subjectname=${paaData?.data?.subject_name}&schoolid=${
-        paaData?.data?.school_id
-      }${luId ? `&lu_id=${luId}` : ""}`;
+      const url = `/student/resourcelist?courseid=${paaData?.data?.course_id
+        }&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id
+        }&topicid=${paaData?.data?.topic_id}&topicname=${paaData?.data?.topic_name
+        }&home=${homeId}&resourceValue=${resourceValue}&pagestatus=${pageStatus}&chaptername=${paaData?.data?.chapter_name
+        }&subjectname=${paaData?.data?.subject_name}&schoolid=${paaData?.data?.school_id
+        }${luId ? `&lu_id=${luId}` : ""}`;
       router.push(url);
     } else {
       router.push(`/student/`);
@@ -600,17 +595,12 @@ const BoosterRemedial = ({
 
   const handleReview = () => {
     setIsloader(true);
-    const url = `/student/boosterreview?booster_key=${
-      paaData?.data?.booster_key
-    }&chapterid=${paaData?.data?.chapter_id}&sectionid=${
-      paaData?.data?.section_id
-    }&courseid=${paaData?.data?.course_id}&topicid=${
-      paaData?.data?.topic_id
-    }&version=${
-      paaData?.data?.version
-    }&home=${homeId}&start=1&resourceValue=${resourceValue}&pagestatus=${pageStatus}${
-      luId ? `&lu_id=${luId}` : ""
-    }`;
+    const url = `/student/boosterreview?booster_key=${paaData?.data?.booster_key
+      }&chapterid=${paaData?.data?.chapter_id}&sectionid=${paaData?.data?.section_id
+      }&courseid=${paaData?.data?.course_id}&topicid=${paaData?.data?.topic_id
+      }&version=${paaData?.data?.version
+      }&home=${homeId}&start=1&resourceValue=${resourceValue}&pagestatus=${pageStatus}${luId ? `&lu_id=${luId}` : ""
+      }`;
     router.push(url);
   };
   const quizlength = paaData?.data?.booster_module?.length || 0;
@@ -705,13 +695,13 @@ const BoosterRemedial = ({
   }, [timeLeft, paaData?.data, infoCoin]); // Added paaData as dependency
 
   useEffect(() => {
-  const storedValue = localStorage.getItem("show_first_time_topic_coin");
-  if (storedValue && JSON.parse(storedValue) == true) {
-    setGiveUpPopup(true);
-    // Optionally clear the flag so popup only shows once:
-    localStorage.removeItem("show_first_time_topic_coin");
-  }
-}, []);
+    const storedValue = localStorage.getItem("show_first_time_topic_coin");
+    if (storedValue && JSON.parse(storedValue) == true) {
+      setGiveUpPopup(true);
+      // Optionally clear the flag so popup only shows once:
+      localStorage.removeItem("show_first_time_topic_coin");
+    }
+  }, []);
 
   return (
     <div
@@ -824,18 +814,17 @@ const BoosterRemedial = ({
                   ></div>
                   <div
                     className={`booster-feedback-topcard2 
-                      ${
-                        group?.enable == false
-                          ? "lockedPaa-card"
-                          : group?.tag == "Proficient"
+                      ${group?.enable == false
+                        ? "lockedPaa-card"
+                        : group?.tag == "Proficient"
                           ? group?.lu_id == borderCardLu
                             ? "proficient-card proficient-card-border"
                             : "proficient-card"
                           : group?.tag == "Need Practice"
-                          ? group?.lu_id == borderCardLu
-                            ? "needspractice-card needspractice-card-border"
-                            : "needspractice-card"
-                          : ""
+                            ? group?.lu_id == borderCardLu
+                              ? "needspractice-card needspractice-card-border"
+                              : "needspractice-card"
+                            : ""
                       }`}
                   >
                     <div className="dfac1">
@@ -854,9 +843,9 @@ const BoosterRemedial = ({
                                   <div className="locktooltip-container-click">
                                     <div
                                       ref={(el) =>
-                                        (iconRefs.current[
-                                          `${group.lu_id}_${index}_${index}`
-                                        ] = el)
+                                      (iconRefs.current[
+                                        `${group.lu_id}_${index}_${index}`
+                                      ] = el)
                                       }
                                       onClick={(e) =>
                                         handleTooltipClick(
@@ -876,37 +865,37 @@ const BoosterRemedial = ({
                                     </div>
                                     {activeTooltip ===
                                       `${group.lu_id}_${index}_${index}` && (
-                                      <div
-                                        className="locktooltip-click1"
-                                        ref={tooltipRef}
-                                        style={{ top: "40px", left: "110px" }}
-                                      >
                                         <div
-                                          style={{
-                                            display: "flex",
-                                            alignItems: "flex-start",
-                                            flexDirection: "row",
-                                            gap: "5px",
-                                          }}
+                                          className="locktooltip-click1"
+                                          ref={tooltipRef}
+                                          style={{ top: "40px", left: "110px" }}
                                         >
-                                          <div className="cardimg">
-                                            <Image
-                                              src={lucircle}
-                                              alt="Subject Icon"
-                                              width={25}
-                                              height={25}
-                                            />
-                                          </div>
-                                          <div className="locktooltip-content">
-                                            <p>
-                                              This is a prior knowledge concept
-                                              that you need to learn first to
-                                              understand this topic.
-                                            </p>
+                                          <div
+                                            style={{
+                                              display: "flex",
+                                              alignItems: "flex-start",
+                                              flexDirection: "row",
+                                              gap: "5px",
+                                            }}
+                                          >
+                                            <div className="cardimg">
+                                              <Image
+                                                src={lucircle}
+                                                alt="Subject Icon"
+                                                width={25}
+                                                height={25}
+                                              />
+                                            </div>
+                                            <div className="locktooltip-content">
+                                              <p>
+                                                This is a prior knowledge concept
+                                                that you need to learn first to
+                                                understand this topic.
+                                              </p>
+                                            </div>
                                           </div>
                                         </div>
-                                      </div>
-                                    )}
+                                      )}
                                   </div>
                                 )}
                                 <button
@@ -914,8 +903,8 @@ const BoosterRemedial = ({
                                     group?.tag === "Proficient"
                                       ? "std-proficient"
                                       : group?.tag === "Need Practice"
-                                      ? "needspractice"
-                                      : ""
+                                        ? "needspractice"
+                                        : ""
                                   }
                                 >
                                   {group?.tag}
@@ -984,25 +973,23 @@ const BoosterRemedial = ({
                               />
                             </div>
                             <div
-                              className={`${
-                                {
-                                  0: "booster-feedback-topcard3 ",
-                                  1: "booster-feedback-topcard4 ",
-                                  2: "booster-feedback-topcard5 ",
-                                }[itemIndex] || ""
-                              } ${
-                                item?.enable == false
+                              className={`${{
+                                0: "booster-feedback-topcard3 ",
+                                1: "booster-feedback-topcard4 ",
+                                2: "booster-feedback-topcard5 ",
+                              }[itemIndex] || ""
+                                } ${item?.enable == false
                                   ? "lockedPaa-card"
                                   : item?.tag == "Proficient"
-                                  ? item?.lu_id == borderCardLu
-                                    ? "proficient-card proficient-card-border"
-                                    : "proficient-card"
-                                  : item?.tag == "Need Practice"
-                                  ? item?.lu_id == borderCardLu
-                                    ? "needspractice-card needspractice-card-border"
-                                    : "needspractice-card"
-                                  : ""
-                              }`}
+                                    ? item?.lu_id == borderCardLu
+                                      ? "proficient-card proficient-card-border"
+                                      : "proficient-card"
+                                    : item?.tag == "Need Practice"
+                                      ? item?.lu_id == borderCardLu
+                                        ? "needspractice-card needspractice-card-border"
+                                        : "needspractice-card"
+                                      : ""
+                                }`}
                             >
                               <div className="dfac1">
                                 <div className="paa-tag-button">
@@ -1020,9 +1007,9 @@ const BoosterRemedial = ({
                                             <div className="locktooltip-container-click">
                                               <div
                                                 ref={(el) =>
-                                                  (iconRefs.current[
-                                                    `${item.lu_id}_${index}_${itemIndex}`
-                                                  ] = el)
+                                                (iconRefs.current[
+                                                  `${item.lu_id}_${index}_${itemIndex}`
+                                                ] = el)
                                                 }
                                                 onClick={(e) =>
                                                   handleTooltipClick(
@@ -1042,42 +1029,42 @@ const BoosterRemedial = ({
                                               </div>
                                               {activeTooltip ===
                                                 `${item.lu_id}_${index}_${itemIndex}` && (
-                                                <div
-                                                  className="locktooltip-click1"
-                                                  ref={tooltipRef}
-                                                  style={{
-                                                    top: "40px",
-                                                    left: "110px",
-                                                  }}
-                                                >
                                                   <div
+                                                    className="locktooltip-click1"
+                                                    ref={tooltipRef}
                                                     style={{
-                                                      display: "flex",
-                                                      alignItems: "flex-start",
-                                                      flexDirection: "row",
-                                                      gap: "5px",
+                                                      top: "40px",
+                                                      left: "110px",
                                                     }}
                                                   >
-                                                    <div className="cardimg">
-                                                      <Image
-                                                        src={lucircle}
-                                                        alt="Subject Icon"
-                                                        width={25}
-                                                        height={25}
-                                                      />
-                                                    </div>
-                                                    <div className="locktooltip-content">
-                                                      <p>
-                                                        This is a prior
-                                                        knowledge concept that
-                                                        you need to learn first
-                                                        to understand this
-                                                        topic.
-                                                      </p>
+                                                    <div
+                                                      style={{
+                                                        display: "flex",
+                                                        alignItems: "flex-start",
+                                                        flexDirection: "row",
+                                                        gap: "5px",
+                                                      }}
+                                                    >
+                                                      <div className="cardimg">
+                                                        <Image
+                                                          src={lucircle}
+                                                          alt="Subject Icon"
+                                                          width={25}
+                                                          height={25}
+                                                        />
+                                                      </div>
+                                                      <div className="locktooltip-content">
+                                                        <p>
+                                                          This is a prior
+                                                          knowledge concept that
+                                                          you need to learn first
+                                                          to understand this
+                                                          topic.
+                                                        </p>
+                                                      </div>
                                                     </div>
                                                   </div>
-                                                </div>
-                                              )}
+                                                )}
                                             </div>
                                           )}
                                           <button
@@ -1085,8 +1072,8 @@ const BoosterRemedial = ({
                                               item?.tag === "Proficient"
                                                 ? "std-proficient"
                                                 : item?.tag === "Need Practice"
-                                                ? "needspractice"
-                                                : ""
+                                                  ? "needspractice"
+                                                  : ""
                                             }
                                           >
                                             {item?.tag}
@@ -1167,18 +1154,17 @@ const BoosterRemedial = ({
                             </div>
                             <div
                               className={`booster-feedback-topcard3
-                                ${
-                                  item?.enable == false
-                                    ? "lockedPaa-card"
-                                    : item?.tag === "Proficient"
+                                ${item?.enable == false
+                                  ? "lockedPaa-card"
+                                  : item?.tag === "Proficient"
                                     ? item?.lu_id === borderCardLu
                                       ? "proficient-card proficient-card-border"
                                       : "proficient-card"
                                     : item?.tag === "Need Practice"
-                                    ? item?.lu_id === borderCardLu
-                                      ? "needspractice-card needspractice-card-border"
-                                      : "needspractice-card"
-                                    : ""
+                                      ? item?.lu_id === borderCardLu
+                                        ? "needspractice-card needspractice-card-border"
+                                        : "needspractice-card"
+                                      : ""
                                 }`}
                             >
                               <div className="dfac1">
@@ -1197,9 +1183,9 @@ const BoosterRemedial = ({
                                             <div className="locktooltip-container-click">
                                               <div
                                                 ref={(el) =>
-                                                  (iconRefs.current[
-                                                    `${item.lu_id}_${index}_${itemIndex}`
-                                                  ] = el)
+                                                (iconRefs.current[
+                                                  `${item.lu_id}_${index}_${itemIndex}`
+                                                ] = el)
                                                 }
                                                 onClick={(e) =>
                                                   handleTooltipClick(
@@ -1219,42 +1205,42 @@ const BoosterRemedial = ({
                                               </div>
                                               {activeTooltip ===
                                                 `${item.lu_id}_${index}_${itemIndex}` && (
-                                                <div
-                                                  className="locktooltip-click1"
-                                                  ref={tooltipRef}
-                                                  style={{
-                                                    top: "40px",
-                                                    left: "110px",
-                                                  }}
-                                                >
                                                   <div
+                                                    className="locktooltip-click1"
+                                                    ref={tooltipRef}
                                                     style={{
-                                                      display: "flex",
-                                                      alignItems: "flex-start",
-                                                      flexDirection: "row",
-                                                      gap: "5px",
+                                                      top: "40px",
+                                                      left: "110px",
                                                     }}
                                                   >
-                                                    <div className="cardimg">
-                                                      <Image
-                                                        src={lucircle}
-                                                        alt="Subject Icon"
-                                                        width={25}
-                                                        height={25}
-                                                      />
-                                                    </div>
-                                                    <div className="locktooltip-content">
-                                                      <p>
-                                                        This is a prior
-                                                        knowledge concept that
-                                                        you need to learn first
-                                                        to understand this
-                                                        topic.
-                                                      </p>
+                                                    <div
+                                                      style={{
+                                                        display: "flex",
+                                                        alignItems: "flex-start",
+                                                        flexDirection: "row",
+                                                        gap: "5px",
+                                                      }}
+                                                    >
+                                                      <div className="cardimg">
+                                                        <Image
+                                                          src={lucircle}
+                                                          alt="Subject Icon"
+                                                          width={25}
+                                                          height={25}
+                                                        />
+                                                      </div>
+                                                      <div className="locktooltip-content">
+                                                        <p>
+                                                          This is a prior
+                                                          knowledge concept that
+                                                          you need to learn first
+                                                          to understand this
+                                                          topic.
+                                                        </p>
+                                                      </div>
                                                     </div>
                                                   </div>
-                                                </div>
-                                              )}
+                                                )}
                                             </div>
                                           )}
                                           <button
@@ -1262,8 +1248,8 @@ const BoosterRemedial = ({
                                               item?.tag === "Proficient"
                                                 ? "std-proficient"
                                                 : item?.tag === "Need Practice"
-                                                ? "needspractice"
-                                                : ""
+                                                  ? "needspractice"
+                                                  : ""
                                             }
                                           >
                                             {item?.tag}
@@ -1345,25 +1331,23 @@ const BoosterRemedial = ({
                                     </div>
 
                                     <div
-                                      className={`${
-                                        {
-                                          0: "booster-feedback-topcard4 ",
-                                          1: "booster-feedback-topcard5 ",
-                                          2: "booster-feedback-topcard6 ",
-                                        }[itemIndexchild] || ""
-                                      } ${
-                                        itemchild?.enable == false
+                                      className={`${{
+                                        0: "booster-feedback-topcard4 ",
+                                        1: "booster-feedback-topcard5 ",
+                                        2: "booster-feedback-topcard6 ",
+                                      }[itemIndexchild] || ""
+                                        } ${itemchild?.enable == false
                                           ? "lockedPaa-card"
                                           : itemchild?.tag === "Proficient"
-                                          ? itemchild?.lu_id === borderCardLu
-                                            ? "proficient-card proficient-card-border"
-                                            : "proficient-card"
-                                          : itemchild?.tag === "Need Practice"
-                                          ? itemchild?.lu_id === borderCardLu
-                                            ? "needspractice-card needspractice-card-border"
-                                            : "needspractice-card"
-                                          : ""
-                                      }`}
+                                            ? itemchild?.lu_id === borderCardLu
+                                              ? "proficient-card proficient-card-border"
+                                              : "proficient-card"
+                                            : itemchild?.tag === "Need Practice"
+                                              ? itemchild?.lu_id === borderCardLu
+                                                ? "needspractice-card needspractice-card-border"
+                                                : "needspractice-card"
+                                              : ""
+                                        }`}
                                     >
                                       <div className="dfac1">
                                         <div className="paa-tag-button">
@@ -1380,84 +1364,84 @@ const BoosterRemedial = ({
                                                   {!checkLuIdExists(
                                                     itemchild?.lu_id
                                                   ) && (
-                                                    <div className="locktooltip-container-click">
-                                                      <div
-                                                        ref={(el) =>
+                                                      <div className="locktooltip-container-click">
+                                                        <div
+                                                          ref={(el) =>
                                                           (iconRefs.current[
                                                             `${itemchild.lu_id}_${itemIndex}_${itemIndexchild}`
                                                           ] = el)
-                                                        }
-                                                        onClick={(e) =>
-                                                          handleTooltipClick(
-                                                            itemchild.lu_id,
-                                                            itemIndex,
-                                                            itemIndexchild,
-                                                            e
-                                                          )
-                                                        }
-                                                        style={{
-                                                          cursor: "pointer",
-                                                        }}
-                                                      >
-                                                        <Image
-                                                          src={lucircle}
-                                                          width={30}
-                                                          height={30}
-                                                        />
-                                                      </div>
-                                                      {activeTooltip ===
-                                                        `${itemchild.lu_id}_${itemIndex}_${itemIndexchild}` && (
-                                                        <div
-                                                          className="locktooltip-click1"
-                                                          ref={tooltipRef}
+                                                          }
+                                                          onClick={(e) =>
+                                                            handleTooltipClick(
+                                                              itemchild.lu_id,
+                                                              itemIndex,
+                                                              itemIndexchild,
+                                                              e
+                                                            )
+                                                          }
                                                           style={{
-                                                            top: "40px",
-                                                            left: "110px",
+                                                            cursor: "pointer",
                                                           }}
                                                         >
-                                                          <div
-                                                            style={{
-                                                              display: "flex",
-                                                              alignItems:
-                                                                "flex-start",
-                                                              flexDirection:
-                                                                "row",
-                                                              gap: "5px",
-                                                            }}
-                                                          >
-                                                            <div className="cardimg">
-                                                              <Image
-                                                                src={lucircle}
-                                                                alt="Subject Icon"
-                                                                width={25}
-                                                                height={25}
-                                                              />
-                                                            </div>
-                                                            <div className="locktooltip-content">
-                                                              <p>
-                                                                This is a prior
-                                                                knowledge
-                                                                concept that you
-                                                                need to learn
-                                                                first to
-                                                                understand this
-                                                                topic.
-                                                              </p>
-                                                            </div>
-                                                          </div>
+                                                          <Image
+                                                            src={lucircle}
+                                                            width={30}
+                                                            height={30}
+                                                          />
                                                         </div>
-                                                      )}
-                                                    </div>
-                                                  )}
+                                                        {activeTooltip ===
+                                                          `${itemchild.lu_id}_${itemIndex}_${itemIndexchild}` && (
+                                                            <div
+                                                              className="locktooltip-click1"
+                                                              ref={tooltipRef}
+                                                              style={{
+                                                                top: "40px",
+                                                                left: "110px",
+                                                              }}
+                                                            >
+                                                              <div
+                                                                style={{
+                                                                  display: "flex",
+                                                                  alignItems:
+                                                                    "flex-start",
+                                                                  flexDirection:
+                                                                    "row",
+                                                                  gap: "5px",
+                                                                }}
+                                                              >
+                                                                <div className="cardimg">
+                                                                  <Image
+                                                                    src={lucircle}
+                                                                    alt="Subject Icon"
+                                                                    width={25}
+                                                                    height={25}
+                                                                  />
+                                                                </div>
+                                                                <div className="locktooltip-content">
+                                                                  <p>
+                                                                    This is a prior
+                                                                    knowledge
+                                                                    concept that you
+                                                                    need to learn
+                                                                    first to
+                                                                    understand this
+                                                                    topic.
+                                                                  </p>
+                                                                </div>
+                                                              </div>
+                                                            </div>
+                                                          )}
+                                                      </div>
+                                                    )}
                                                   <button
                                                     className={
                                                       itemchild?.tag ===
-                                                      "Proficient"
+                                                        "Proficient"
                                                         ? "std-proficient"
                                                         : itemchild?.tag ===
                                                           "Need Practice"
-                                                        ? "needspractice"
-                                                        : ""
+                                                          ? "needspractice"
+                                                          : ""
                                                     }
                                                   >
                                                     {itemchild?.tag}
@@ -1476,9 +1460,9 @@ const BoosterRemedial = ({
                                               if (itemchild?.enable == true) {
                                                 const hasNeedsPracticeBorder =
                                                   itemchild?.tag ===
-                                                    "Need Practice" &&
+                                                  "Need Practice" &&
                                                   itemchild?.lu_id ===
-                                                    borderCardLu;
+                                                  borderCardLu;
                                                 fetchStudentBookmarks(
                                                   [itemchild.lu_id],
                                                   hasNeedsPracticeBorder
@@ -1544,18 +1528,17 @@ const BoosterRemedial = ({
                                     </div>
                                     <div
                                       className={`booster-feedback-topcard4
-                                        ${
-                                          itemchild?.enable == false
-                                            ? "lockedPaa-card"
-                                            : itemchild?.tag === "Proficient"
+                                        ${itemchild?.enable == false
+                                          ? "lockedPaa-card"
+                                          : itemchild?.tag === "Proficient"
                                             ? itemchild?.lu_id === borderCardLu
                                               ? "proficient-card proficient-card-border"
                                               : "proficient-card"
                                             : itemchild?.tag === "Need Practice"
-                                            ? itemchild?.lu_id === borderCardLu
-                                              ? "needspractice-card needspractice-card-border"
-                                              : "needspractice-card"
-                                            : ""
+                                              ? itemchild?.lu_id === borderCardLu
+                                                ? "needspractice-card needspractice-card-border"
+                                                : "needspractice-card"
+                                              : ""
                                         }`}
                                     >
                                       <div className="dfac1">
@@ -1573,84 +1556,84 @@ const BoosterRemedial = ({
                                                   {!checkLuIdExists(
                                                     itemchild?.lu_id
                                                   ) && (
-                                                    <div className="locktooltip-container-click">
-                                                      <div
-                                                        ref={(el) =>
+                                                      <div className="locktooltip-container-click">
+                                                        <div
+                                                          ref={(el) =>
                                                           (iconRefs.current[
                                                             `${itemchild.lu_id}_${itemIndex}_${itemIndexchild}`
                                                           ] = el)
-                                                        }
-                                                        onClick={(e) =>
-                                                          handleTooltipClick(
-                                                            itemchild.lu_id,
-                                                            itemIndex,
-                                                            itemIndexchild,
-                                                            e
-                                                          )
-                                                        }
-                                                        style={{
-                                                          cursor: "pointer",
-                                                        }}
-                                                      >
-                                                        <Image
-                                                          src={lucircle}
-                                                          width={30}
-                                                          height={30}
-                                                        />
-                                                      </div>
-                                                      {activeTooltip ===
-                                                        `${itemchild.lu_id}_${itemIndex}_${itemIndexchild}` && (
-                                                        <div
-                                                          className="locktooltip-click1"
-                                                          ref={tooltipRef}
+                                                          }
+                                                          onClick={(e) =>
+                                                            handleTooltipClick(
+                                                              itemchild.lu_id,
+                                                              itemIndex,
+                                                              itemIndexchild,
+                                                              e
+                                                            )
+                                                          }
                                                           style={{
-                                                            top: "40px",
-                                                            left: "110px",
+                                                            cursor: "pointer",
                                                           }}
                                                         >
-                                                          <div
-                                                            style={{
-                                                              display: "flex",
-                                                              alignItems:
-                                                                "flex-start",
-                                                              flexDirection:
-                                                                "row",
-                                                              gap: "5px",
-                                                            }}
-                                                          >
-                                                            <div className="cardimg">
-                                                              <Image
-                                                                src={lucircle}
-                                                                alt="Subject Icon"
-                                                                width={25}
-                                                                height={25}
-                                                              />
-                                                            </div>
-                                                            <div className="locktooltip-content">
-                                                              <p>
-                                                                This is a prior
-                                                                knowledge
-                                                                concept that you
-                                                                need to learn
-                                                                first to
-                                                                understand this
-                                                                topic.
-                                                              </p>
-                                                            </div>
-                                                          </div>
+                                                          <Image
+                                                            src={lucircle}
+                                                            width={30}
+                                                            height={30}
+                                                          />
                                                         </div>
-                                                      )}
-                                                    </div>
-                                                  )}
+                                                        {activeTooltip ===
+                                                          `${itemchild.lu_id}_${itemIndex}_${itemIndexchild}` && (
+                                                            <div
+                                                              className="locktooltip-click1"
+                                                              ref={tooltipRef}
+                                                              style={{
+                                                                top: "40px",
+                                                                left: "110px",
+                                                              }}
+                                                            >
+                                                              <div
+                                                                style={{
+                                                                  display: "flex",
+                                                                  alignItems:
+                                                                    "flex-start",
+                                                                  flexDirection:
+                                                                    "row",
+                                                                  gap: "5px",
+                                                                }}
+                                                              >
+                                                                <div className="cardimg">
+                                                                  <Image
+                                                                    src={lucircle}
+                                                                    alt="Subject Icon"
+                                                                    width={25}
+                                                                    height={25}
+                                                                  />
+                                                                </div>
+                                                                <div className="locktooltip-content">
+                                                                  <p>
+                                                                    This is a prior
+                                                                    knowledge
+                                                                    concept that you
+                                                                    need to learn
+                                                                    first to
+                                                                    understand this
+                                                                    topic.
+                                                                  </p>
+                                                                </div>
+                                                              </div>
+                                                            </div>
+                                                          )}
+                                                      </div>
+                                                    )}
                                                   <button
                                                     className={
                                                       itemchild?.tag ===
-                                                      "Proficient"
+                                                        "Proficient"
                                                         ? "std-proficient"
                                                         : itemchild?.tag ===
                                                           "Need Practice"
-                                                        ? "needspractice"
-                                                        : ""
+                                                          ? "needspractice"
+                                                          : ""
                                                     }
                                                   >
                                                     {itemchild?.tag}
@@ -1668,9 +1651,9 @@ const BoosterRemedial = ({
                                               if (itemchild?.enable == true) {
                                                 const hasNeedsPracticeBorder =
                                                   itemchild?.tag ===
-                                                    "Need Practice" &&
+                                                  "Need Practice" &&
                                                   itemchild?.lu_id ===
-                                                    borderCardLu;
+                                                  borderCardLu;
                                                 fetchStudentBookmarks(
                                                   [itemchild.lu_id],
                                                   hasNeedsPracticeBorder
@@ -1740,25 +1723,23 @@ const BoosterRemedial = ({
                                             </div>
 
                                             <div
-                                              className={`${
-                                                {
-                                                  0: "booster-feedback-topcard5 ",
-                                                  1: "booster-feedback-topcard6 ",
-                                                  2: "booster-feedback-topcard7 ",
-                                                }[itemsub] || ""
-                                              }${
-                                                sub?.enable == false
+                                              className={`${{
+                                                0: "booster-feedback-topcard5 ",
+                                                1: "booster-feedback-topcard6 ",
+                                                2: "booster-feedback-topcard7 ",
+                                              }[itemsub] || ""
+                                                }${sub?.enable == false
                                                   ? "lockedPaa-card"
                                                   : sub?.tag === "Proficient"
-                                                  ? sub?.lu_id === borderCardLu
-                                                    ? "proficient-card proficient-card-border"
-                                                    : "proficient-card"
-                                                  : sub?.tag === "Need Practice"
-                                                  ? sub?.lu_id === borderCardLu
-                                                    ? "needspractice-card needspractice-card-border"
-                                                    : "needspractice-card"
-                                                  : ""
-                                              }
+                                                    ? sub?.lu_id === borderCardLu
+                                                      ? "proficient-card proficient-card-border"
+                                                      : "proficient-card"
+                                                    : sub?.tag === "Need Practice"
+                                                      ? sub?.lu_id === borderCardLu
+                                                        ? "needspractice-card needspractice-card-border"
+                                                        : "needspractice-card"
+                                                      : ""
+                                                }
                                               `}
                                             >
                                               <div className="dfac1">
@@ -1777,98 +1758,98 @@ const BoosterRemedial = ({
                                                           {!checkLuIdExists(
                                                             sub?.lu_id
                                                           ) && (
-                                                            <div className="locktooltip-container-click">
-                                                              <div
-                                                                ref={(el) =>
+                                                              <div className="locktooltip-container-click">
+                                                                <div
+                                                                  ref={(el) =>
                                                                   (iconRefs.current[
                                                                     `${sub.lu_id}_${itemIndexchild}_${itemsub}`
                                                                   ] = el)
-                                                                }
-                                                                onClick={(e) =>
-                                                                  handleTooltipClick(
-                                                                    sub.lu_id,
-                                                                    itemIndexchild,
-                                                                    itemsub,
-                                                                    e
-                                                                  )
-                                                                }
-                                                                style={{
-                                                                  cursor:
-                                                                    "pointer",
-                                                                }}
-                                                              >
-                                                                <Image
-                                                                  src={lucircle}
-                                                                  width={30}
-                                                                  height={30}
-                                                                />
-                                                              </div>
-                                                              {activeTooltip ===
-                                                                `${sub.lu_id}_${itemIndexchild}_${itemsub}` && (
-                                                                <div
-                                                                  className="locktooltip-click1"
-                                                                  ref={
-                                                                    tooltipRef
+                                                                  }
+                                                                  onClick={(e) =>
+                                                                    handleTooltipClick(
+                                                                      sub.lu_id,
+                                                                      itemIndexchild,
+                                                                      itemsub,
+                                                                      e
+                                                                    )
                                                                   }
                                                                   style={{
-                                                                    top: "40px",
-                                                                    left: "110px",
+                                                                    cursor:
+                                                                      "pointer",
                                                                   }}
                                                                 >
-                                                                  <div
-                                                                    style={{
-                                                                      display:
-                                                                        "flex",
-                                                                      alignItems:
-                                                                        "flex-start",
-                                                                      flexDirection:
-                                                                        "row",
-                                                                      gap: "5px",
-                                                                    }}
-                                                                  >
-                                                                    <div className="cardimg">
-                                                                      <Image
-                                                                        src={
-                                                                          lucircle
-                                                                        }
-                                                                        alt="Subject Icon"
-                                                                        width={
-                                                                          25
-                                                                        }
-                                                                        height={
-                                                                          25
-                                                                        }
-                                                                      />
-                                                                    </div>
-                                                                    <div className="locktooltip-content">
-                                                                      <p>
-                                                                        This is
-                                                                        a prior
-                                                                        knowledge
-                                                                        concept
-                                                                        that you
-                                                                        need to
-                                                                        learn
-                                                                        first to
-                                                                        understand
-                                                                        this
-                                                                        topic.
-                                                                      </p>
-                                                                    </div>
-                                                                  </div>
+                                                                  <Image
+                                                                    src={lucircle}
+                                                                    width={30}
+                                                                    height={30}
+                                                                  />
                                                                 </div>
-                                                              )}
-                                                            </div>
-                                                          )}
+                                                                {activeTooltip ===
+                                                                  `${sub.lu_id}_${itemIndexchild}_${itemsub}` && (
+                                                                    <div
+                                                                      className="locktooltip-click1"
+                                                                      ref={
+                                                                        tooltipRef
+                                                                      }
+                                                                      style={{
+                                                                        top: "40px",
+                                                                        left: "110px",
+                                                                      }}
+                                                                    >
+                                                                      <div
+                                                                        style={{
+                                                                          display:
+                                                                            "flex",
+                                                                          alignItems:
+                                                                            "flex-start",
+                                                                          flexDirection:
+                                                                            "row",
+                                                                          gap: "5px",
+                                                                        }}
+                                                                      >
+                                                                        <div className="cardimg">
+                                                                          <Image
+                                                                            src={
+                                                                              lucircle
+                                                                            }
+                                                                            alt="Subject Icon"
+                                                                            width={
+                                                                              25
+                                                                            }
+                                                                            height={
+                                                                              25
+                                                                            }
+                                                                          />
+                                                                        </div>
+                                                                        <div className="locktooltip-content">
+                                                                          <p>
+                                                                            This is
+                                                                            a prior
+                                                                            knowledge
+                                                                            concept
+                                                                            that you
+                                                                            need to
+                                                                            learn
+                                                                            first to
+                                                                            understand
+                                                                            this
+                                                                            topic.
+                                                                          </p>
+                                                                        </div>
+                                                                      </div>
+                                                                    </div>
+                                                                  )}
+                                                              </div>
+                                                            )}
                                                           <button
                                                             className={
                                                               sub?.tag ===
-                                                              "Proficient"
+                                                                "Proficient"
                                                                 ? "std-proficient"
                                                                 : sub?.tag ===
                                                                   "Need Practice"
-                                                                ? "needspractice"
-                                                                : ""
+                                                                  ? "needspractice"
+                                                                  : ""
                                                             }
                                                           >
                                                             {sub?.tag}
@@ -1887,9 +1868,9 @@ const BoosterRemedial = ({
                                                       if (sub?.enable == true) {
                                                         const hasNeedsPracticeBorder =
                                                           sub?.tag ===
-                                                            "Need Practice" &&
+                                                          "Need Practice" &&
                                                           sub?.lu_id ===
-                                                            borderCardLu;
+                                                          borderCardLu;
                                                         fetchStudentBookmarks(
                                                           [sub.lu_id],
                                                           hasNeedsPracticeBorder
@@ -1955,21 +1936,20 @@ const BoosterRemedial = ({
                                             </div>
                                             <div
                                               className={`booster-feedback-topcard5  
-                                                ${
-                                                  sub?.enable == false
-                                                    ? "lockedPaa-card"
-                                                    : sub?.tag === "Proficient"
+                                                ${sub?.enable == false
+                                                  ? "lockedPaa-card"
+                                                  : sub?.tag === "Proficient"
                                                     ? sub?.lu_id ===
                                                       borderCardLu
                                                       ? "proficient-card proficient-card-border"
                                                       : "proficient-card"
                                                     : sub?.tag ===
                                                       "Need Practice"
-                                                    ? sub?.lu_id ===
-                                                      borderCardLu
-                                                      ? "needspractice-card needspractice-card-border"
-                                                      : "needspractice-card"
-                                                    : ""
+                                                      ? sub?.lu_id ===
+                                                        borderCardLu
+                                                        ? "needspractice-card needspractice-card-border"
+                                                        : "needspractice-card"
+                                                      : ""
                                                 }                                               
                                               `}
                                             >
@@ -1989,98 +1969,98 @@ const BoosterRemedial = ({
                                                           {!checkLuIdExists(
                                                             sub?.lu_id
                                                           ) && (
-                                                            <div className="locktooltip-container-click">
-                                                              <div
-                                                                ref={(el) =>
+                                                              <div className="locktooltip-container-click">
+                                                                <div
+                                                                  ref={(el) =>
                                                                   (iconRefs.current[
                                                                     `${sub.lu_id}_${itemIndexchild}_${itemsub}`
                                                                   ] = el)
-                                                                }
-                                                                onClick={(e) =>
-                                                                  handleTooltipClick(
-                                                                    sub.lu_id,
-                                                                    itemIndexchild,
-                                                                    itemsub,
-                                                                    e
-                                                                  )
-                                                                }
-                                                                style={{
-                                                                  cursor:
-                                                                    "pointer",
-                                                                }}
-                                                              >
-                                                                <Image
-                                                                  src={lucircle}
-                                                                  width={30}
-                                                                  height={30}
-                                                                />
-                                                              </div>
-                                                              {activeTooltip ===
-                                                                `${sub.lu_id}_${itemIndexchild}_${itemsub}` && (
-                                                                <div
-                                                                  className="locktooltip-click1"
-                                                                  ref={
-                                                                    tooltipRef
+                                                                  }
+                                                                  onClick={(e) =>
+                                                                    handleTooltipClick(
+                                                                      sub.lu_id,
+                                                                      itemIndexchild,
+                                                                      itemsub,
+                                                                      e
+                                                                    )
                                                                   }
                                                                   style={{
-                                                                    top: "40px",
-                                                                    left: "110px",
+                                                                    cursor:
+                                                                      "pointer",
                                                                   }}
                                                                 >
-                                                                  <div
-                                                                    style={{
-                                                                      display:
-                                                                        "flex",
-                                                                      alignItems:
-                                                                        "flex-start",
-                                                                      flexDirection:
-                                                                        "row",
-                                                                      gap: "5px",
-                                                                    }}
-                                                                  >
-                                                                    <div className="cardimg">
-                                                                      <Image
-                                                                        src={
-                                                                          lucircle
-                                                                        }
-                                                                        alt="Subject Icon"
-                                                                        width={
-                                                                          25
-                                                                        }
-                                                                        height={
-                                                                          25
-                                                                        }
-                                                                      />
-                                                                    </div>
-                                                                    <div className="locktooltip-content">
-                                                                      <p>
-                                                                        This is
-                                                                        a prior
-                                                                        knowledge
-                                                                        concept
-                                                                        that you
-                                                                        need to
-                                                                        learn
-                                                                        first to
-                                                                        understand
-                                                                        this
-                                                                        topic.
-                                                                      </p>
-                                                                    </div>
-                                                                  </div>
+                                                                  <Image
+                                                                    src={lucircle}
+                                                                    width={30}
+                                                                    height={30}
+                                                                  />
                                                                 </div>
-                                                              )}
-                                                            </div>
-                                                          )}
+                                                                {activeTooltip ===
+                                                                  `${sub.lu_id}_${itemIndexchild}_${itemsub}` && (
+                                                                    <div
+                                                                      className="locktooltip-click1"
+                                                                      ref={
+                                                                        tooltipRef
+                                                                      }
+                                                                      style={{
+                                                                        top: "40px",
+                                                                        left: "110px",
+                                                                      }}
+                                                                    >
+                                                                      <div
+                                                                        style={{
+                                                                          display:
+                                                                            "flex",
+                                                                          alignItems:
+                                                                            "flex-start",
+                                                                          flexDirection:
+                                                                            "row",
+                                                                          gap: "5px",
+                                                                        }}
+                                                                      >
+                                                                        <div className="cardimg">
+                                                                          <Image
+                                                                            src={
+                                                                              lucircle
+                                                                            }
+                                                                            alt="Subject Icon"
+                                                                            width={
+                                                                              25
+                                                                            }
+                                                                            height={
+                                                                              25
+                                                                            }
+                                                                          />
+                                                                        </div>
+                                                                        <div className="locktooltip-content">
+                                                                          <p>
+                                                                            This is
+                                                                            a prior
+                                                                            knowledge
+                                                                            concept
+                                                                            that you
+                                                                            need to
+                                                                            learn
+                                                                            first to
+                                                                            understand
+                                                                            this
+                                                                            topic.
+                                                                          </p>
+                                                                        </div>
+                                                                      </div>
+                                                                    </div>
+                                                                  )}
+                                                              </div>
+                                                            )}
                                                           <button
                                                             className={
                                                               sub?.tag ===
-                                                              "Proficient"
+                                                                "Proficient"
                                                                 ? "std-proficient"
                                                                 : sub?.tag ===
                                                                   "Need Practice"
-                                                                ? "needspractice"
-                                                                : ""
+                                                                  ? "needspractice"
+                                                                  : ""
                                                             }
                                                           >
                                                             {sub?.tag}
@@ -2099,9 +2079,9 @@ const BoosterRemedial = ({
                                                       if (sub?.enable == true) {
                                                         const hasNeedsPracticeBorder =
                                                           sub?.tag ===
-                                                            "Need Practice" &&
+                                                          "Need Practice" &&
                                                           sub?.lu_id ===
-                                                            borderCardLu;
+                                                          borderCardLu;
                                                         fetchStudentBookmarks(
                                                           [sub.lu_id],
                                                           hasNeedsPracticeBorder
@@ -2197,14 +2177,14 @@ const BoosterRemedial = ({
             onClick={() => {
               paaData?.data?.version == 1
                 ? // Version 1: Use flashCardLuid if available, otherwise boost
-                  // flashCardLuid
-                  borderCardLu
+                // flashCardLuid
+                borderCardLu
                   ? fetchStudentBookmarks([borderCardLu], true)
                   : handleBoostClick()
                 : // Version 2: Use full lu_list if available, otherwise boost
                 paaData?.data?.lu_list?.length > 0
-                ? fetchStudentBookmarks(paaData?.data?.lu_list, true)
-                : handleBoostClick();
+                  ? fetchStudentBookmarks(paaData?.data?.lu_list, true)
+                  : handleBoostClick();
             }}
           >
             {paaData?.data?.version == 2 ? "Boost to Mastery" : "Boost"}
@@ -2215,7 +2195,7 @@ const BoosterRemedial = ({
               className="btn-rgt"
               onClick={() => {
                 // flashCardLuid
-                  borderCardLu
+                borderCardLu
                   ? fetchStudentBookmarks([borderCardLu], true)
                   : handleBoostClickpopup();
               }}
@@ -2226,7 +2206,7 @@ const BoosterRemedial = ({
         )}
       </div>
       {infoCoin && (
-        <div className="popup-overlay" onClick={() => setInfoCoin(false)}>
+        createPortal(<div className="popup-overlay" style={{ zIndex: 10000 }} onClick={() => setInfoCoin(false)}>
           <div className="bosster-gini-popup-box">
             <div
               className="popup-header"
@@ -2278,11 +2258,11 @@ const BoosterRemedial = ({
               </div>
             </div>
           </div>
-        </div>
+        </div>, document.body)
       )}
 
       {freeTrialBtcNew1 && (
-        <div className="modal-overlay">
+        createPortal(<div className="modal-overlay" style={{ zIndex: 10000 }}>
           <div className="b2c-modalPopup">
             <div className="popup-header">
               <h2></h2>
@@ -2341,11 +2321,11 @@ const BoosterRemedial = ({
               </button>
             </div>
           </div>
-        </div>
+        </div>, document.body)
       )}
 
       {showNoQuestionPopup && (
-        <div className="popup-overlay">
+        createPortal(<div className="popup-overlay" style={{ zIndex: 10000 }}>
           <div
             className="quiz-popup-box"
             style={{
@@ -2379,11 +2359,11 @@ const BoosterRemedial = ({
               </button>
             </div>
           </div>
-        </div>
+        </div>, document.body)
       )}
 
       {isSubscriptionEndedPopUp && (
-        <div className="modal-overlay">
+        createPortal(<div className="modal-overlay" style={{ zIndex: 10000 }}>
           <div className="b2c-modalPopup">
             <div className="popup-header">
               <h2></h2>
@@ -2444,17 +2424,17 @@ const BoosterRemedial = ({
               </button>
             </div>
           </div>
-        </div>
+        </div>, document.body)
       )}
 
       {isSubscriptionsPopup && (
         <SubscriptionPopup
           open={isSubscriptionsPopup}
-    onClose={() => setIsSubscriptionsPopup(false)}
-    plansData={isSubscriptionsData.data}
-    onPayNow={(planId,appliedCoupon,amount) => {
-      handlePayNow(planId,appliedCoupon,amount);
-    }}
+          onClose={() => setIsSubscriptionsPopup(false)}
+          plansData={isSubscriptionsData.data}
+          onPayNow={(planId, appliedCoupon, amount) => {
+            handlePayNow(planId, appliedCoupon, amount);
+          }}
         />
       )}
 
@@ -2485,7 +2465,7 @@ const BoosterRemedial = ({
         />
       )}
       {boosterVideocardpopup && (
-        <div className="popup-overlay">
+        createPortal(<div className="popup-overlay" style={{ zIndex: 10000 }}>
           <div
             className="quiz-popup-box"
             style={{ minWidth: "450px", minHeight: "350px" }}
@@ -2544,11 +2524,11 @@ const BoosterRemedial = ({
               </button>
             </div>
           </div>
-        </div>
+        </div>, document.body)
       )}
 
       {resourceSuccessPopUp && (
-        <div className="success-popup-overlay">
+        createPortal(<div className="success-popup-overlay" style={{ zIndex: 10000 }}>
           <div
             className="success-popup"
             ref={resourcesuccessPopupRef}
@@ -2567,7 +2547,7 @@ const BoosterRemedial = ({
               </p>
             </div>
           </div>
-        </div>
+        </div>, document.body)
       )}
 
       {showErrorPopup && (
@@ -2597,80 +2577,80 @@ const BoosterRemedial = ({
         handleVasPayNow={handleVasPayNow}
         isVasApiLoader={isVasApiLoader}
       />
-{giveUpPopup && (
-  <div className="popup-overlay">
-              <div
-                className="quiz-popup-box"
-                style={{ width: "450px", minHeight: "350px" }}
-              >
-                <div
-                  className="popup-header"
-                >
-                  <div className="popup-header-left">
-                    <h3 style={{ color: "#3EA8FF" }}>
-                      Don’t Give Up!
-                    </h3>
-                  </div>
-                  <button
-                    className="close-btn"
-                    onClick={() => setGiveUpPopup(false)}
-                  >
-                    <RxCross2 />
-                  </button>
-                </div>
-                <p
-                  style={{
-                    fontSize: "18px",
-                    fontWeight: "700",
-                    width: "80%",
-                    margin: "0 auto",
-                    marginTop: "20px",
-                    color: "#666666",
-                  }}
-                >
-                  Next time will be Your Time!
-                </p>
-                <div className="button-icon" style={{ marginTop: "20px" }}>
-                  <Image
-                    src={Boostergiveup}
-                    alt="Boost Icon"
-                    width={350}
-                    height={200}
-                  />
-                </div>
-                <div style={{margin:'10px 0 '}}>
-                  <h3 style={{ color: "#3EA8FF" }}>
-                    Here is a small reward for you
-                  </h3>
-                  <span
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      fontWeight: "700",
-                      fontSize: "18px",
-                      color: "#535353",
-                    }}
-                  >
-                    <Image src={Coin} alt="Coin" style={{ marginRight: "6px" }} />{" "}
-                    10 Coins
-                  </span>
-                </div>
-                <div className="quiz-popup-btn" style={{ marginTop: "30px" }}>
-                  <button
-                    className="btn-rgt"
-                    style={{ width: "100%" }}
-                    onClick={() => setGiveUpPopup(false)}
-                  >
-                    Continue
-                  </button>
-                </div>
+      {giveUpPopup && (
+        createPortal(<div className="popup-overlay" style={{ zIndex: 10000 }}>
+          <div
+            className="quiz-popup-box"
+            style={{ width: "450px", minHeight: "350px" }}
+          >
+            <div
+              className="popup-header"
+            >
+              <div className="popup-header-left">
+                <h3 style={{ color: "#3EA8FF" }}>
+                  Don’t Give Up!
+                </h3>
               </div>
+              <button
+                className="close-btn"
+                onClick={() => setGiveUpPopup(false)}
+              >
+                <RxCross2 />
+              </button>
             </div>
+            <p
+              style={{
+                fontSize: "18px",
+                fontWeight: "700",
+                width: "80%",
+                margin: "0 auto",
+                marginTop: "20px",
+                color: "#666666",
+              }}
+            >
+              Next time will be Your Time!
+            </p>
+            <div className="button-icon" style={{ marginTop: "20px" }}>
+              <Image
+                src={Boostergiveup}
+                alt="Boost Icon"
+                width={350}
+                height={200}
+              />
+            </div>
+            <div style={{ margin: '10px 0 ' }}>
+              <h3 style={{ color: "#3EA8FF" }}>
+                Here is a small reward for you
+              </h3>
+              <span
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  fontWeight: "700",
+                  fontSize: "18px",
+                  color: "#535353",
+                }}
+              >
+                <Image src={Coin} alt="Coin" style={{ marginRight: "6px" }} />{" "}
+                10 Coins
+              </span>
+            </div>
+            <div className="quiz-popup-btn" style={{ marginTop: "30px" }}>
+              <button
+                className="btn-rgt"
+                style={{ width: "100%" }}
+                onClick={() => setGiveUpPopup(false)}
+              >
+                Continue
+              </button>
+            </div>
+          </div>
+        </div>, document.body)
 
-)}
+      )}
       {advancedChallenges && (
-        <div className="popup-overlay">
+        createPortal(<div className="popup-overlay" style={{ zIndex: 10000 }}>
           <div className="booster-remedial-static" ref={popupRef}>
             <div
               className="popup-header"
@@ -2691,12 +2671,12 @@ const BoosterRemedial = ({
                   progressLevel == 0
                     ? SaplingPopup
                     : progressLevel == 1
-                    ? PlantPopup
-                    : progressLevel == 2
-                    ? TreePopup
-                    : progressLevel == 3
-                    ? MasterPopup
-                    : SaplingPopup
+                      ? PlantPopup
+                      : progressLevel == 2
+                        ? TreePopup
+                        : progressLevel == 3
+                          ? MasterPopup
+                          : SaplingPopup
                 }
                 alt="TreePopup"
                 className="progress-popup-icon"
@@ -2715,12 +2695,12 @@ const BoosterRemedial = ({
                 {progressLevel === 0
                   ? "You're just getting started!"
                   : progressLevel === 1
-                  ? "You're almost there!"
-                  : progressLevel === 2
-                  ? "You're doing great!"
-                  : progressLevel === 3
-                  ? "Outstanding work!"
-                  : "You're just getting started!"}
+                    ? "You're almost there!"
+                    : progressLevel === 2
+                      ? "You're doing great!"
+                      : progressLevel === 3
+                        ? "Outstanding work!"
+                        : "You're just getting started!"}
               </p>
               <p
                 style={{
@@ -2734,20 +2714,20 @@ const BoosterRemedial = ({
                 {progressLevel === 0
                   ? "You're a Beginner, focus on the concepts that need practice to build a strong foundation."
                   : progressLevel === 1
-                  ? "You're at the Developing stage. With a bit more practice on a few concepts, you'll be on your way to becoming Proficient."
-                  : progressLevel === 2
-                  ? "You're Proficient with a solid grasp of all concepts. Now's the time to push yourself with advanced challenges and aim for Mastery."
-                  : progressLevel === 3
-                  ? "You're a Master in this topic, showing a strong understanding of both basic and advanced-level questions of all concepts."
-                  : "You're a Beginner, focus on the concepts that need practice to build a strong foundation."}
+                    ? "You're at the Developing stage. With a bit more practice on a few concepts, you'll be on your way to becoming Proficient."
+                    : progressLevel === 2
+                      ? "You're Proficient with a solid grasp of all concepts. Now's the time to push yourself with advanced challenges and aim for Mastery."
+                      : progressLevel === 3
+                        ? "You're a Master in this topic, showing a strong understanding of both basic and advanced-level questions of all concepts."
+                        : "You're a Beginner, focus on the concepts that need practice to build a strong foundation."}
               </p>
             </div>
           </div>
-        </div>
+        </div>, document.body)
       )}
 
       {isLoader || isApiLoader || isVasApiLoader ? <LoaderPaa /> : ""}
-      
+
     </div>
   );
 };
