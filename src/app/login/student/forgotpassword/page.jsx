@@ -117,7 +117,7 @@ function Forgotpassword() {
 
             {/* Forgot Password Form */}
             <form onSubmit={loginhandler} className="w-full space-y-4">
-              <div className="flex flex-col pb-6 justify-center items-center">
+              <div className="flex flex-col justify-center items-center mb-4">
                 <h2 className="text-[#535353] text-xl font-bold font-poppins">Forgot Password</h2>
                 <p className="text-[#666666] text-sm font-poppins">Please enter your username to reset your password</p>
               </div>
@@ -160,7 +160,7 @@ function Forgotpassword() {
                 <button
                   type="button"
                   onClick={handleGoBack}
-                  className="flex-1 h-12 cursor-pointer bg-[#fff9f2] text-[#ff8a00] font-bold rounded-lg border-2 border-[#ff8a00] shadow-[0px_4px_0px_0px_#cc7700] hover:bg-[#ff8a00] hover:text-white transition-colors duration-200"
+                  className="flex-1 h-10 sm:h-12 cursor-pointer bg-[#fff9f2] text-[#ff8a00] font-bold rounded-lg border-2 border-[#ff8a00] shadow-[0px_4px_0px_0px_#cc7700] hover:bg-[#ff8a00] hover:text-white transition-colors duration-200"
                   style={{ borderRadius: '0.5rem' }}
                 >
                   Cancel
@@ -168,7 +168,7 @@ function Forgotpassword() {
                 <button
                   type="submit"
                   disabled={isDisabled}
-                  className="flex-1 h-12 cursor-pointer bg-[#ff8a00] text-white font-bold rounded-lg shadow-[0px_4px_0px_0px_#cc7700] hover:bg-[#ff7300] disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200"
+                  className="flex-1 h-10 sm:h-12 cursor-pointer bg-[#ff8a00] text-white font-bold rounded-lg shadow-[0px_4px_0px_0px_#cc7700] hover:bg-[#ff7300] disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200"
                   style={{ borderRadius: '0.5rem' }}
                 >
                   Submit
@@ -179,7 +179,7 @@ function Forgotpassword() {
               <div className="w-full pt-2">
                 <p className="text-[#666666] text-sm font-poppins">
                   Need Help Logging In? Contact{" "}
-                  <Link href="mailto:support@acadally.com" className="text-[#ff8a00] hover:underline font-bold">
+                  <Link href="mailto:support@acadally.com" className="!text-[#ff8a00] underline font-bold">
                     support@acadally.com
                   </Link>
                 </p>
@@ -192,7 +192,7 @@ function Forgotpassword() {
             <p className="text-[#ff8a00] font-bold text-sm text-center md:text-left md:flex-1">
               For Best Experience Download AcadAlly Student App
             </p>
-            <div className="flex items-center space-x-4">
+            <div className="flex items-center gap-2">
               <div className="flex flex-col items-center">
                 <Image
                   src={ios}

@@ -2065,19 +2065,18 @@ const Progress = ({
         )}
 
         {isBoosterPopupOpen && (
-          createPortal(<div style={{ zIndex: 10000 }} className="popup-overlay">
+          createPortal(<div className="fixed top-0 left-0 w-full h-full bg-black/50 backdrop-blur-sm flex justify-center items-center z-[10000] text-center">
             <div
               ref={boosterPopupRef}
-              className="startPaaPopup-box"
+              className="absolute sm:relative bottom-0 sm:bottom-auto overflow-y-auto scrollbar-none bg-transparent text-[#535353] p-5 rounded-lg w-full max-w-[500px] h-auto sm:min-h-[450px] text-center bg-white sm:bg-transparent sm:bg-[url('/images/studentimg/booster-gini-bg.png')] bg-no-repeat bg-cover bg-center origin-top animate-slideDownFadeIn"
             >
               <Image
                 src={JinnyLampbgImg}
                 alt="Accuracy"
-                width={200}
-                height={200}
+                className="w-[200px] h-auto mx-auto mb-2 mt-2 sm:mt-12"
               />
-              <div style={{ width: "80%", margin: "0 auto" }}>
-                <h5 style={{ marginBottom: "20px" }}>
+              <div className="w-full sm:w-[80%] mx-auto">
+                <h5 className="mb-1 text-base font-semibold " >
                   Launching your personalized journey to boost mastery of the
                   topic
                 </h5>

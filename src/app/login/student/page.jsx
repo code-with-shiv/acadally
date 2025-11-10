@@ -118,19 +118,19 @@ function Student() {
       <LoginCarouselLayout>
         {/* Right side - 50% on small screens and up */}
         <div className="w-full sm:w-1/2 lg:w-2/5 mt-8 flex flex-col items-center">
-          <div className="bg-white p-4 sm:p-6 rounded-lg flex flex-col justify-center items-center gap-6 text-center max-w-md w-full">
+          <div className="bg-white p-4 sm:p-6 rounded-lg flex flex-col justify-center items-center gap-4  text-center max-w-md w-full">
             <div className="flex flex-col justify-center items-center">
               <div>
                 <Image src={logo} alt="logo" />
               </div>
-              <p className="text-[#ff8a00] font-bold text-sm font-poppins">The Ultimate Learning Companion</p>
+              <p className="text-[#ff8a00] font-bold text-sm font-poppins m-0">The Ultimate Learning Companion</p>
             </div>
 
             {/* Login Form */}
             <form onSubmit={loginhandler} className="w-full space-y-4">
-              <div className="flex flex-col pb-6 justify-center items-center">
-                <p className="text-[#535353] text-xl font-bold font-poppins">Log in to your account</p>
-                <p className="text-[#666666] text-sm font-poppins">Enter your registered username or mobile number to sign in.</p>
+              <div className="flex flex-col m-0 justify-center items-center">
+                <p className="text-[#535353] text-xl font-bold font-poppins m-0">Log in to your account</p>
+                <p className="text-[#666666] text-sm font-poppins mb-4  sm:mb-4">Enter your registered username or mobile number to sign in.</p>
               </div>
 
               {/* Username Input */}
@@ -170,14 +170,14 @@ function Student() {
               <button
                 type="submit"
                 disabled={isDisabled}
-                className="w-full h-12 cursor-pointer bg-[#ff8a00] text-white font-bold rounded-lg shadow-[0px_4px_0px_0px_#cc7700] hover:bg-[#ff7300] disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200"
+                className="w-full h-12 cursor-pointer bg-[#ff8a00] text-white font-bold !rounded-lg shadow-[0px_4px_0px_0px_#cc7700] hover:bg-[#ff7300] disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200 mt-3"
               >
                 Sign In
               </button>
 
               {/* Sign Up Link */}
               <div className="flex items-center flex-col pt-2">
-                <p className="text-[#666666] text-sm font-poppins">
+                <p className="text-[#666666] text-sm font-poppins m-0">
                   Don&apos;t have an account ? <span onClick={() => { handleRedirect(); }} className="text-[#FF8A00] underline cursor-pointer"> Sign up</span>
                 </p>
               </div>
@@ -189,7 +189,7 @@ function Student() {
             <p className="text-[#ff8a00] font-bold text-sm text-center md:text-left md:flex-1">
               For Best Experience Download AcadAlly Student App
             </p>
-            <div className="flex items-center space-x-4">
+            <div className="flex items-center gap-2">
               <div className="flex flex-col items-center">
                 <Link href="https://apps.apple.com/in/app/acadally-learning-companion/id6447542429">
                   <Image

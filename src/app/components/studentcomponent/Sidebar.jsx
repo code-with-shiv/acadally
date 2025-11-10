@@ -16,6 +16,7 @@ import Prepare from "../../../../public/images/studentimg/PrepareWhite.svg";
 import { useRouter } from "next/navigation";
 import axiosInstance from "../../auth";
 import userprofiledefault from "../../../../public/images/studentimg/userprofiledefault.svg";
+import CoinPopup from "./modal/CoinPopup";
 
 const Sidebar = ({
   keyvalue,
@@ -59,6 +60,7 @@ const Sidebar = ({
   const [studentData, setStudentData] = useState([]);
   const [newCourseid, setNewCourseid] = useState(0);
   const [notificationCount, setNotificationCount] = useState(0);
+  const [infoCoin, setInfoCoin] = useState(false);
   const router = useRouter();
 
   useEffect(() => {
@@ -245,6 +247,10 @@ const Sidebar = ({
     handleBuyGem();
   };
 
+  const handleCoinClick = () => {
+    setInfoCoin(true);
+  };
+
   useEffect(() => {
     const fetchNotifications = async () => {
       try {
@@ -365,7 +371,7 @@ const Sidebar = ({
         <nav className="mt-2.5 flex-grow">
           <button
             className={`
-              w-full flex items-center my-1.5 rounded-lg p-1.5 sm:p-2 md:p-2.5 border-none cursor-pointer
+              w-full flex items-center my-1.5 !rounded-lg p-1.5 sm:p-2 md:p-2.5 border-none cursor-pointer
               transition-all duration-200
               ${activeTab == "home"
                 ? 'bg-white text-[#FF8A00] font-extrabold'
@@ -394,7 +400,7 @@ const Sidebar = ({
           </button>
           <button
             className={`
-              w-full flex items-center my-1.5 rounded-lg p-1.5 sm:p-2 md:p-2.5 border-none cursor-pointer
+              w-full flex items-center my-1.5 !rounded-lg p-1.5 sm:p-2 md:p-2.5 border-none cursor-pointer
               transition-all duration-200
               ${activeTab == "progress"
                 ? 'bg-white text-[#FF8A00] font-extrabold'
@@ -425,7 +431,7 @@ const Sidebar = ({
           </button>
           <button
             className={`
-              w-full flex items-center my-1.5 rounded-lg p-1.5 sm:p-2 md:p-2.5 border-none cursor-pointer
+              w-full flex items-center my-1.5 !rounded-lg p-1.5 sm:p-2 md:p-2.5 border-none cursor-pointer
               transition-all duration-200
               ${activeTab == "prepare"
                 ? 'bg-white text-[#FF8A00] font-extrabold'
@@ -466,7 +472,7 @@ const Sidebar = ({
         >
           <button
             className={`
-              flex justify-center items-center bg-white rounded-lg relative cursor-pointer border-none
+              flex justify-center items-center bg-white !rounded-lg relative cursor-pointer border-none
               ${isCollapsed ? 'w-10 h-10 my-1.5' : 'w-10 h-10 p-2'}
             `}
             onClick={handleNotification}
@@ -480,7 +486,7 @@ const Sidebar = ({
           </button>
           <button
             className={`
-              flex justify-center items-center bg-white rounded-lg cursor-pointer border-none
+              flex justify-center items-center bg-white !rounded-lg cursor-pointer border-none
               ${isCollapsed ? 'w-10 h-10 my-1.5' : 'w-10 h-10 p-2'}
             `}
             onClick={handleRaiseTicket}
@@ -536,13 +542,16 @@ const Sidebar = ({
         <div className="flex items-center gap-2">
           {/* Coins & Gems */}
           <div className="flex items-center gap-1.5">
-            <div className="flex items-center justify-center gap-1 bg-[#FEF3E1] rounded-lg p-1 border border-[#CE9000] min-w-[60px] h-[30px]">
+            <div 
+              className="flex items-center justify-center gap-1 bg-[#FEF3E1] !rounded-md p-1 border border-[#CE9000] min-w-[60px] h-[30px] cursor-pointer"
+              onClick={handleCoinClick}
+            >
               <Image src={Coin} alt="Coin Icon" className="w-4 h-4" />
               <span className="text-[10px] font-bold text-[#535353]">
                 {curCoins !== null ? curCoins : "..."}
               </span>
             </div>
-            <div className="flex items-center justify-center gap-1 bg-[#FEF3E1] rounded-lg p-1 border border-[#00A763] min-w-[60px] h-[30px]">
+            <div className="flex items-center justify-center gap-1 bg-[#FEF3E1] !rounded-md p-1 border border-[#00A763] min-w-[60px] h-[30px]">
               <Image src={Diamond} alt="Gems Icon" className="w-4 h-4" />
               <span className="text-[10px] font-bold text-[#535353]">
                 {curGems !== null ? curGems : "..."}
@@ -556,11 +565,11 @@ const Sidebar = ({
 
           {/* Bell Icon */}
           <button
-            className="flex justify-center items-center bg-white rounded-lg w-[30px] h-[30px] p-1 relative cursor-pointer border-none"
+            className="flex justify-center items-center bg-white !rounded-md w-[30px] h-[30px] p-1 relative cursor-pointer border-none"
             onClick={handleNotification}
           >
             <Image src={Bell} alt="Bell Icon" className="w-5 h-5" />
-            <span className="absolute -top-1 -right-1 bg-red-600 text-white text-[10px] font-bold rounded-full px-1.5 py-0.5 min-w-[18px] text-center">
+            <span className="absolute -top-1 -right-1 bg-red-600 text-white text-[10px] rounded-full p-0.5 text-center">
               {notificationCount}
             </span>
           </button>
@@ -657,6 +666,9 @@ const Sidebar = ({
           filter: brightness(0) saturate(100%) invert(53%) sepia(96%) saturate(2394%) hue-rotate(1deg) brightness(102%) contrast(104%);
         }
       `}</style>
+
+      {/* Coin Popup */}
+      <CoinPopup infoCoin={infoCoin} setInfoCoin={setInfoCoin} />
     </>
   );
 };
