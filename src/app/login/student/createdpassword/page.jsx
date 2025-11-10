@@ -41,8 +41,7 @@ function Createdpassword() {
           <button
             type="submit"
             onClick={loginhandler}
-            className="w-full h-12 cursor-pointer bg-[#ff8a00] text-white font-bold rounded-lg shadow-[0px_4px_0px_0px_#cc7700] hover:bg-[#ff7300] transition-colors duration-200 mt-4"
-            style={{ borderRadius: '0.5rem' }}
+            className="w-full h-12 cursor-pointer bg-[#ff8a00] text-white font-bold !rounded-lg shadow-[0px_4px_0px_0px_#cc7700] hover:bg-[#ff7300] disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200 mt-3"
           >
             Submit
           </button>
@@ -53,7 +52,7 @@ function Createdpassword() {
           <p className="text-[#ff8a00] font-bold text-sm text-center md:text-left md:flex-1">
             For Best Experience Download AcadAlly Student App
           </p>
-          <div className="flex items-center space-x-4">
+          <div className="flex items-center gap-2">
             <div className="flex flex-col items-center">
               <Image
                 src={ios}

@@ -509,16 +509,16 @@ function Signup() {
       <LoginCarouselLayout>
         <div className="w-full sm:w-1/2 lg:w-2/5 mt-8 flex flex-col items-center">
           {showSchoolLoginBox === false && (
-            <div className="bg-white p-4 sm:p-6 rounded-lg flex flex-col items-center text-center max-w-md w-full min-h-[450px]">
+            <div className="bg-white p-4 sm:p-6 rounded-lg flex flex-col items-center text-center max-w-md w-full min-h-[400px]">
               <div className="w-full flex-1 flex flex-col">
                 {/* Header with Back Button */}
                 <div className="flex items-center mb-5 gap-2.5">
                   {currentStep === 1 ? (
                     <div
                       onClick={() => router.push("/login/student")}
-                      className="w-10 h-10 flex items-center justify-center p-1.5 rounded-md bg-[#FF8A00] cursor-pointer"
+                      className="w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center p-1.5 rounded-md bg-[#FF8A00] cursor-pointer"
                     >
-                      <Image src={backArrowImg} alt="Back" className="w-6" />
+                      <Image src={backArrowImg} alt="Back" className="w-4 sm:w-6" />
                     </div>
                   ) : currentStep !== 8 ? (
                     <div
@@ -556,22 +556,22 @@ function Signup() {
                   {currentStep === 1 && (
                     <div className="space-y-6 mb-4">
                       <div>
-                        <label className="block text-[#666666] text-sm font-medium mb-2 text-left">First Name</label>
+                        <label className="block text-[#666666] text-sm font-medium mb-1 text-left">First Name</label>
                         <input
                           type="text"
                           value={firstName}
                           onChange={(e) => setFirstName(e.target.value)}
-                          className={`w-full h-12 border rounded-lg px-4 text-base text-[#333] focus:outline-none ${NameError ? 'border-[#e53935]' : 'border-[#FFD3A2]'
+                          className={`w-full h-10 sm:h-12 border rounded-lg px-4 text-sm sm:text-base text-[#333] focus:outline-none ${NameError ? 'border-[#e53935]' : 'border-[#FFD3A2]'
                             }`}
                         />
                       </div>
                       <div>
-                        <label className="block text-[#666666] text-sm font-medium mb-2 text-left">Last Name</label>
+                        <label className="block text-[#666666] text-sm font-medium mb-1 text-left">Last Name</label>
                         <input
                           type="text"
                           value={lastName}
                           onChange={(e) => setLastName(e.target.value)}
-                          className={`w-full h-12 border rounded-lg px-4 text-base text-[#333] focus:outline-none ${NameError ? 'border-[#e53935]' : 'border-[#FFD3A2]'
+                          className={`w-full h-10 sm:h-12 border rounded-lg px-4 text-sm sm:text-base text-[#333] focus:outline-none ${NameError ? 'border-[#e53935]' : 'border-[#FFD3A2]'
                             }`}
                         />
                       </div>
@@ -812,11 +812,11 @@ function Signup() {
               </div>
 
               {/* Footer Actions - Always at bottom */}
-              <div className="w-full mt-4">
+              <div className="w-full mt-2">
                 {currentStep < 7 && currentStep !== 2 && currentStep !== 3 && (
                   <>
                     <button
-                      className="w-full h-12 bg-[#FF8A00] border-none rounded-lg text-white text-base font-semibold cursor-pointer shadow-[0_4px_0_#CC7700] mb-6 transition-colors hover:bg-[#F57F00]"
+                      className="w-full h-10 sm:h-12 bg-[#FF8A00] border-none rounded-lg text-white text-base font-semibold cursor-pointer shadow-[0_4px_0_#CC7700] mb-6 transition-colors hover:bg-[#F57F00]"
                       onClick={() => handleStepSubmit(null)}
                       disabled={
                         (currentStep === 4 && (!city || cityError)) ||
@@ -827,7 +827,7 @@ function Signup() {
                     </button>
 
                     {currentStep === 6 && (
-                      <div className="text-sm text-[#666666] text-center my-4">
+                      <div className="text-sm text-[#666666] text-center mb-2 sm:mb-4">
                         By Signing Up, you agree to our
                         <Link href={"/login/term?id=0"} target="_blank" rel="noopener noreferrer" className="text-[#FF8A00] font-semibold no-underline"> Privacy Policy</Link>{" "}
                         and{" "}
@@ -921,7 +921,7 @@ function Signup() {
             <p className="text-[#ff8a00] font-bold text-sm text-center md:text-left md:flex-1">
               For Best Experience Download AcadAlly Student App
             </p>
-            <div className="flex items-center space-x-4">
+            <div className="flex items-center gap-2">
               <div className="flex flex-col items-center">
                 <Image src={ios} alt="iOS App Store" className="w-16 h-16 sm:w-20 sm:h-20" />
               </div>

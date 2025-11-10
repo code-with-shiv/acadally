@@ -224,7 +224,7 @@ function StudentProfile() {
             <p className="text-[#ff8a00] font-bold text-sm md:text-base text-center md:text-left md:flex-1 font-poppins">
               For Best Experience Download AcadAlly Student App
             </p>
-            <div className="flex items-center space-x-2 md:space-x-4">
+            <div className="flex items-center gap-2">
               <Link
                 href="https://apps.apple.com/in/app/acadally-learning-companion/id6447542429"
                 className="no-underline"

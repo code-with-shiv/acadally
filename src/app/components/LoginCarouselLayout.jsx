@@ -128,7 +128,7 @@ function LoginCarouselLayout({ children }) {
                             <div className="item">
                                 <div className="flex flex-col items-center p-4 sm:p-6 text-center max-w-xl mx-auto">
                                     <div className="mb-3">
-                                        <h1 className="text-[#6c7606] text-xl md:text-2xl lg:text-3xl font-bold mb-2">Grow Smarter, Day by Day!</h1>
+                                        <p className="text-[#6c7606] text-xl md:text-2xl lg:text-3xl font-bold mb-2">Grow Smarter, Day by Day!</p>
                                         <p className="text-white text-sm md:text-base opacity-90">
                                             See your progress unfold and feel proud of each milestone. Celebrate your journey to success!
                                         </p>
@@ -146,7 +146,7 @@ function LoginCarouselLayout({ children }) {
                             <div className="item">
                                 <div className="flex flex-col items-center p-4 sm:p-6 text-center max-w-xl mx-auto">
                                     <div className="mb-3">
-                                        <h1 className="text-[#866812] text-xl md:text-2xl lg:text-3xl font-bold mb-2">Find Your Academic Superpower!</h1>
+                                        <p className="text-[#866812] text-xl md:text-2xl lg:text-3xl font-bold mb-2">Find Your Academic Superpower!</p>
                                         <p className="text-white text-sm md:text-base opacity-90">
                                             Uncover the best path for you and excel with personalized guidance. Discover the hero within your studies!
                                         </p>
@@ -164,7 +164,7 @@ function LoginCarouselLayout({ children }) {
                             <div className="item">
                                 <div className="flex flex-col items-center p-4 sm:p-6 text-center max-w-xl mx-auto">
                                     <div className="mb-3">
-                                        <h1 className="text-[#b64333] text-xl md:text-2xl lg:text-3xl font-bold mb-2">Learn with Joy, Free from Judgement!</h1>
+                                        <p className="text-[#b64333] text-xl md:text-2xl lg:text-3xl font-bold mb-2">Learn with Joy, Free from Judgement!</p>
                                         <p className="text-white text-sm md:text-base opacity-90">
                                             Experience a fun and supportive environment where every mistake is a chance to grow and every effort is appreciated.
                                         </p>

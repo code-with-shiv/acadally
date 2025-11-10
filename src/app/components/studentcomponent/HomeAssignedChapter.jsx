@@ -139,7 +139,6 @@ const HomeAssignedChapter = ({
   const [showErrorPopup, setShowErrorPopup] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [isLoaderApi, setIsLoaderApi] = useState(false);
-
   const [aiOpen, setAiOpen] = useState(false);
   const [isSubscriptionsData, setIsSubscriptionsData] = useState([]);
   const [subscribeSuccessfulPopup, setSubscribeSuccessfulPopup] =
@@ -1410,8 +1409,11 @@ const HomeAssignedChapter = ({
       )}
       {(showPopup.Readiness || showPopup.Milestone || showPopup.Quest) &&
         createPortal(
-          <div style={{ zIndex: 10000 }} className="popup-overlay">
-            <div className="popup-box" ref={modalRef}>
+          <div className="fixed top-0 left-0 w-full h-full bg-black/50 backdrop-blur-sm flex justify-center items-center z-[10000] text-center" >
+            <div 
+              className="absolute sm:relative bottom-0 sm:bottom-auto bg-white p-4 rounded-lg sm:max-w-[500px] w-full max-h-[90vh] overflow-y-auto shadow-[0_4px_8px_rgba(0,0,0,0.2)]"
+              ref={modalRef}
+            >
               <ReadinessPopupBox
                 handleClosePopup={handleClosePopup}
                 heading={heading}
@@ -1513,27 +1515,31 @@ const HomeAssignedChapter = ({
         )}
       {reviewPopShow &&
         createPortal(
-          <div style={{ zIndex: 10000 }} className="popup-overlay">
-            <div className="popup-box" ref={reviewPopupRef}>
+          <div 
+            className="fixed top-0 left-0 w-full h-full bg-black/50 backdrop-blur-sm flex justify-center items-center z-[10000] text-center"
+          >
+            <div
+              className="absolute sm:relative bottom-0 sm:bottom-auto bg-white p-4 rounded-lg sm:max-w-[500px] w-full max-h-[90vh] overflow-y-auto shadow-[0_4px_8px_rgba(0,0,0,0.2)]"
+              ref={reviewPopupRef}
+            >
               <div
-                className="popup-header"
-                style={{ justifyContent: "space-between" }}
+                className="flex justify-between items-center mb-5 relative"
               >
-                <div className="popup-header-left">
-                  <h2>{popType}</h2>
-                  <span>{chapterName}</span>
+                <div className="flex flex-col items-start text-left">
+                  <h2 className="text-lg font-bold text-[#5E5E5E] m-0">
+                    {popType}
+                  </h2>
+                  <span className="text-sm font-bold text-[#FF8A00]">{chapterName}</span>
                 </div>
 
                 <button
-                  className="close-btn"
+                  className="relative right-0 bg-[#D1D1D1] text-sm cursor-pointer p-2 border border-[#949494] border-b-4 rounded-md flex justify-center items-center"               
                   onClick={() => setReviewPopShow(false)}
-                  style={{ position: "relative" }}
                 >
-                  {" "}
-                  <RxCross2 />{" "}
+                  <RxCross2 />
                 </button>
               </div>
-              <div className="popup-center">
+              <div className="flex justify-center items-center mb-4">
                 <Image
                   src={PEillustration}
                   alt="Readiness Pink"
@@ -1811,21 +1817,27 @@ const HomeAssignedChapter = ({
 
       {isBoosterPopupOpen &&
         createPortal(
-          <div style={{ zIndex: 10000 }} className="popup-overlay">
-            <div className="startPaaPopup-box" ref={boosterPopupRef}>
+          <div 
+            className="fixed top-0 left-0 w-full h-full bg-black/50 backdrop-blur-sm flex justify-center items-center z-[10000] text-center"
+          >
+            <div 
+              // className="startPaaPopup-box" 
+              className="absolute sm:relative bottom-0 sm:bottom-auto overflow-y-auto scrollbar-none bg-transparent text-[#535353] p-5 rounded-lg w-full max-w-[500px] h-auto sm:min-h-[450px] text-center bg-white sm:bg-transparent sm:bg-[url('/images/studentimg/booster-gini-bg.png')] bg-no-repeat bg-cover bg-center origin-top animate-slideDownFadeIn"
+              ref={boosterPopupRef}
+            >
+
               <Image
                 src={JinnyLampbgImg}
                 alt="Accuracy"
-                width={200}
-                height={200}
-                className="startPaaPopup-icon"
+                className="w-[200px] h-auto mx-auto mb-4 mt-2 sm:mt-12"
               />
-              <div style={{ width: "80%", margin: "0 auto" }}>
-                <h5 style={{ marginBottom: "20px" }}>
+              <div className="w-full sm:w-[80%] mx-auto">
+                <h5 className="mb-1 text-base font-semibold " >
                   Launching your personalized journey to boost mastery of the
                   topic
                 </h5>
                 <p>{isBoosterheading}</p>
+
                 <div className="popup-footer">
                   <button
                     className="understood-btn"
@@ -1936,34 +1948,39 @@ const ReadinessPopupBox = ({
   handleQuestionRedirect,
 }) => (
   <>
-    <div className="popup-header" style={{ justifyContent: "space-between" }}>
-      <div className="popup-header-left">
-        <h2>{popType}</h2>
-        <span>{chapterName}</span>
+    
+    <div
+      className="flex justify-between items-center mb-5 relative"
+    >
+      <div className="flex flex-col items-start text-left">
+        <h2 className="text-lg font-bold text-[#5E5E5E] m-0">
+          {popType}
+        </h2>
+        <span className="text-sm font-bold text-[#FF8A00]">{chapterName}</span>
       </div>
       <button
-        className="close-btn"
+        className="relative right-0 bg-[#D1D1D1] text-sm cursor-pointer p-2 border border-[#949494] border-b-4 rounded-md flex justify-center items-center"               
         onClick={() => handleClosePopup("Readiness")}
-        style={{ position: "relative" }}
       >
-        {" "}
-        <RxCross2 />{" "}
+        <RxCross2 />
       </button>
     </div>
-    <div className="popup-center">
-      <span>
+    <div className="flex justify-center items-center mb-4">
+      <span
+        className="mt-8 flex items-center justify-center text-[#FF8A00] font-bold gap-2 text-lg"
+      >
         <Image src={Coin} alt="Discovery Coins" width={25} height={25} />+
         {rewardawarded}
       </span>
       <Image
         src={ReadinessPink}
         alt="Readiness Pink"
-        className="progress-popup-icon"
+        className="w-full max-w-[200px] h-auto"
       />
     </div>
-    <div className="popup-content" style={{ marginTop: "0px" }}>
-      <h3>{heading}</h3>
-      <p>{subHeading}</p>
+    <div>
+      <h3 className="text-lg text-[#5E5E5E] font-bold m-0">{heading}</h3>
+      <p className="text-base text-[#5E5E5E] font-normal m-0">{subHeading}</p>
     </div>
     <div className="popup-footer">
       <div style={{ display: "flex", gap: "10px", width: "100%" }}>
@@ -2069,23 +2086,24 @@ const ReadinessBluePopupBox = ({ handleClosePopup }) => (
         <span>Knowing Our Numbers</span>
       </div>
       <button
-        className="close-btn"
+         className="relative right-0 bg-[#D1D1D1] text-sm cursor-pointer p-2 border border-[#949494] border-b-4 rounded-md flex justify-center items-center"
         onClick={() => handleClosePopup("readinessblue")}
-        style={{ position: "relative" }}
       >
         {" "}
         <RxCross2 />{" "}
       </button>
     </div>
-    <div className="popup-center">
-      <span>
+    <div className="flex justify-center items-center mb-4">
+      <span
+        className="mt-8 flex items-center justify-center text-[#FF8A00] font-bold gap-2 text-lg"
+      >
         <Image src={Coin} alt="Discovery Coins" width={25} height={25} />
         +150
       </span>
       <Image
         src={ReadinessBlue}
         alt="Readiness Pink"
-        className="progress-popup-icon"
+        className="w-full max-w-[200px] h-auto"
       />
     </div>
 
@@ -2115,9 +2133,8 @@ const PlantPopupBox = ({ handleClosePopup }) => (
   <div>
     <div style={{ zIndex: 10000 }} className="popup-header">
       <h2>Plant</h2>
-      <button className="close-btn" onClick={() => handleClosePopup("plant")}>
-        {" "}
-        <RxCross2 />{" "}
+      <button className="relative right-0 bg-[#D1D1D1] text-sm cursor-pointer p-2 border border-[#949494] border-b-4 rounded-md flex justify-center items-center" onClick={() => handleClosePopup("plant")}>
+        <RxCross2 />
       </button>
     </div>
     <div className="dfa">

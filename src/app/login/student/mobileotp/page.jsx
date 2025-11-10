@@ -272,7 +272,7 @@ function MobileOtp() {
       <LoginCarouselLayout>
         {/* Right side - 50% on small screens and up */}
         <div className="w-full sm:w-1/2 lg:w-2/5 mt-8 flex flex-col items-center">
-          <div className="bg-white p-4 sm:p-6 rounded-lg flex flex-col justify-center items-center gap-6 text-center max-w-md w-full">
+          <div className="bg-white p-4 sm:p-6 rounded-lg flex flex-col justify-center items-center gap-4 text-center max-w-md w-full">
             <div className="flex flex-col justify-center items-center">
               <div>
                 <Image src={logo} alt="logo" />
@@ -282,28 +282,28 @@ function MobileOtp() {
 
             {/* OTP Verification Form */}
             <form onSubmit={loginhandler} className="w-full space-y-4">
-              <div className="flex flex-col pb-6 justify-center items-center">
-                <h2 className="text-[#535353] text-xl font-bold font-poppins">Enter Verification Code</h2>
-                <p className="text-[#666666] text-sm font-poppins">
+              <div className="flex flex-col justify-center items-center">
+                <p className="text-[#535353] text-xl font-bold font-poppins mb-2">Enter Verification Code</p>
+                <p className="text-[#666666] text-sm font-poppins mb-0">
                   Please enter the 6-digit code sent to your registered mobile number and email id
                 </p>
               </div>
 
               {/* User Details */}
-              <div className="w-full mb-4">
+              <div className="w-full mb-0">
                 {userLabel ? (
-                  <p className="text-[#666666] text-sm font-poppins">{userLabel}</p>
+                  <p className="text-[#FF8A00] text-sm font-bold font-poppins">{userLabel}</p>
                 ) : (
                   <>
-                    {userEmail && <p className="text-[#666666] text-sm font-poppins">{userEmail}</p>}
-                    {userNumber && <p className="text-[#666666] text-sm font-poppins">{userNumber}</p>}
+                    {userEmail && <p className="text-[#FF8A00] text-sm font-bold font-poppins">{userEmail}</p>}
+                    {userNumber && <p className="text-[#FF8A00] text-sm font-bold font-poppins">{userNumber}</p>}
                   </>
                 )}
               </div>
 
               {/* OTP Input Fields */}
               <div className="w-full relative">
-                <div className="flex flex-col gap-2">
+                <div className="flex flex-col gap-1">
                   <label className="text-[#666666] text-sm font-poppins text-left">Verification code</label>
                   <div className="flex gap-2 justify-center">
                     {userOtp.map((digit, i) => (
@@ -386,11 +386,11 @@ function MobileOtp() {
               )}
 
               {/* Help Section (only for forgot actions) */}
-              {(action === "forgot" || action === "forgotpassword") && (
+              {(action == "forgot" || action == "forgotpassword") && (
                 <div className="w-full pt-2">
                   <p className="text-[#666666] text-sm font-poppins">
                     Need Help Logging In? Contact{" "}
-                    <Link href="mailto:support@acadally.com" className="text-[#ff8a00] hover:underline">
+                    <Link href="mailto:support@acadally.com" className="!text-[#ff8a00] underline font-bold">
                       support@acadally.com
                     </Link>
                   </p>
@@ -404,7 +404,7 @@ function MobileOtp() {
             <p className="text-[#ff8a00] font-bold text-sm text-center md:text-left md:flex-1">
               For Best Experience Download AcadAlly Student App
             </p>
-            <div className="flex items-center space-x-4">
+            <div className="flex items-center gap-2">
               <div className="flex flex-col items-center">
                 <Image
                   src={ios}
