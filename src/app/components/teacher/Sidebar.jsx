@@ -114,7 +114,7 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
                             width={200}
                             height={50}
                             alt="School Logo"
-                            style={{ objectFit: 'contain' }}
+                            className='w-50 h-10 object-contain'
                         />
                     ) : (
                         <Skeleton width="200px" height="50px" />

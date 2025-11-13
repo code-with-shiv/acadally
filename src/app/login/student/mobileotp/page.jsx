@@ -347,14 +347,14 @@ function MobileOtp() {
                 <button
                   type="button"
                   onClick={handleGoBack}
-                  className="flex-1 h-12 cursor-pointer bg-[#fff9f2] text-[#ff8a00] font-bold rounded-lg border-2 border-[#ff8a00] shadow-[0px_4px_0px_0px_#cc7700] hover:bg-[#ff8a00] hover:text-white transition-colors duration-200"
+                  className="flex-1 h-10 cursor-pointer bg-[#fff9f2] text-[#ff8a00] font-bold rounded-lg border-2 border-[#ff8a00] shadow-[0px_4px_0px_0px_#cc7700] hover:bg-[#ff8a00] hover:text-white transition-colors duration-200"
                   style={{ borderRadius: '0.5rem' }}
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 h-12 cursor-pointer bg-[#ff8a00] text-white font-bold rounded-lg shadow-[0px_4px_0px_0px_#cc7700] hover:bg-[#ff7300] transition-colors duration-200"
+                  className="flex-1 h-10 cursor-pointer bg-[#ff8a00] text-white font-bold rounded-lg shadow-[0px_4px_0px_0px_#cc7700] hover:bg-[#ff7300] transition-colors duration-200"
                   style={{ borderRadius: '0.5rem' }}
                 >
                   Submit

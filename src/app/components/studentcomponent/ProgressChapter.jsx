@@ -2068,7 +2068,7 @@ const Progress = ({
           createPortal(<div className="fixed top-0 left-0 w-full h-full bg-black/50 backdrop-blur-sm flex justify-center items-center z-[10000] text-center">
             <div
               ref={boosterPopupRef}
-              className="absolute sm:relative bottom-0 sm:bottom-auto overflow-y-auto scrollbar-none bg-transparent text-[#535353] p-5 rounded-lg w-full max-w-[500px] h-auto sm:min-h-[450px] text-center bg-white sm:bg-transparent sm:bg-[url('/images/studentimg/booster-gini-bg.png')] bg-no-repeat bg-cover bg-center origin-top animate-slideDownFadeIn"
+              className="absolute sm:relative bottom-0 sm:bottom-auto overflow-y-auto scrollbar-none text-[#535353] p-2 sm:p-5 rounded-lg w-full max-w-[500px] h-auto sm:min-h-[450px] text-center bg-white sm:bg-transparent sm:bg-[url('/images/studentimg/booster-gini-bg.png')] bg-no-repeat bg-cover bg-center origin-top animate-slideDownFadeIn"
             >
               <Image
                 src={JinnyLampbgImg}

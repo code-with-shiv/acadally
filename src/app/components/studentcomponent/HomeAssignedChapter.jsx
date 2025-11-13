@@ -20,7 +20,7 @@ import { useRouter } from "next/navigation";
 import popupImg from "../../../../public/images/studentimg/CoinSparc.svg";
 import Loader from "../../components/studentcomponent/Loader";
 import axiosInstance from "../../auth";
-import JinnyLampbgImg from "../../../../public/images/studentimg/JinnyLampbgImg.svg";
+// import JinnyLampbgImg from "../../../../public/images/studentimg/JinnyLampbgImg.svg";
 import TooltipLock from "../../../../public/images/studentimg/TooltipLock.svg";
 import Resourcebox from "../../../../public/images/studentimg/resourcebox.svg";
 import FreeTrialHomebanner from "../../../../public/images/studentimg/FreeTrialHomebanner.svg";
@@ -862,28 +862,25 @@ const HomeAssignedChapter = ({
               }}
               id={chapter.chapter_id}
             >
-              <div className="progress-head">
-                <div
-                  className="progress-head-icon mobile-none"
-                  style={{ backgroundColor: "rgba(255, 138, 0, 0.1)" }}
-                >
+              <div className="flex items-center p-3 bg-white rounded-lg shadow-[0_0_8px_0_rgba(0,0,0,0.12)]">
+                <div className="hidden md:flex items-center mr-2.5 p-2 rounded-md bg-[rgba(255,138,0,0.1)]">
                   <Image
                     src={chapter.icon}
                     alt="Ongoing Maths"
-                    className="progress-show"
-                    width={30}
-                    height={30}
+                    className="w-6 h-6"
+                    width={24}
+                    height={24}
                   />
                 </div>
                 <div
-                  className={`progress-details ${
+                  className={`w-full flex flex-col sm:flex-row justify-between ${
                     userData?.is_b2c == true && chapter.chapter_id <= 0
                       ? "next-chapter-start"
                       : ""
                   }`}
                 >
-                  <div className="progress-info std-progresshead">
-                    <span>
+                  <div className="flex flex-col gap-0 justify-center">
+                    <span className="font-extrabold text-base sm:text-lg text-[#535353]">
                       {userData?.is_b2c == true
                         ? chapter.chapter_id > 0
                           ? chapter.chapter_name
@@ -891,9 +888,9 @@ const HomeAssignedChapter = ({
                         : chapter.chapter_name}
                     </span>
                     {userData?.is_b2c == true ? (
-                      <p>{chapter.chapter_id > 0 ? null : null}</p>
+                      <p className="text-xs font-bold text-[#949494]">{chapter.chapter_id > 0 ? null : null}</p>
                     ) : (
-                      <p>
+                      <p  className="text-xs font-bold text-[#949494]">
                         {chapter.chapter_id > 0
                           ? chapter.due_date
                           : chapter.chapter_dec}
@@ -901,10 +898,9 @@ const HomeAssignedChapter = ({
                     )}
                   </div>
 
-                  <div className="std-progress-mainheadbar">
-                    <div className="chapter-info" style={{ width: "82%" }}>
+                  <div className="flex items-center gap-2">
+                    <div className="flex flex-col items-end gap-1">
                       {userData?.is_b2c === true ? (
-                        // For B2C users, show only "Start Chapter" for upcoming chapters
                         chapter.status &&
                         chapter.status.toLowerCase() === "upcoming" && (
                           <button
@@ -925,8 +921,8 @@ const HomeAssignedChapter = ({
                             chapter.status &&
                             chapter.status.toLowerCase() === "upcoming" &&
                             userData?.is_b2c === true
-                              ? "understood-btn"
-                              : "previous-chapter-btn"
+                              ? "bg-[#ff8a00] text-white border-none border-b-4 border-b-[#E68600] p-2 rounded-xs sm:rounded-md cursor-pointer w-full text-base font-bold no-underline"
+                              : "bg-[#FF8A00] text-white font-bold text-xs px-4 py-1 rounded-xs sm:rounded-3xl no-underline inline-block border border-[#FF8A00]"
                           }
                           style={{
                             cursor:
@@ -965,25 +961,17 @@ const HomeAssignedChapter = ({
                           })()}
                         </button>
                       )}
-                      <div
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: "10px",
-                        }}
-                      >
+                      <div className=" flex items-center gap-2">
                         {chapter.chapter_id > 0 && (
-                          <div>
-                            <p>
-                              <span
-                                style={{ color: "#FF8A00", fontSize: "12px" }}
-                              >
+                          <>
+                            <p className="text-xs text-[#666666] flex items-center gap-1">
+                              <span className="text-[#FF8A00] text-sm font-semibold">
                                 {chapter.total_activity_completion}/
                                 {chapter.total_activity}
                               </span>{" "}
                               Quizzes
                             </p>
-                          </div>
+                          </>
                         )}
 
                         {chapter.chapter_id > 0 && (
@@ -1019,7 +1007,7 @@ const HomeAssignedChapter = ({
                       >
                         <Image
                           src={Resourcebox}
-                          className="resource-btn-icon"
+                          className="w-10 h-10"
                           alt="Resource Icon"
                         />
                       </button>
@@ -1141,10 +1129,10 @@ const HomeAssignedChapter = ({
                     top: index === 0 ? "0px" : "-20px",
                   }}
                 >
-                  <div className="topic-name-container">
-                    <div className="topicline"></div>
-                    <div className="topic-name-box">{topic.name}</div>
-                    <div className="topicline"></div>
+                  <div className="flex items-center justify-center my-5 w-full">
+                    <div className="flex-1 h-0.5 bg-[#D1D1D1]"></div>
+                    <div className="inline-block py-2 px-5 bg-white border-2 border-[#D1D1D1] rounded-3xl shadow-[0_0_8px_rgba(0,0,0,0.1)] font-bold text-[#383838] w-[400px] truncate text-center">{topic.name}</div>
+                    <div className="flex-1 h-1 bg-[#D1D1D1]"></div>
                   </div>
 
                   {topic.activity &&
@@ -1822,7 +1810,7 @@ const HomeAssignedChapter = ({
           >
             <div 
               // className="startPaaPopup-box" 
-              className="absolute sm:relative bottom-0 sm:bottom-auto overflow-y-auto scrollbar-none bg-transparent text-[#535353] p-5 rounded-lg w-full max-w-[500px] h-auto sm:min-h-[450px] text-center bg-white sm:bg-transparent sm:bg-[url('/images/studentimg/booster-gini-bg.png')] bg-no-repeat bg-cover bg-center origin-top animate-slideDownFadeIn"
+              className="absolute sm:relative bottom-0 sm:bottom-auto overflow-y-auto scrollbar-none text-[#535353] p-5 rounded-lg w-full max-w-[500px] h-auto sm:min-h-[450px] text-center bg-white sm:bg-transparent sm:bg-[url('/images/studentimg/booster-gini-bg.png')] bg-no-repeat bg-cover bg-center origin-top animate-slideDownFadeIn"
               ref={boosterPopupRef}
             >
 

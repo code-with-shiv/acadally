@@ -287,7 +287,7 @@ const Sidebar = ({
           hidden sm:flex sm:flex-col sm:fixed sm:top-0 sm:left-0 sm:h-full
           bg-[#FF8A00]
           ${isCollapsed ? 'sm:w-[8%] sm:p-2.5' : 'sm:w-[22%] md:w-[20%] lg:w-[18%] p-2 sm:p-2.5 md:p-3 lg:p-5'}
-          transition-all duration-300 ease-in-out z-[100]
+          transition-all duration-300 ease-in-out z-[1]
         `}
       >
         {/* Top Section */}
@@ -307,20 +307,20 @@ const Sidebar = ({
             <Image
               src={studentData?.profile_url ? studentData?.profile_url : userprofiledefault}
               alt="User Avatar"
-              className="w-auto"
+              // className="w-auto"
               width={isCollapsed ? 40 : 50}
               height={isCollapsed ? 40 : 50}
               priority
               style={{ objectFit: "contain" }}
             />
             <div className={`${isCollapsed ? 'hidden' : 'block'}`}>
-              <h3 className="text-[#535353] font-bold text-base mt-2.5 mb-0">
+              <p className="text-[#535353] font-bold text-base mt-2.5 mb-0">
                 {studentData?.first_name
                   ? studentData?.first_name?.charAt(0).toUpperCase() +
                     studentData?.first_name?.slice(1)
                   : ""}{" "}
                 {studentData?.last_name}
-              </h3>
+              </p>
               <p className="text-[#949494] font-normal text-xs m-0">
                 {studentData?.school_name
                   ? studentData.school_name.split(" b2c")[0]
@@ -340,10 +340,10 @@ const Sidebar = ({
               className={`
                 flex items-center gap-1.5 bg-[#FEF3E1] rounded-lg p-1
                 border border-[#CE9000]
-                ${isCollapsed ? 'w-full flex-col' : 'w-full lg:w-[45%] justify-center lg:justify-start'}
+                ${isCollapsed ? 'w-full flex-row' : 'w-full lg:w-[45%] justify-center lg:justify-start'}
               `}
             >
-              <Image src={Coin} alt="Coin Icon" className="w-auto" />
+              <Image src={Coin} alt="Coin Icon" className="w-5 h-5" />
               <span className="text-xs font-bold text-[#535353]">
                 {curCoins !== null ? curCoins : "..."}
               </span>
@@ -352,16 +352,16 @@ const Sidebar = ({
               className={`
                 flex items-center gap-1.5 bg-[#FEF3E1] rounded-lg p-1
                 border border-[#00A763]
-                ${isCollapsed ? 'w-full flex-col' : 'w-full lg:w-[45%] justify-center lg:justify-start'}
+                ${isCollapsed ? 'w-full flex-row ' : 'w-full lg:w-[45%] justify-center lg:justify-start'}
               `}
             >
-              <Image src={Diamond} alt="Gems Icon" className="w-auto" />
+              <Image src={Diamond} alt="Gems Icon" className="w-5 h-5" />
               <span className="text-xs font-bold text-[#535353]">
                 {curGems !== null ? curGems : "..."}
               </span>
               <IoAddCircle
                 onClick={() => handleBuyGemBuy()}
-                className="text-[#00A763] text-[22px] cursor-pointer"
+                className="text-[#00A763] text-lg cursor-pointer"
               />
             </div>
           </div>
@@ -508,7 +508,7 @@ const Sidebar = ({
               width={40}
               height={40}
             />
-            <div className="absolute inset-0 rounded-full border border-black/30 [clip-path:inset(0_50%_0_0)]"></div>
+            <div className="absolute inset-0 rounded-full border [clip-path:inset(0_50%_0_0)]"></div>
           </div>
         </button>
       </div>

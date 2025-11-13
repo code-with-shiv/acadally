@@ -204,7 +204,7 @@ function StudentProfile() {
               <button
                 type="button"
                 onClick={handleBack}
-                className="flex-1 h-12 cursor-pointer bg-[#fff9f2] text-[#ff8a00] font-bold rounded-lg border-2 border-[#ff8a00] shadow-[0px_4px_0px_0px_#cc7700] hover:bg-[#ff8a00] hover:text-white transition-colors duration-200 font-poppins text-base"
+                className="flex-1 h-10 cursor-pointer bg-[#fff9f2] text-[#ff8a00] font-bold rounded-lg border-2 border-[#ff8a00] shadow-[0px_4px_0px_0px_#cc7700] hover:bg-[#ff8a00] hover:text-white transition-colors duration-200 font-poppins text-base"
               >
                 Cancel
               </button>
@@ -212,7 +212,7 @@ function StudentProfile() {
                 type="submit"
                 onClick={handleSubmit}
                 disabled={userId < 1}
-                className="flex-1 h-12 cursor-pointer bg-[#ff8a00] text-white font-bold rounded-lg shadow-[0px_4px_0px_0px_#cc7700] hover:bg-[#ff7300] disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200 font-poppins text-base"
+                className="flex-1 h-10 cursor-pointer bg-[#ff8a00] text-white font-bold rounded-lg shadow-[0px_4px_0px_0px_#cc7700] hover:bg-[#ff7300] disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200 font-poppins text-base"
               >
                 Submit
               </button>

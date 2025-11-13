@@ -9,7 +9,7 @@ import feedbackBook from "../../../../public/images/studentimg/feedbackBook.svg"
 import feedbackCalendar from "../../../../public/images/studentimg/feedbackCalendar.svg";
 import feedbackBrowse from "../../../../public/images/studentimg/feedbackBrowse.svg";
 import Down from "../../../../public/images/studentimg/down.svg";
-import FAQ from "../../../../public/images/studentimg/FeedbackFAQ.svg";
+import FAQ from "../../../../public/images/studentimg/faqquestion.svg";
 import studentTicket from "../../../../public/images/studentimg/studentTicket.svg";
 import StudentFeadback from "../../../../public/images/studentimg/StudentFeadback.svg";
 import CRMTick from "../../../../public/images/teacher/CRMcheck.svg";
@@ -705,23 +705,27 @@ const Feedback = ({ studentId }) => {
             })}
         </div>
 
-        <div className="feedbackHeading ">
-          <h3 className="feadbackinnerhead">Quick solution</h3>
+        <div className="my-4 flex justify-content-space-between align-items-center">
+          <p className="text-xl m-0 font-bold text-[#5E5E5E]">Quick solution</p>
         </div>
 
-        <div className="faq-container">
+        <div>
           {faqList.map((faq, index) => (
-            <div key={index} className="faq-item">
-              <div className="faq-header dfjs" onClick={() => toggleFAQ(index)}>
-                <div style={{ display: "flex", alignItems: "center" }}>
-                  <Image src={FAQ} alt="FAQ Icon" width={60} />
-                  <span className="faq-title">{faq.question}</span>
+            <div
+              key={index}
+              className={
+                "bg-white rounded-md shadow-[0_0_5px_rgba(0,0,0,0.1)] mb-3 p-2 transition-transform duration-300 ease-out"
+              }
+            >
+              <div className="flex justify-between items-center cursor-pointer" onClick={() => toggleFAQ(index)}>
+                <div className="flex items-center">
+                  <Image src={FAQ} alt="FAQ Icon" className="w-13" />
+                  <span className=" text-base font-bold ml-2 text-[#5E5E5E]"  >{faq.question}</span>
                 </div>
                 <Image
                   src={Down}
                   alt="Toggle"
-                  width={20}
-                  height={20}
+                  className="w-5 h-5"
                   style={{
                     transform:
                       activeIndex === index ? "rotate(180deg)" : "rotate(0deg)",
@@ -737,6 +741,10 @@ const Feedback = ({ studentId }) => {
             </div>
           ))}
         </div>
+
+
+        {/* ===================================== */}
+        {/* -------------- Modal ---------------- */}
         {isModalOpen && (
           createPortal(<div style={{ zIndex: 10000 }} className="modal-overlay">
             <div className="Feedback-modal-content">

@@ -23,7 +23,6 @@ const CoinPopup = ({ infoCoin, setInfoCoin }) => {
     >
   <div ref={modalRef} 
     className="absolute sm:relative bottom-0 sm:bottom-auto bg-white bg-[url('/images/studentimg/coin-bg.png')] bg-no-repeat bg-cover bg-center p-2 rounded-lg  sm:max-w-[500px] w-full max-h-[90vh] overflow-y-auto shadow-[0_4px_8px_rgba(0,0,0,0.2)]"
-    
     >
         <div className="flex justify-center items-center mb-5 relative">
           <h2 className="text-2xl font-bold text-[#CE9000] m-0">Discovery Coins</h2>
