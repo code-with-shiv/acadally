@@ -346,8 +346,8 @@ export default function StudentWeb() {
     if (loginCompleted) {
       // Function to fetch balance data
       const fetchBalance = async () => {
-        setBalanceLoading(true); // Start loading
-        setBalanceError(null); // Reset error
+        setBalanceLoading(true);
+        setBalanceError(null);
         try {
           const response = await axiosInstance.get(`studentapis/get_balance`);
           setBalanceData(response.data); // Update with API data
@@ -1128,10 +1128,10 @@ export default function StudentWeb() {
       )}
 
       {discoveryCoinsPopup && (
-        createPortal(<div style={{ zIndex: 10000 }} className="popup-overlay">
+        createPortal(<div style={{ zIndex: 10000 }} className="fixed top-0 left-0 w-full h-full bg-black/50 backdrop-blur-sm flex justify-center items-center z-[10000] text-center">
           <div className="popup-box bg-gradian backgroundImage2">
             <div className="popup-header">
-              <h2 style={{ color: "#CE9000" }}> Discovery Coins</h2>
+              <h2 className="text-[#CE9000]"> Discovery Coins</h2>
             </div>
             <div
               className="rewards-container"

@@ -42,7 +42,7 @@ function Createdpassword() {
           <button
             type="submit"
             onClick={loginhandler}
-            className="w-full h-12 cursor-pointer bg-[#ff8a00] text-white font-bold !rounded-lg shadow-[0px_4px_0px_0px_#cc7700] hover:bg-[#ff7300] disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200 mt-3"
+            className="w-full h-10 cursor-pointer bg-[#ff8a00] text-white font-bold !rounded-lg shadow-[0px_4px_0px_0px_#cc7700] hover:bg-[#ff7300] disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200 mt-3"
           >
             Submit
           </button>
